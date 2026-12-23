@@ -55,7 +55,6 @@ def test_suggest_bid():
     assert suggest_bid("N:872.KQJ95.AK.952 - - -", "NS", "") == "1H"
 
 
-@pytest.mark.skip(reason="needs responses to 1H (phase 4)")
 @pytest.mark.parametrize("expected, deal, auction", [
     ("2H", "N:872.KQJ95.AK.952 - 953.T42.QJ4.AQ73 -", "1H Pass"),
     ("2H", "N:- - 953.T42.QJ4.AQ73 -", "1H Pass"),

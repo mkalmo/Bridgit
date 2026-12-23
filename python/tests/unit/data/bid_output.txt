@@ -1,0 +1,65 @@
+bid --deal N:T963.QT7.A4.QJT7 J.AK62.KT652.532 AQ842.J4.98.K986 K75.9853.QJ73.A4
+Board 0 - 
+N deals, None vulnerable
+
+          ♠: T963         
+          ♥: QT7          
+          ♦: A4           
+          ♣: QJT7         
+ ♠: K75                ♠: J
+ ♥: 9853               ♥: AK62
+ ♦: QJ73               ♦: KT652
+ ♣: A4                 ♣: 532
+          ♠: AQ842        
+    9     ♥: J4           
+ 10  11   ♦: 98           
+   10     ♣: K986         
+N: Pass
+      0–11 points
+E: 1D
+      17–21 points, 4+ ♦, longest suit is ♦
+      12–16 points, 5 ♣, 4 ♦
+      12–16 points, 6 ♣, 5 ♦
+      12–21 points, 0–4 ♥, longest suit is ♦
+      12–21 points, 3 ♦, 0–2 ♣, 0–4 ♥, 0–4 ♠
+      12–21 points, 4+ ♦, 0–4 ♥, 0–4 ♠, ♦ longer or equal to ♣
+S: 1S
+      7–17 points, 6+ ♠
+      7–17 points, 5 ♠, ♠ decent+
+      10–16 points, 5 ♠
+W: X
+   Convention: Negative Double
+      6+ points, 4 ♥
+      6–10 points, 5+ ♥
+N: 2S
+      6–10 dummy points, 8+ pair ♠
+E: Pass
+S: Pass
+W: 2NT
+      20–24 pair points, opps contract, opponents suit stopped
+N: Pass
+E: Pass
+S: Pass
+Board 0 - 
+N deals, None vulnerable
+
+          ♠: T963         
+          ♥: QT7          
+          ♦: A4           
+          ♣: QJT7         
+ ♠: K75                ♠: J
+ ♥: 9853               ♥: AK62
+ ♦: QJ73               ♦: KT652
+ ♣: A4                 ♣: 532
+          ♠: AQ842        
+    9     ♥: J4           
+ 10  11   ♦: 98           
+   10     ♣: K986         
+WEST  NORTH EAST  SOUTH 
+      Pass  1D    1S    
+X     2S    Pass  Pass  
+2NT   Pass  Pass  Pass  
+
+ 4: Convention: Negative Double
+
+

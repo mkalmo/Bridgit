@@ -33,13 +33,17 @@ def suggest_bid(deal, vulnerable, auction=""):
     return str(suggest_call(game).call)
 
 
-def bid_deal(game):
-    """Bids the game to the end. The CallDetails of every call."""
+def bid_calls(game):
+    """Bids the game to the end, yielding the CallDetails of each call before it
+    is made. Its descriptions depend on the auction, so read them at once."""
     state = bidding_state(game)
-    calls = []
     while not state.contract.auction_complete:
         choices = state.choices()
         details = choices.best_call or choices.pass_call()
-        calls.append(details)
+        yield details
         state.make_choice(details)
-    return calls
+
+
+def bid_deal(game):
+    """Bids the game to the end. The CallDetails of every call."""
+    return list(bid_calls(game))

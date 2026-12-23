@@ -7,5 +7,5 @@ from .contract import Contract, ContractState, Risk
 from .deal import Deal, Game
 from .direction import Direction, Pair, Scoring, Vulnerable
 from .errors import AuctionError, FormatError
-from .hand import Hand
+from .hand import PBN_SUIT_ORDER, Hand
 from .pbn import clone, format_game, load_games, parse_game, parse_games
