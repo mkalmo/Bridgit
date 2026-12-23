@@ -41,7 +41,8 @@ python/
     model/          cards, calls, direction, errors, hand, contract, auction,
                     deal, pbn
     inference/      ranges, hand_summary, evaluator
-    constraints/    base, points, shape, quality, key_cards, pair, auction_facts
+    constraints/    base, points, shape, quality, key_cards, pair, auction_facts,
+                    position
     engine/         rules, choices, position, pair, bidding_state
     systems/two_over_one/
                     opening, responses, rebids, overcalls, advances, compete,
@@ -100,6 +101,9 @@ Found by reading the code. Each needs a parity or unit test, and a
     replayed.
 11. **Integer division** in `JumpOver` truncates in C# but floors in Python. Only
     illegal bids give a negative value, but use truncation anyway.
+12. **A double is allowed before any bid.** The check only looks for a declarer.
+    A redouble after it crashes C#; Python lets the auction continue.
+13. **`ShowsFlat` shows "balanced"** (or "not balanced"), never "flat".
 
 ## How we prove it matches
 
