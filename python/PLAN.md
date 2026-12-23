@@ -38,7 +38,8 @@ fixes to C# quirks happen only after the port matches (phase 6).
 python/
   pyproject.toml
   src/bridgit/
-    model/          cards, calls, hand, contract, auction, deal, pbn
+    model/          cards, calls, direction, errors, hand, contract, auction,
+                    deal, pbn
     inference/      ranges, hand_summary, evaluator
     constraints/    base, points, shape, quality, key_cards, pair, auction_facts
     engine/         rules, choices, position, pair, bidding_state
