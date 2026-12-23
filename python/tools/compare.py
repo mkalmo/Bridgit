@@ -1,4 +1,4 @@
-"""Compares Python with reference data, on the part that is ported.
+"""Compares Python with reference data.
 
     python tools/compare.py data/deals-10000-2000-2.jsonl.gz ...
 """
@@ -7,7 +7,6 @@ import collections
 import sys
 
 import reference_data
-from scope import ported_steps
 from trace_python import first_difference
 
 
@@ -18,7 +17,7 @@ def main():
         kinds = collections.Counter()
         examples = []
         for record in records:
-            count = ported_steps(record)
+            count = len(record.get("steps", []))
             if not count:
                 continue
             deals += 1

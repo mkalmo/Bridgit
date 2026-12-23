@@ -1,17 +1,20 @@
-"""Stayman.cs, over 1NT."""
+"""Stayman.cs, over 1NT and 2NT."""
 
 from bridgit.constraints import (
     FIT_8_PLUS,
     NOT_FLAT,
     fit,
+    is_last_bid,
     longer_or_equal_to,
     longer_than,
     pair_points,
+    partner,
     shape,
 )
 from bridgit.engine import (
     PositionCalls,
     convention,
+    partner_bids,
     partner_choices,
     properties,
     shows,
@@ -163,3 +166,53 @@ def _check_spade_game(ranges):
         )
 
     return choose
+
+
+# ---- Over 2NT
+
+def initiate_over_2nt(ranges):
+    def rules(ps):
+        call = Bid(3, CLUBS)
+        if ps.rho.get_bid_history(0) == call:
+            call = DOUBLE  # Stolen bid.
+        game = ranges.respond_game
+        return [
+            properties(call, _answer_over_2nt, forcing_1_round=True),
+            shows(call, game, shape(HEARTS, 4), NOT_FLAT),
+            shows(call, game, shape(SPADES, 4), NOT_FLAT),
+            shows(call, game, shape(HEARTS, 4), shape(SPADES, 5)),
+            shows(call, game, shape(HEARTS, 5), shape(SPADES, 4)),
+        ]
+
+    return rules
+
+
+def _answer_over_2nt(ps):
+    return PositionCalls(ps).add_rules(
+        partner_bids(_responder_rebid_over_2nt),
+        shows(Bid(3, DIAMONDS), shape(HEARTS, 0, 3), shape(SPADES, 0, 3)),
+        # With 4-4 hearts come first.
+        shows(Bid(3, HEARTS), shape(4, 5), longer_or_equal_to(SPADES)),
+        shows(Bid(3, SPADES), shape(4, 5), longer_than(HEARTS)),
+    )
+
+
+def _responder_rebid_over_2nt(ps):
+    three_h, three_s = Bid(3, HEARTS), Bid(3, SPADES)
+    after_3d = partner(is_last_bid(Bid(3, DIAMONDS)))
+    return [
+        properties([three_h, three_s], _opener_rebid_over_2nt, forcing_1_round=True),
+        shows(three_h, shape(5), after_3d),
+        shows(three_s, shape(5), after_3d),
+        shows(Bid(4, HEARTS), FIT_8_PLUS),
+        shows(Bid(4, SPADES), FIT_8_PLUS),
+        shows(Bid(3, NT)),
+    ]
+
+
+def _opener_rebid_over_2nt(ps):
+    return PositionCalls(ps).add_rules(
+        shows(Bid(4, HEARTS), FIT_8_PLUS),
+        shows(Bid(4, SPADES), FIT_8_PLUS),
+        shows(Bid(3, NT), fit(HEARTS, False), fit(SPADES, False)),
+    )

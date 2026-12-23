@@ -1,4 +1,4 @@
-"""Transfer.cs, over 1NT (Jacoby transfers)."""
+"""Transfer.cs, transfers over 1NT (Jacoby), 2NT and 3NT."""
 
 from bridgit.constraints import (
     FIT_8_PLUS,
@@ -182,3 +182,65 @@ def _place_game_contract(ps):
         shows(FOUR_S, FIT_8_PLUS),
         shows(THREE_NT),
     )
+
+
+# ---- Over 2NT
+
+def initiate_over_2nt(ranges):
+    accept = _accept_transfer_over_2nt(ranges)
+    return [
+        properties(THREE_D, accept, forcing_1_round=True, announce=user_text.TRANSFER_TO_HEARTS),
+        properties(THREE_H, accept, forcing_1_round=True, announce=user_text.TRANSFER_TO_SPADES),
+        # TODO: Invitational 5/5 and so on.
+        shows(THREE_D, shape(HEARTS, 5, 11), better(HEARTS, SPADES)),
+        shows(THREE_H, shape(SPADES, 5, 11), better_or_equal(SPADES, HEARTS)),
+    ]
+
+
+def _accept_transfer_over_2nt(ranges):
+    def choose(ps):
+        return PositionCalls(ps).add_rules(
+            partner_bids(_explain_transfer_over_2nt(ranges)),
+            shows(THREE_H, _partner_bid(THREE_D)),
+            shows(THREE_S, _partner_bid(THREE_H)),
+        )
+
+    return choose
+
+
+def _explain_transfer_over_2nt(ranges):
+    def rules(ps):
+        game = ranges.respond_game
+        return [
+            partner_bids(_place_contract_over_2nt),
+            shows(PASS, ranges.respond_no_game),
+            shows(THREE_NT, game, _partner_bid(THREE_H), shape(HEARTS, 5)),
+            shows(THREE_NT, game, _partner_bid(THREE_S), shape(SPADES, 5)),
+            shows(FOUR_H, game, _partner_bid(THREE_H), shape(6, 11)),
+            shows(FOUR_S, game, _partner_bid(THREE_S), shape(6, 11)),
+        ]
+
+    return rules
+
+
+def _place_contract_over_2nt(ps):
+    return [shows(FOUR_H, FIT_8_PLUS), shows(FOUR_S, FIT_8_PLUS), shows(PASS)]
+
+
+# ---- Over 3NT
+
+def initiate_over_3nt(ps):
+    four_d = Bid(4, DIAMONDS)
+    return [
+        properties(four_d, _accept_transfer_over_3nt(HEARTS)),
+        partner_choices(FOUR_H, _accept_transfer_over_3nt(SPADES)),
+        shows(four_d, shape(HEARTS, 5, 11)),
+        shows(FOUR_H, shape(SPADES, 5, 11)),
+    ]
+
+
+def _accept_transfer_over_3nt(suit):
+    def choose(ps):
+        return PositionCalls(ps).add_rules(shows(Bid(4, suit)))
+
+    return choose

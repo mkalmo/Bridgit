@@ -107,21 +107,23 @@ def shows(call, *constraints):
 
 
 def properties(calls, partner_bids=None, forcing_1_round=False, forcing_to_game=False,
-               announce=None, convention=None, only_if=None):
-    """For one call or several."""
+               agree_trump=False, trump=None, alert=None, announce=None, convention=None,
+               only_if=None):
+    """For one call or several. With agree_trump the suit of the bid becomes trumps."""
     constraints = () if only_if is None else (only_if,)
     if isinstance(calls, (list, tuple)):
         return FeatureGroup([
-            properties(call, partner_bids, forcing_1_round, forcing_to_game,
-                       announce, convention, only_if)
+            properties(call, partner_bids, forcing_1_round, forcing_to_game, agree_trump,
+                       trump, alert, announce, convention, only_if)
             for call in calls
         ])
+    trump_suit = calls.suit if agree_trump else trump
     features = [CallProperties(calls, partner_bids, forcing_1_round, forcing_to_game,
-                               constraints=constraints)]
-    if announce is not None:
-        features.append(CallAnnotation(calls, AnnotationType.ANNOUNCE, announce, constraints))
-    if convention is not None:
-        features.append(CallAnnotation(calls, AnnotationType.CONVENTION, convention, constraints))
+                               trump_suit, constraints=constraints)]
+    for kind, text in ((AnnotationType.ALERT, alert), (AnnotationType.ANNOUNCE, announce),
+                       (AnnotationType.CONVENTION, convention)):
+        if text is not None:
+            features.append(CallAnnotation(calls, kind, text, constraints))
     return FeatureGroup(features)
 
 

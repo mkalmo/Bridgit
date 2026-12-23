@@ -1,26 +1,31 @@
-"""Overcall.cs, the first call of the side that did not open."""
+"""Overcall.cs, the calls of the player who overcalled."""
 
 from bridgit.constraints import (
     DECENT_PLUS_SUIT,
     GOOD_PLUS_SUIT,
     IS_NON_JUMP,
     IS_NOT_CUE_BID,
+    IS_NOT_REBID,
+    IS_REBID,
     IS_SINGLE_JUMP,
+    OPPS_STOPPED,
+    fit,
     is_jump,
+    pair_points,
     points,
     shape,
 )
-from bridgit.engine import PositionCalls, partner_bids, shows
-from bridgit.model import Bid, Suit
+from bridgit.engine import PositionCalls, partner_bids, partner_choices, shows
+from bridgit.model import PASS, Bid, Strain, Suit
 
-from . import doubles, notrump
-from .pending import not_ported
+from . import advances, doubles, notrump
 
 _LESS_THAN_OVERCALL = (0, 17)
 _ONE_LEVEL = (7, 17)
 _STRONG_TWO_LEVEL = (13, 17)
 _WEAK_TWO_LEVEL = (7, 11)
 _WEAK_THREE_LEVEL = (7, 11)
+_SUPPORT_ADVANCER = (12, 17)
 
 
 def position_calls(ps):
@@ -35,7 +40,7 @@ def position_calls(ps):
 
 def suit_overcall(ps):
     clubs, diamonds, hearts, spades = Suit
-    rules = [partner_bids(not_ported("Advance.FirstBid"))]
+    rules = [partner_choices(advances.first_bid)]
     # A weak jump overcall comes first with a good suit and few points.
     rules += [
         shows(Bid(2, s), IS_SINGLE_JUMP, IS_NOT_CUE_BID, points(_WEAK_TWO_LEVEL), shape(6),
@@ -64,3 +69,18 @@ def suit_overcall(ps):
         shows(Bid(2, clubs), IS_NOT_CUE_BID, points(_STRONG_TWO_LEVEL), shape(5, 11))
     )
     return rules
+
+
+def second_bid(ps):
+    two_h, two_s = Bid(2, Suit.HEARTS), Bid(2, Suit.SPADES)
+    three_level = [Bid(3, suit) for suit in Suit]
+    support = (IS_NOT_REBID, fit(), IS_NON_JUMP, points(_SUPPORT_ADVANCER))
+    return [
+        partner_bids(advances.second_bid),
+        *[shows(bid, *support) for bid in (two_h, two_s, *three_level)],
+        shows(two_h, IS_REBID, shape(6, 10)),
+        shows(two_s, IS_REBID, shape(6, 10)),
+        *[shows(bid, IS_REBID, shape(6, 10), IS_NON_JUMP) for bid in three_level],
+        shows(Bid(3, Strain.NOTRUMP), OPPS_STOPPED, pair_points((25, 30))),
+        shows(PASS),
+    ]

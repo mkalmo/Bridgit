@@ -16,7 +16,7 @@ The port is compared with the C# library at the commit pinned in
     tools/reference/build.sh                              # build the C# tool
     .venv/bin/python tools/generate_reference.py sample   # tests/parity/data/
     .venv/bin/python tools/generate_reference.py games    # tests/pbn/data/
-    .venv/bin/python tools/generate_reference.py pbn      # data/
+    .venv/bin/python tools/generate_reference.py pbn      # data/, and C#'s failed checks
     .venv/bin/python tools/generate_reference.py deals 10000 2000
     .venv/bin/python tools/check_cli.py                   # against bridgit:local
     .venv/bin/python tools/compare.py data/*.jsonl.gz     # Python against C#

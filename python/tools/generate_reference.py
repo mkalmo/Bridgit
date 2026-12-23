@@ -2,7 +2,7 @@
 
     python tools/generate_reference.py sample           the committed sample
     python tools/generate_reference.py deals 10000 2000 random and biased deals
-    python tools/generate_reference.py pbn              the C# PBN tests
+    python tools/generate_reference.py pbn              the C# PBN tests, and C#'s failures
     python tools/generate_reference.py games            the committed PBN games
 """
 
@@ -13,6 +13,7 @@ import reference_data
 
 SAMPLE = reference_data.ROOT / "tests" / "parity" / "data" / "sample.jsonl.gz"
 GAMES = reference_data.ROOT / "tests" / "pbn" / "data" / "games.jsonl.gz"
+NEW_FAILURES = reference_data.ROOT / "tests" / "pbn" / "data" / "new_failures.txt"
 LARGE = reference_data.ROOT / "data"
 PBN_SETS = {
     "TwoOverOneGameForce": "TestBridgeBidder/TwoOverOneGameForce",
@@ -25,6 +26,15 @@ def save(path, records):
     errors = sum("error" in r for r in records)
     size = path.stat().st_size / 1e6
     print(f"{path.relative_to(reference_data.ROOT)}: {len(records)} records, {errors} errors, {size:.1f} MB")
+
+
+def failures(records):
+    """The PBN checks C# gets wrong: it suggests another call than the file has."""
+    for record in records:
+        auction = record["auction"].split()
+        for i, (call, step) in enumerate(zip(auction, record["steps"])):
+            if "suggested" in step and step["suggested"] != call:
+                yield f"{record['id']} call {i + 1}: {step['suggested']} instead of {call}"
 
 
 def games():
@@ -61,7 +71,10 @@ def main():
         save(GAMES, list(games()))
     elif args.command == "pbn":
         for name, directory in PBN_SETS.items():
-            save(LARGE / f"pbn-{name}.jsonl.gz", reference_data.bid_pbn(reference_data.REPO / directory))
+            records = reference_data.bid_pbn(reference_data.REPO / directory)
+            save(LARGE / f"pbn-{name}.jsonl.gz", records)
+            if name == "New":
+                NEW_FAILURES.write_text("".join(f"{f}\n" for f in failures(records)), "utf-8")
     else:
         wanted = deals.random_deals(args.random, args.seed) + deals.biased_deals(args.biased, args.seed)
         save(LARGE / f"deals-{args.random}-{args.biased}-{args.seed}.jsonl.gz", reference_data.bid_deals(wanted))

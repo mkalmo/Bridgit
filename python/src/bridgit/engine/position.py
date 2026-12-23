@@ -49,6 +49,10 @@ class Position:
         return not self.calls or self.calls[-1].call == PASS
 
     @property
+    def is_passed_hand(self):
+        return bool(self.calls) and self.calls[0].call == PASS
+
+    @property
     def doubled(self):
         return bool(self.calls) and self.calls[-1].call == DOUBLE
 

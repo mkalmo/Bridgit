@@ -24,11 +24,10 @@ from bridgit.constraints import (
     points,
     shape,
 )
-from bridgit.engine import PositionCalls, partner_bids, shows
+from bridgit.engine import PositionCalls, partner_bids, partner_choices, shows
 from bridgit.model import PASS, SUITS, Bid, Strain, Suit
 
-from . import notrump, solid_suit, strong_two_club
-from .pending import not_ported
+from . import notrump, responses, solid_suit, strong_two_club
 
 _C, _D, _H, _S = (Bid(1, suit) for suit in SUITS)
 CLUBS, DIAMONDS, HEARTS, SPADES = SUITS
@@ -53,10 +52,10 @@ def position_calls(ps):
 
 def _open_suit(ps):
     rules = [
-        partner_bids(_C, not_ported("Respond.OneClub")),
-        partner_bids(_D, not_ported("Respond.OneDiamond")),
-        partner_bids(_H, not_ported("Respond.OneHeart")),
-        partner_bids(_S, not_ported("Respond.OneSpade")),
+        partner_choices(_C, responses.one_club),
+        partner_choices(_D, responses.one_diamond),
+        partner_choices(_H, responses.one_heart),
+        partner_choices(_S, responses.one_spade),
         # In 4th seat we want to pass if the Rule of 15 does not apply.
         shows(PASS, is_seat(4), PASS_IN_4TH_SEAT),
     ]
@@ -113,7 +112,7 @@ def _third_seat_weak(range_):
 
 
 def _open_suit_weak(ps):
-    rules = [partner_bids(not_ported("Respond.WeakOpen"))]
+    rules = [partner_bids(responses.weak_open)]
     three_clubs = Bid(3, Strain.CLUBS)
 
     def weak(*constraints, only_level=None):

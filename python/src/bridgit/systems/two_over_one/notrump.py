@@ -1,4 +1,4 @@
-"""NoTrump.cs and the opening part of TwoNoTrump.cs."""
+"""NoTrump.cs, TwoNoTrump.cs and ThreeNoTrump.cs."""
 
 from dataclasses import dataclass
 
@@ -10,6 +10,8 @@ from bridgit.constraints import (
     OPPS_STOPPED,
     Constraint,
     all_of,
+    better_or_equal_to,
+    better_than,
     dummy_points,
     high_card_points,
     is_last_bid,
@@ -29,7 +31,6 @@ from bridgit.engine import (
 from bridgit.model import PASS, Bid, Strain, Suit
 
 from . import compete, slam, user_text
-from .pending import not_ported
 
 HEARTS, SPADES = Suit.HEARTS, Suit.SPADES
 NT = Strain.NOTRUMP
@@ -149,6 +150,19 @@ TWO_NT_OPENING = _two_notrump_ranges(20, 21)
 TWO_NT_AFTER_2C = _two_notrump_ranges(22, 24)
 
 
+@dataclass(frozen=True)
+class ThreeNoTrumpRanges:
+    open: Constraint
+    respond_no_slam: Constraint
+
+
+# Only ever bid after 2C.
+THREE_NT_AFTER_2C = ThreeNoTrumpRanges(
+    open=all_of(high_card_points(25, 27), points(25, 28)),
+    respond_no_slam=points(0, 5),
+)
+
+
 # ---- The 1NT call itself
 
 def one_notrump(ps, ranges):
@@ -188,9 +202,65 @@ def balancing_overcall(ps):
 def two_notrump(ranges):
     two_nt = Bid(2, NT)
     return [
-        partner_choices(two_nt, not_ported("TwoNoTrump.Respond")),
+        partner_choices(two_nt, _respond_to_two_notrump(ranges)),
         shows(two_nt, ranges.open, BALANCED),
     ]
+
+
+def three_notrump(ranges):
+    three_nt = Bid(3, NT)
+    return [
+        partner_choices(three_nt, _respond_to_three_notrump(ranges)),
+        shows(three_nt, ranges.open, BALANCED),
+    ]
+
+
+# ---- Responses to 2NT and 3NT
+
+def _respond_to_two_notrump(ranges):
+    def choose(ps):
+        from . import stayman, transfers  # They use NoTrumpRanges from here.
+
+        choices = PositionCalls(ps)
+        choices.add_rules(stayman.initiate_over_2nt(ranges))
+        choices.add_rules(transfers.initiate_over_2nt(ranges))
+        choices.add_rules(_natural_over_two_notrump(ranges))
+        return choices
+
+    return choose
+
+
+def _natural_over_two_notrump(ranges):
+    no_game, game = ranges.respond_no_game, ranges.respond_game
+    three_c, three_d, three_h, three_s = (Bid(3, suit) for suit in Suit)
+    return [
+        shows(three_c, no_game, shape(5, 11), longest_major(4)),
+        shows(three_d, no_game, shape(5, 11), longest_major(4)),
+        shows(three_h, no_game, shape(5, 11)),
+        shows(three_s, no_game, shape(5, 11)),
+        shows(PASS, no_game),
+        shows(Bid(3, NT), game, longest_major(4)),
+        shows(Bid(4, HEARTS), game, shape(5, 11), better_than(SPADES)),
+        shows(Bid(4, SPADES), game, shape(5, 11), better_or_equal_to(HEARTS)),
+    ]
+
+
+def _respond_to_three_notrump(ranges):
+    def choose(ps):
+        from . import transfers
+
+        choices = PositionCalls(ps)
+        choices.add_rules(slam.initiate_gerber)
+        choices.add_rules(transfers.initiate_over_3nt)
+        four_h, four_s = Bid(4, HEARTS), Bid(4, SPADES)
+        choices.add_rules([
+            shows(four_h, ranges.respond_no_slam, shape(5, 11)),
+            shows(four_s, ranges.respond_no_slam, shape(5, 11)),
+            shows(PASS, ranges.respond_no_slam),
+        ])
+        return choices
+
+    return choose
 
 
 # ---- Responses to 1NT
