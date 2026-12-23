@@ -56,6 +56,11 @@ class ConstraintGroup(StaticConstraint):
         return all(c.conforms(call, ps) for c in self.constraints)
 
 
+def all_of(*constraints):
+    """C# And()."""
+    return ConstraintGroup(*constraints)
+
+
 def flatten(constraints):
     """The constraints with groups replaced by their members, and no Nones."""
     for constraint in constraints:

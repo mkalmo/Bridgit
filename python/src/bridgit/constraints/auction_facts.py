@@ -27,7 +27,7 @@ __all__ = [
     "IS_SINGLE_JUMP",
     "IS_VUL",
     "BidHistory",
-    "CueBid",
+    "IsCueBid",
     "HasShownSuit",
     "JumpBid",
     "NewSuit",
@@ -62,7 +62,7 @@ class BidHistory(StaticConstraint):
         return False
 
 
-class CueBid(StaticConstraint):
+class IsCueBid(StaticConstraint):
     """A suit the opponents have shown."""
 
     def __init__(self, suit=None):
@@ -179,7 +179,7 @@ def _contract_is_agreed_strain(call, ps):
     )
 
 
-IS_CUE_BID = CueBid()
+IS_CUE_BID = IsCueBid()
 IS_NOT_CUE_BID = not_(IS_CUE_BID)
 IS_REBID = BidHistory(0)
 IS_NOT_REBID = not_(IS_REBID)
