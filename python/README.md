@@ -17,6 +17,17 @@ without the board dump that C# adds whenever no rule fits a hand.
 call, annotations and descriptions. A bad line gives `{"id": ..., "error": ...}`,
 the other deals are still bid and the exit status is 1.
 
+## Pilot: rules in YAML
+
+`src/bridgit/systems/yaml_pilot/` holds the 1NT opening with natural replies and
+Stayman as YAML records. `rule_book.py` describes the records, `conditions.py` the
+notation. It has no transfers, no Gerber and no bids over interference, and passes
+wherever it has no rule. [YAML_RULES.md](YAML_RULES.md) has the design, the open
+questions and the next steps.
+
+    pip install '.[yaml]'
+    python -m bridgit bid --rules yaml --deal "N:KQ4.A53.KQ72.K85 JT9.QT8.AJT.J942 A832.KJ94.64.Q73 765.762.9853.AT6"
+
 ## Development
 
     python3 -m venv .venv

@@ -18,6 +18,7 @@ import sys
 
 from bridgit.api import bid_calls
 from bridgit.model import PBN_SUIT_ORDER, Auction, Direction, Game, Vulnerable
+from bridgit.systems import two_over_one
 
 
 def auction_calls(game):
@@ -74,12 +75,12 @@ def heading_lines(game):
     yield from board_lines(game)
 
 
-def bid_report(game):
+def bid_report(game, system=two_over_one.SYSTEM):
     """The lines that `bid` prints, produced as the auction goes."""
     yield f"bid --deal {game.deal.to_pbn(game.dealer)}"
     yield from heading_lines(game)
     auction = Auction()
-    for call in bid_calls(game):
+    for call in bid_calls(game, system):
         yield f"{call.position.direction}: {call.call}"
         notes = [str(a) for a in call.annotations]
         yield from (f"   {note}" for note in notes)
@@ -116,7 +117,12 @@ def _bid(args):
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
-    for line in bid_report(game):
+    system = two_over_one.SYSTEM
+    if args.rules == "yaml":
+        from bridgit.systems import yaml_pilot  # It needs PyYAML.
+
+        system = yaml_pilot.SYSTEM
+    for line in bid_report(game, system):
         print(line)
     return 0
 
@@ -141,6 +147,8 @@ def main(argv=None):
     bid.add_argument("--deal", required=True, help="full deal in PBN format")
     bid.add_argument("--vulnerable", default=str(Vulnerable.NONE),
                      choices=[str(v) for v in Vulnerable])
+    bid.add_argument("--rules", default="python", choices=["python", "yaml"],
+                     help="yaml is a pilot that only knows the 1NT opening")
     bid.set_defaults(run=_bid)
 
     batch = commands.add_parser("batch", help="deals as JSON lines in, auctions out")

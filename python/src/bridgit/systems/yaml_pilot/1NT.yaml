@@ -1,0 +1,431 @@
+# Everything after a 1NT opening, with the opponents passing.
+# Pilot: natural replies and Stayman. No transfers, no Gerber,
+# and slams only when Stayman finds a major fit.
+
+# ---- Responder's first bid
+
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 10
+  Condition: points 8+ & hearts 4 & spades 0-4 & not flat
+  Bid: 2C
+  Convention: Stayman
+  Forcing: 1 round
+
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 20
+  Condition: points 8+ & spades 4 & hearts 0-4 & not flat
+  Bid: 2C
+
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 30
+  Condition: points 8+ & hearts 4 & spades 5
+  Bid: 2C
+
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 40
+  Condition: points 8+ & hearts 5 & spades 4
+  Bid: 2C
+
+# Weak, but every answer can be passed.
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 50
+  Condition: points 0-7 & diamonds 4-5 & hearts 4 & spades 4
+  Bid: 2C
+
+- Id: 1NT-2NT
+  Parent: 1NT
+  Priority: 60
+  Condition: points 8-9 & hearts 0-4 & spades 0-4
+  Bid: 2NT
+
+- Id: 1NT-3NT
+  Parent: 1NT
+  Priority: 70
+  Condition: points 10-15 & hearts 0-4 & spades 0-4
+  Bid: 3NT
+
+- Id: 1NT-Pass
+  Parent: 1NT
+  Priority: 80
+  Condition: points 0-7
+  Bid: Pass
+
+# ---- Opener after the 2NT invitation
+
+- Id: 1NT-2NT-Pass
+  Parent: 1NT-2NT
+  Priority: 10
+  Condition: hcp 15 & points 15-16
+  Bid: Pass
+
+- Id: 1NT-2NT-3H
+  Parent: 1NT-2NT
+  Priority: 20
+  Condition: hcp 16-17 & points 16-18 & hearts 5
+  Bid: 3H
+  Forcing: 1 round
+
+- Id: 1NT-2NT-3S
+  Parent: 1NT-2NT
+  Priority: 30
+  Condition: hcp 16-17 & points 16-18 & spades 5
+  Bid: 3S
+  Forcing: 1 round
+
+- Id: 1NT-2NT-3NT
+  Parent: 1NT-2NT
+  Priority: 40
+  Condition: hcp 16-17 & points 16-18
+  Bid: 3NT
+
+- Id: 1NT-2NT-3H-3NT
+  Parent: 1NT-2NT-3H
+  Priority: 10
+  Condition: hearts 0-2
+  Bid: 3NT
+
+- Id: 1NT-2NT-3H-4H
+  Parent: 1NT-2NT-3H
+  Priority: 20
+  Condition: hearts 3-4
+  Bid: 4H
+
+- Id: 1NT-2NT-3S-3NT
+  Parent: 1NT-2NT-3S
+  Priority: 10
+  Condition: spades 0-2
+  Bid: 3NT
+
+- Id: 1NT-2NT-3S-4S
+  Parent: 1NT-2NT-3S
+  Priority: 20
+  Condition: spades 3-4
+  Bid: 4S
+
+# ---- Opener answers Stayman
+
+- Id: 1NT-2C-2D
+  Parent: 1NT-2C
+  Priority: 10
+  Condition: hearts 0-3 & spades 0-3
+  Bid: 2D
+
+- Id: 1NT-2C-2H
+  Parent: 1NT-2C
+  Priority: 20
+  Condition: hearts 4-5 & hearts >= spades
+  Bid: 2H
+
+- Id: 1NT-2C-2S
+  Parent: 1NT-2C
+  Priority: 30
+  Condition: spades 4-5 & spades > hearts
+  Bid: 2S
+
+# ---- After 2D: opener has no 4-card major
+
+- Id: 1NT-2C-2D-Pass
+  Parent: 1NT-2C-2D
+  Priority: 10
+  Condition: points 0-7
+  Bid: Pass
+
+- Id: 1NT-2C-2D-3S
+  Parent: 1NT-2C-2D
+  Priority: 20
+  Condition: points 10+ & spades 5
+  Bid: 3S
+  Forcing: 1 round
+
+- Id: 1NT-2C-2D-3H
+  Parent: 1NT-2C-2D
+  Priority: 30
+  Condition: points 10+ & hearts 5
+  Bid: 3H
+  Forcing: 1 round
+
+- Id: 1NT-2C-2D-2H
+  Parent: 1NT-2C-2D
+  Priority: 40
+  Condition: points 8-9 & hearts 5
+  Bid: 2H
+
+- Id: 1NT-2C-2D-2S
+  Parent: 1NT-2C-2D
+  Priority: 50
+  Condition: points 8-9 & spades 5
+  Bid: 2S
+
+- Id: 1NT-2C-2D-2NT
+  Parent: 1NT-2C-2D
+  Priority: 60
+  Condition: points 8-9
+  Bid: 2NT
+
+- Id: 1NT-2C-2D-3NT
+  Parent: 1NT-2C-2D
+  Priority: 70
+  Condition: points 10-15
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-3S-4S
+  Parent: 1NT-2C-2D-3S
+  Priority: 10
+  Condition: pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2D-3S-3NT
+  Parent: 1NT-2C-2D-3S
+  Priority: 20
+  Condition:
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-3H-4H
+  Parent: 1NT-2C-2D-3H
+  Priority: 10
+  Condition: pair hearts 8+
+  Bid: 4H
+
+- Id: 1NT-2C-2D-3H-3NT
+  Parent: 1NT-2C-2D-3H
+  Priority: 20
+  Condition:
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-2H-Pass
+  Parent: 1NT-2C-2D-2H
+  Priority: 10
+  Condition: hcp 15 & points 15-16 & pair hearts 8+
+  Bid: Pass
+
+- Id: 1NT-2C-2D-2H-2NT
+  Parent: 1NT-2C-2D-2H
+  Priority: 20
+  Condition: hcp 15 & points 15-16
+  Bid: 2NT
+
+- Id: 1NT-2C-2D-2H-4H
+  Parent: 1NT-2C-2D-2H
+  Priority: 30
+  Condition: hcp 16-17 & points 16-18 & pair hearts 8+
+  Bid: 4H
+
+- Id: 1NT-2C-2D-2H-3NT
+  Parent: 1NT-2C-2D-2H
+  Priority: 40
+  Condition: hcp 16-17 & points 16-18
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-2S-Pass
+  Parent: 1NT-2C-2D-2S
+  Priority: 10
+  Condition: hcp 15 & points 15-16 & pair spades 8+
+  Bid: Pass
+
+- Id: 1NT-2C-2D-2S-2NT
+  Parent: 1NT-2C-2D-2S
+  Priority: 20
+  Condition: hcp 15 & points 15-16
+  Bid: 2NT
+
+- Id: 1NT-2C-2D-2S-4S
+  Parent: 1NT-2C-2D-2S
+  Priority: 30
+  Condition: hcp 16-17 & points 16-18 & pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2D-2S-3NT
+  Parent: 1NT-2C-2D-2S
+  Priority: 40
+  Condition: hcp 16-17 & points 16-18
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-2NT-3NT
+  Parent: 1NT-2C-2D-2NT
+  Priority: 10
+  Condition: hcp 16-17 & points 16-18
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-2NT-Pass
+  Parent: 1NT-2C-2D-2NT
+  Priority: 20
+  Condition: hcp 15 & points 15-16
+  Bid: Pass
+
+# ---- After 2H: opener has 4+ hearts, maybe 4 spades too
+
+- Id: 1NT-2C-2H-Pass
+  Parent: 1NT-2C-2H
+  Priority: 10
+  Condition: points 0-7
+  Bid: Pass
+
+- Id: 1NT-2C-2H-7H
+  Parent: 1NT-2C-2H
+  Priority: 12
+  Condition: hearts 4-5 & dummy points 21+
+  Bid: 7H
+
+- Id: 1NT-2C-2H-6H
+  Parent: 1NT-2C-2H
+  Priority: 15
+  Condition: hearts 4-5 & dummy points 17-20
+  Bid: 6H
+
+- Id: 1NT-2C-2H-4H
+  Parent: 1NT-2C-2H
+  Priority: 20
+  Condition: hearts 4-5 & dummy points 10-16
+  Bid: 4H
+
+- Id: 1NT-2C-2H-3H
+  Parent: 1NT-2C-2H
+  Priority: 30
+  Condition: hearts 4-5 & dummy points 8-9
+  Bid: 3H
+
+- Id: 1NT-2C-2H-3NT
+  Parent: 1NT-2C-2H
+  Priority: 40
+  Condition: points 10-15 & hearts 0-3
+  Bid: 3NT
+
+- Id: 1NT-2C-2H-2NT
+  Parent: 1NT-2C-2H
+  Priority: 50
+  Condition: points 8-9 & hearts 0-3
+  Bid: 2NT
+
+- Id: 1NT-2C-2H-3H-4H
+  Parent: 1NT-2C-2H-3H
+  Priority: 10
+  Condition: hcp 16-17 & points 16-18 & pair hearts 8+
+  Bid: 4H
+
+- Id: 1NT-2C-2H-3H-Pass
+  Parent: 1NT-2C-2H-3H
+  Priority: 20
+  Condition: hcp 15 & points 15-16
+  Bid: Pass
+
+# Responder used Stayman without 4 hearts, so has 4 spades.
+- Id: 1NT-2C-2H-3NT-4S
+  Parent: 1NT-2C-2H-3NT
+  Priority: 10
+  Condition: pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2H-3NT-Pass
+  Parent: 1NT-2C-2H-3NT
+  Priority: 20
+  Condition:
+  Bid: Pass
+
+- Id: 1NT-2C-2H-2NT-3S
+  Parent: 1NT-2C-2H-2NT
+  Priority: 10
+  Condition: hcp 15 & points 15-16 & pair spades 8+
+  Bid: 3S
+
+- Id: 1NT-2C-2H-2NT-4S
+  Parent: 1NT-2C-2H-2NT
+  Priority: 20
+  Condition: hcp 16-17 & points 16-18 & pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2H-2NT-3NT
+  Parent: 1NT-2C-2H-2NT
+  Priority: 30
+  Condition: hcp 16-17 & points 16-18
+  Bid: 3NT
+
+- Id: 1NT-2C-2H-2NT-Pass
+  Parent: 1NT-2C-2H-2NT
+  Priority: 40
+  Condition: hcp 15 & points 15-16
+  Bid: Pass
+
+- Id: 1NT-2C-2H-2NT-3S-4S
+  Parent: 1NT-2C-2H-2NT-3S
+  Priority: 10
+  Condition: dummy points 10-16 & spades 4-5
+  Bid: 4S
+
+- Id: 1NT-2C-2H-2NT-3S-Pass
+  Parent: 1NT-2C-2H-2NT-3S
+  Priority: 20
+  Condition:
+  Bid: Pass
+
+# ---- After 2S: opener has 4+ spades and fewer hearts
+
+- Id: 1NT-2C-2S-Pass
+  Parent: 1NT-2C-2S
+  Priority: 10
+  Condition: points 0-7
+  Bid: Pass
+
+- Id: 1NT-2C-2S-7S
+  Parent: 1NT-2C-2S
+  Priority: 12
+  Condition: spades 4-5 & dummy points 21+
+  Bid: 7S
+
+- Id: 1NT-2C-2S-6S
+  Parent: 1NT-2C-2S
+  Priority: 15
+  Condition: spades 4-5 & dummy points 17-20
+  Bid: 6S
+
+- Id: 1NT-2C-2S-4S
+  Parent: 1NT-2C-2S
+  Priority: 20
+  Condition: spades 4-5 & dummy points 10-16
+  Bid: 4S
+
+- Id: 1NT-2C-2S-3S
+  Parent: 1NT-2C-2S
+  Priority: 30
+  Condition: spades 4-5 & dummy points 8-9
+  Bid: 3S
+
+- Id: 1NT-2C-2S-3NT
+  Parent: 1NT-2C-2S
+  Priority: 40
+  Condition: points 10-15 & spades 0-3
+  Bid: 3NT
+
+- Id: 1NT-2C-2S-2NT
+  Parent: 1NT-2C-2S
+  Priority: 50
+  Condition: points 8-9 & spades 0-3
+  Bid: 2NT
+
+- Id: 1NT-2C-2S-3S-4S
+  Parent: 1NT-2C-2S-3S
+  Priority: 10
+  Condition: hcp 16-17 & points 16-18 & pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2S-3S-Pass
+  Parent: 1NT-2C-2S-3S
+  Priority: 20
+  Condition: hcp 15 & points 15-16
+  Bid: Pass
+
+- Id: 1NT-2C-2S-2NT-3NT
+  Parent: 1NT-2C-2S-2NT
+  Priority: 10
+  Condition: hcp 16-17 & points 16-18
+  Bid: 3NT
+
+- Id: 1NT-2C-2S-2NT-Pass
+  Parent: 1NT-2C-2S-2NT
+  Priority: 20
+  Condition: hcp 15 & points 15-16
+  Bid: Pass

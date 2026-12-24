@@ -1,0 +1,9 @@
+# Opening bids: my hand against every rule here, lowest Priority first.
+# Pilot: only 1NT. Any other hand passes.
+
+- Id: 1NT
+  Parent:
+  Priority: 10
+  Condition: hcp 15-17 & points 15-18 & balanced
+  Bid: 1NT
+  Announce: 15 to 17

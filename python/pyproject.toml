@@ -11,10 +11,14 @@ license = { file = "LICENSE" }
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+yaml = ["pyyaml>=6"]
+dev = ["pytest>=8", "pyyaml>=6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"bridgit.systems.yaml_pilot" = ["*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
