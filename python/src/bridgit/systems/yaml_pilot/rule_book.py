@@ -10,6 +10,7 @@ A file is a list of records, each one rule:
     Convention, Announce, Forcing: optional, about the bid
     Trump: hearts         optional: the bid agrees this suit, from here on "trumps"
     Answers: blackwood    optional: partner answers from this table
+    Overcalled: a table   optional: used instead when the next opponent bids another suit
 
 Several records may share an Id: different hands for the same bid. Partner sees
 only the bid, so they share the answers too. The optional fields need to be on just
@@ -34,6 +35,9 @@ When the opponents have bid:
 - A table named by Answers still applies. Bids that are no longer possible drop out.
 - Records written for one auction assumed silent opponents, so partner uses the
   table "general" instead. A double takes no room and changes nothing.
+- A table named by Overcalled is built once for each overcall there can be. Only its
+  records can use the words in overcall.py, such as "Bid: cue bid", and conditions
+  like "they bid 1H", which leave a record out of the other cases.
 
 Two table names are special: "general" is also used when partner passed, and
 "overcall" is for the first turn of a side whose opponents opened.
@@ -44,12 +48,13 @@ import yaml
 from bridgit.engine import PositionCalls, Role, properties, shows
 from bridgit.model import Bid, Suit, parse_call
 
-from .conditions import case_of, parse_condition
+from .conditions import case_of, fits_overcall, parse_condition
+from .overcall import BID_WORDS, Overcall
 
 _REQUIRED = {"Id", "Parent", "Priority", "Condition", "Bid"}
 _INCLUDE = {"Parent", "Priority", "Include"}
 _SPECIAL = {"general", "overcall"}
-_ABOUT_BID = ("Convention", "Announce", "Forcing", "Trump", "Answers")
+_ABOUT_BID = ("Convention", "Announce", "Forcing", "Trump", "Answers", "Overcalled")
 _SUITS = {suit.name.lower(): suit for suit in Suit}
 
 
@@ -75,13 +80,14 @@ class RuleBook:
             by_parent.setdefault(record["Parent"], []).append(record)
         self._tables = _check_links(by_parent)
         self._by_parent = by_parent
-        # (parent, trump) -> features, for every way to reach a table.
+        # (parent, trump, overcall) -> features, for every way to reach a table.
+        # The overcall is None except in a table named by Overcalled.
         self._features = {}
-        todo = [(None, None)]
+        todo = [(None, None, None)]
         if "overcall" in by_parent:
-            todo.append(("overcall", None))
+            todo.append(("overcall", None, None))
         if "general" in by_parent:
-            todo += [("general", trump) for trump in (None, *Suit)]
+            todo += [("general", trump, None) for trump in (None, *Suit)]
         while todo:
             if (key := todo.pop()) not in self._features:
                 self._features[key], following = self._build(*key)
@@ -100,61 +106,82 @@ class RuleBook:
     def get_position_calls(self, ps):
         """The engine asks here when partner's last call has no answers of its own."""
         if ps.opening_bid is None:
-            return self._choices(ps, (None, None))
+            return self._choices(ps, (None, None, None))
         if ps.role is Role.OVERCALLER and ps.role_round == 1:
-            return self._choices(ps, ("overcall", None))
-        return self._choices(ps, ("general", ps.pair_state.trump_suit))
+            return self._choices(ps, ("overcall", None, None))
+        return self._choices(ps, ("general", ps.pair_state.trump_suit, None))
 
     def _choices(self, ps, key):
         return PositionCalls(ps).add_rules(self._features.get(key, []))
 
-    def _answers(self, key, any_auction):
+    def _answers(self, key, any_auction, bid, overcalled):
         def choose(ps):
+            if overcalled is not None and Overcall.is_overcall(bid, ps.rho.bid):
+                return self._choices(ps, (overcalled, key[1], Overcall(bid, ps.rho.bid)))
             if any_auction or ps.rho.passed or ps.rho.doubled:
                 return self._choices(ps, key)
             return self.get_position_calls(ps)
 
         return choose
 
-    def _build(self, parent, trump):
+    def _build(self, parent, trump, overcall):
         """The engine's features for the records of one parent, and the
-        (parent, trump) of what can follow."""
-        siblings = _with_included(self._by_parent, parent, trump)
+        (parent, trump, overcall) of what can follow."""
+        siblings = []
+        left_out = {}
+        for record in _with_included(self._by_parent, parent, trump):
+            if not fits_overcall(record["Condition"], overcall):
+                left_out.setdefault(record["Id"], []).append(record)
+            else:
+                bid = _parse_bid(record["Id"], record["Bid"], trump, overcall)
+                if bid is not None:
+                    siblings.append((record, bid))
         about_bid = {}
-        for record in siblings:
+        for record, bid in siblings:
             # By the bid and not the Id: included records have Ids of their own.
-            bid = _parse_bid(record["Id"], record["Bid"], trump)
             about = about_bid.setdefault((bid, case_of(record["Condition"])), {})
             fields = {field: record[field] for field in _ABOUT_BID if field in record}
             if record["Id"] in self._by_parent:
                 fields["Answers"] = record["Id"]
             _merge(about, fields, record["Id"])
+        # One record per Id is enough for the optional fields, also if it was left out.
+        for record, bid in siblings:
+            about = about_bid[bid, case_of(record["Condition"])]
+            for other in left_out.get(record["Id"], []):
+                for field in _ABOUT_BID:
+                    if field in other:
+                        about.setdefault(field, other[field])
         for (bid, case), about in about_bid.items():
             if case is not None:
                 _merge(about, about_bid.get((bid, None), {}), bid)
         features = []
         following = []
         for (bid, case), about in about_bid.items():
-            agreed = _SUITS[about["Trump"]] if "Trump" in about else None
+            agreed = _parse_trump(about["Trump"], overcall) if "Trump" in about else None
             answers = about.get("Answers")
-            key = answers, trump if agreed is None else agreed
+            overcalled = about.get("Overcalled")
+            key = answers, trump if agreed is None else agreed, None
             if answers is not None:
                 following.append(key)
+            if overcalled is not None:
+                if not isinstance(bid, Bid):
+                    raise ValueError(f"{bid} can not be overcalled")
+                following += [(overcalled, key[1], other) for other in Overcall.all_over(bid)]
             features.append(properties(
                 bid,
-                self._answers(key, any_auction=answers in self._tables),
+                self._answers(key, answers in self._tables, bid, overcalled),
                 forcing_1_round="Forcing" in about,
                 trump=agreed,
                 convention=about.get("Convention"),
                 announce=about.get("Announce"),
                 only_if=case,
             ))
-        for record in siblings:
+        for record, bid in siblings:
             try:
-                constraints = parse_condition(record["Condition"], trump)
+                constraints = parse_condition(record["Condition"], trump, overcall)
             except ValueError as error:
                 raise ValueError(f"{record['Id']}: {error}") from None
-            features.append(shows(_parse_bid(record["Id"], record["Bid"], trump), *constraints))
+            features.append(shows(bid, *constraints))
         return features, following
 
 
@@ -164,7 +191,21 @@ def _merge(about, fields, name):
             raise ValueError(f"{name} has two values for {field}")
 
 
-def _parse_bid(id_, text, trump):
+def _parse_trump(text, overcall):
+    if text in _SUITS:
+        return _SUITS[text]
+    if overcall is None or text not in overcall.suits:
+        raise ValueError(f"Trump: {text} needs an overcall, see the Overcalled field")
+    return overcall.suits[text]
+
+
+def _parse_bid(id_, text, trump, overcall):
+    """The bid, or None if it would be too high over the overcall."""
+    if text in BID_WORDS:
+        bids = {} if overcall is None else overcall.bids()
+        if text not in bids:
+            raise ValueError(f"{id_}: {text!r} needs an overcall, see the Overcalled field")
+        return bids[text]
     level, _, strain = str(text).partition(" ")
     if strain != "trumps":
         return parse_call(text)
@@ -180,7 +221,10 @@ def _check_links(by_parent):
     everything = [record for siblings in by_parent.values() for record in siblings]
     records = [record for record in everything if "Include" not in record]
     ids = {record["Id"] for record in records}
-    answers = {record["Answers"] for record in records if "Answers" in record}
+    answers = {
+        record[field] for record in records for field in ("Answers", "Overcalled")
+        if field in record
+    }
     included = {record["Include"] for record in everything if "Include" in record}
     tables = answers | included
     if missing := by_parent.keys() - ids - tables - _SPECIAL - {None}:
@@ -235,5 +279,5 @@ def _check(record):
         raise ValueError(f"{name}: Priority must be a whole number")
     if record.get("Forcing", "1 round") != "1 round":
         raise ValueError(f'{name}: Forcing can only be "1 round"')
-    if "Trump" in record and record["Trump"] not in _SUITS:
-        raise ValueError(f"{name}: Trump must be one of {', '.join(_SUITS)}")
+    if record.get("Trump", "partner's suit") not in (*_SUITS, "partner's suit"):
+        raise ValueError(f"{name}: Trump must be one of {', '.join(_SUITS)}, partner's suit")

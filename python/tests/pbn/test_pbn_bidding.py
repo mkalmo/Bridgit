@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import reference_data
+from csharp_rules import csharp_rules
 from bridgit.api import suggest_call
 from bridgit.model import Game, load_games
 
@@ -50,4 +51,8 @@ def test_all_active_checks_ran():
 def test_new_set_fails_the_same_checks_as_csharp():
     assert sum(len(checks(path)) for path in NEW) > 4000
     wanted = NEW_FAILURES.read_text("utf-8").splitlines()
-    assert sorted(f for path in NEW for f in failures(path)) == sorted(wanted)
+    checks.cache_clear()
+    with csharp_rules():
+        found = [f for path in NEW for f in failures(path)]
+    checks.cache_clear()
+    assert sorted(found) == sorted(wanted)

@@ -235,6 +235,72 @@ def test_overcalls_like_the_python_rules(opening):
     assert len(overcalls) > 5
 
 
+def _long_suited(rng):
+    """A hand; half of them have a suit of 6 cards or more."""
+    while True:
+        hand = Hand(rng.sample(DECK, 13))
+        if rng.random() < 0.5 or max(hand.counts_by_suit().values()) > 5:
+            return hand
+
+
+def _responder_overcalled(count):
+    """(opening, overcall, hand) over every suit overcall up to the 5 level."""
+    rng = random.Random("responder overcalled")
+    for opening in map(parse_call, ("1C", "1D", "1H", "1S")):
+        for overcall in (Bid(level, suit) for level in range(1, 6) for suit in Suit):
+            if overcall > opening and overcall.suit != opening.suit:
+                for _ in range(count):
+                    yield opening, overcall, _long_suited(rng)
+
+
+def test_responder_overcalled_like_the_python_rules():
+    calls = set()
+    for opening, overcall, hand in _responder_overcalled(150):
+        start = f"{opening} {overcall}"
+        hands = {Direction.S: hand}
+        expected = _bid_against(hands, two_over_one.SYSTEM, start)[2]
+        actual = _bid_against(hands, yaml_pilot.SYSTEM, start)[2]
+        assert actual == expected, f"{start} {hand}"
+        calls.add(actual[0])
+    assert len(calls) > 20
+
+
+@pytest.mark.parametrize("system", [two_over_one.SYSTEM, yaml_pilot.SYSTEM])
+@pytest.mark.parametrize("hand, call", [
+    ("Q4.K73.AQJ85.J92", "2D"),  # The longer; C# passes.
+    ("Q4.AQJ85.K732.J9", "2H"),
+    ("Q4.KQ73.AQJ85.92", "2D"),
+    ("4.KQ732.AQJ85.92", "2H"),
+    ("Q4.KQ73.AQJ8.J92", "2D"),
+    ("Q4.KQ73.AQJ.J952", "2H"),
+])
+def test_new_suit_after_an_overcall(system, hand, call):
+    hands = {Direction.S: Hand.parse(hand)}
+    assert _bid_against(hands, system, "1S 2C")[2][0] == call
+
+
+@pytest.mark.parametrize("start", [
+    "1C 1D 2C",
+    "1C 2H 4C",
+    "1D 1S 2S",
+    "1D 2C 3D",
+    "1H 1S 2H",
+    "1H 1S 2S",
+    "1H 2C 2H 3C",
+    "1S 2D 3D",
+    "1S 2H 2S Pass 3S",
+    "1S 3C 3S",
+    "1H 1S 2S 3S",
+])
+def test_raise_overcalled_like_the_python_rules(start):
+    """The whole auction. Only our side: the pilot has no answers to an overcall."""
+    for hands in _any_deals(200, start):
+        actual = _bid_against(hands, yaml_pilot.SYSTEM, start)
+        expected = _bid_against(hands, two_over_one.SYSTEM, start)
+        assert [call for call, _, _ in actual] == [call for call, _, _ in expected]
+        assert actual[::2] == expected[::2], f"{hands[Direction.N]} {hands[Direction.S]}"
+
+
 def test_openings_like_the_python_rules():
     covered = {"1C", "1D", "1H", "1S", "1NT"}
     openings = set()
@@ -337,6 +403,60 @@ def test_general_only_after_a_bid_by_the_opponents():
     assert calls("1NT Pass 3C Pass") == []
 
 
+def _overcalled(auction, *records):
+    """The choices over an auction that starts with 1C, answered from table t."""
+    game = Game()
+    game.auction.parse(auction)
+    opening = _record(Id="1C", Bid="1C", Overcalled="t")
+    records = [_record(Id=f"t-{r['Bid']}", Parent="t", Priority=i) | r
+               for i, r in enumerate(records)]
+    general = _record(Id="general-7NT", Parent="general", Bid="7NT")
+    return bidding_state(game, system=RuleBook([opening, general, *records])).choices()
+
+
+@pytest.mark.parametrize("auction, expected", [
+    # Lower and higher new suit, raise, jump raise, cue bid.
+    ("1C 1H", ["2D", "1S", "2C", "3C", "2H"]),
+    ("1C 2S", ["3D", "3H", "3C", "4C", "3S"]),
+    # Nothing above the 5 level.
+    ("1C 4S", ["5D", "5H", "5C", "5S"]),
+    ("1C 5D", ["5H", "5S"]),
+    # Not overcalled in another suit.
+    ("1C Pass", []),
+    ("1C 1NT", ["7NT"]),
+    ("1C 2C", ["7NT"]),
+])
+def test_relative_bids(auction, expected):
+    words = ["lower new suit", "higher new suit", "raise", "jump raise", "cue bid"]
+    choices = _overcalled(auction, *({"Bid": word} for word in words))
+    assert [str(call) for call in choices] == expected
+
+
+def test_relative_conditions():
+    choices = _overcalled("1C 1H", {
+        "Bid": "2NT",
+        "Condition": "pair partner's suit 8+ & support points 11+ & lower new suit 4"
+                     " & higher new suit > lower new suit & level 2-3 & they bid 1D or 1H",
+    })
+    assert choices[Bid(2, Strain.NOTRUMP)].descriptions() == [
+        ["11+ dummy points", "4 ♦", "8+ pair ♣", "♠ longer than ♦"]
+    ]
+
+
+def test_records_for_some_overcalls():
+    """The optional fields also count when their record is left out."""
+    records = [
+        {"Bid": "X", "Condition": "they bid 1D", "Convention": "Negative Double"},
+        {"Bid": "X", "Condition": "they bid 1H & spades 4", "Priority": 5},
+        {"Bid": "2NT", "Condition": "partner bid 1D or 1H", "Priority": 6},
+    ]
+    choices = _overcalled("1C 1H", *records)
+    assert [str(call) for call in choices] == ["X"]
+    double = choices[parse_call("X")]
+    assert [str(note) for note in double.annotations] == ["Convention: Negative Double"]
+    assert double.descriptions() == [["4 ♠"]]
+
+
 def test_one_bid_with_two_meanings():
     """Different answers are allowed if the auction tells the meanings apart."""
     def records(other):
@@ -371,6 +491,13 @@ def test_include_with_other_answers():
     ([_record(Announce="a"), _record(Priority=20, Announce="b")], "two values"),
     ([_record(Id="8NT", Bid="8NT")], "is not a call"),
     ([_record(Trump="majors")], "Trump must be one of"),
+    ([_record(Trump="partner's suit")], "needs an overcall"),
+    ([_record(Bid="cue bid", Id="cue bid")], "needs an overcall"),
+    ([_record(Condition="partner's suit 4")], "can not read"),
+    ([_record(Condition="they bid 1H")], "can not read"),
+    ([_record(Overcalled="t")], "These tables have no records"),
+    ([_record(Id="Pass", Bid="Pass", Overcalled="t"), _record(Id="t-2C", Parent="t", Bid="2C")],
+     "Pass can not be overcalled"),
     ([_record(Answers="blackwod")], "These tables have no records: .'blackwod'"),
     ([_record(Answers="t"), _record(Id="t-2C", Parent="t", Bid="2C"),
       _record(Id="1NT-2D", Parent="1NT", Bid="2D")], "both Answers and records of its own"),

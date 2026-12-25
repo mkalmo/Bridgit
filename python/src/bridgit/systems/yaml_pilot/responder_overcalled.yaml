@@ -1,0 +1,191 @@
+# Responder's first bid after partner opened one of a suit and they bid another suit.
+# Words such as "cue bid" and "lower new suit" are described in overcall.py.
+# With nothing here responder passes, sometimes with points but no good bid.
+
+# ---- Negative doubles, only over 1-level overcalls
+
+- Id: responder overcalled-X
+  Parent: responder overcalled
+  Priority: 10
+  Condition: they bid 1D & points 6+ & hearts 4 & spades 4
+  Bid: X
+  Convention: Negative Double
+  Answers: general
+
+- Id: responder overcalled-X
+  Parent: responder overcalled
+  Priority: 20
+  Condition: they bid 1H & points 6+ & spades 4
+  Bid: X
+
+- Id: responder overcalled-X
+  Parent: responder overcalled
+  Priority: 30
+  Condition: partner bid 1C or 1D & they bid 1S & points 6+ & hearts 4
+  Bid: X
+
+# Too weak for 2H.
+- Id: responder overcalled-X
+  Parent: responder overcalled
+  Priority: 40
+  Condition: partner bid 1C or 1D & they bid 1S & points 6-10 & hearts 5-11
+  Bid: X
+
+- Id: responder overcalled-X
+  Parent: responder overcalled
+  Priority: 50
+  Condition: partner bid 1H & they bid 1S & points 13+ & clubs 4-9 & diamonds 4-9
+  Bid: X
+
+# ---- Weak jump in a new suit
+
+- Id: responder overcalled-jump in lower new suit
+  Parent: responder overcalled
+  Priority: 60
+  Condition: level 2-3 & points 0-5 & lower new suit 6-10 & decent lower new suit
+  Bid: jump in lower new suit
+  Answers: general
+
+- Id: responder overcalled-jump in higher new suit
+  Parent: responder overcalled
+  Priority: 70
+  Condition: level 2-3 & points 0-5 & higher new suit 6-10 & decent higher new suit
+  Bid: jump in higher new suit
+  Answers: general
+
+# ---- A major at the 1 level
+
+- Id: responder overcalled-1H
+  Parent: responder overcalled
+  Priority: 80
+  Condition: they bid 1D & points 6+ & hearts 4 & hearts >= spades
+  Bid: 1H
+  Forcing: 1 round
+  Answers: general
+
+- Id: responder overcalled-1H
+  Parent: responder overcalled
+  Priority: 90
+  Condition: they bid 1D & points 6+ & hearts 5-11 & hearts > spades
+  Bid: 1H
+
+- Id: responder overcalled-1S
+  Parent: responder overcalled
+  Priority: 100
+  Condition: they bid 1D & points 6+ & spades 4 & hearts 0-3
+  Bid: 1S
+  Forcing: 1 round
+  Answers: general
+
+- Id: responder overcalled-1S
+  Parent: responder overcalled
+  Priority: 110
+  Condition: they bid 1D & points 6+ & spades 5-11 & spades >= hearts
+  Bid: 1S
+
+# With 4 spades: double.
+- Id: responder overcalled-1S
+  Parent: responder overcalled
+  Priority: 120
+  Condition: they bid 1H & points 6+ & spades 5-11
+  Bid: 1S
+
+# ---- Raises of a major. The cue bid is a limit raise or better.
+
+- Id: responder overcalled-raise
+  Parent: responder overcalled
+  Priority: 130
+  Condition: partner bid 1H or 1S & pair partner's suit 8+ & support points 6-10
+  Bid: raise
+  Trump: partner's suit
+  Answers: major raise
+
+- Id: responder overcalled-cue bid
+  Parent: responder overcalled
+  Priority: 140
+  Condition: partner bid 1H or 1S & pair partner's suit 8+ & support points 11+
+  Bid: cue bid
+  Trump: partner's suit
+  Forcing: 1 round
+  Answers: major raise
+
+- Id: responder overcalled-jump raise
+  Parent: responder overcalled
+  Priority: 150
+  Condition: partner bid 1H or 1S & pair partner's suit 9+ & support points 0-8
+  Bid: jump raise
+  Trump: partner's suit
+  Answers: major raise
+
+# ---- Raises of a minor. The jump needs only an 8-card fit.
+
+- Id: responder overcalled-raise
+  Parent: responder overcalled
+  Priority: 160
+  Condition: partner bid 1C or 1D & pair partner's suit 8+ & support points 6-10
+  Bid: raise
+  Trump: partner's suit
+  Answers: general
+
+- Id: responder overcalled-cue bid
+  Parent: responder overcalled
+  Priority: 170
+  Condition: partner bid 1C or 1D & pair partner's suit 8+ & support points 11+
+  Bid: cue bid
+  Trump: partner's suit
+  Forcing: 1 round
+  Answers: general
+
+- Id: responder overcalled-jump raise
+  Parent: responder overcalled
+  Priority: 180
+  Condition: partner bid 1C or 1D & pair partner's suit 8+ & support points 0-8
+  Bid: jump raise
+  Trump: partner's suit
+  Answers: general
+
+# ---- No-trump
+
+- Id: responder overcalled-1NT
+  Parent: responder overcalled
+  Priority: 190
+  Condition: opponents stopped & points 6-10
+  Bid: 1NT
+  Answers: general
+
+- Id: responder overcalled-2NT
+  Parent: responder overcalled
+  Priority: 200
+  Condition: opponents stopped & points 11-12
+  Bid: 2NT
+  Answers: general
+
+# ---- A new suit at the 2 level or higher: the longer, with 4-4 the lower, with 5-5 the higher
+
+- Id: responder overcalled-lower new suit
+  Parent: responder overcalled
+  Priority: 210
+  Condition: level 2+ & points 13+ & lower new suit 4 & higher new suit 0-4
+  Bid: lower new suit
+  Forcing: 1 round
+  Answers: general
+
+- Id: responder overcalled-lower new suit
+  Parent: responder overcalled
+  Priority: 220
+  Condition: level 2+ & points 13+ & lower new suit 5-10 & lower new suit > higher new suit
+  Bid: lower new suit
+
+- Id: responder overcalled-higher new suit
+  Parent: responder overcalled
+  Priority: 230
+  Condition: level 2+ & points 13+ & higher new suit 5-10 & higher new suit >= lower new suit
+  Bid: higher new suit
+  Forcing: 1 round
+  Answers: general
+
+- Id: responder overcalled-higher new suit
+  Parent: responder overcalled
+  Priority: 240
+  Condition: level 2+ & points 13+ & higher new suit 4 & lower new suit 0-3
+  Bid: higher new suit

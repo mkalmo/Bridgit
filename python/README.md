@@ -21,7 +21,8 @@ the other deals are still bid and the exit status is 1.
 
 `src/bridgit/systems/yaml_pilot/` holds the 1NT opening with natural replies and
 Stayman, and some raises of a suit opening with general bidding and Blackwood, as
-YAML records. `rule_book.py` describes the records, `conditions.py` the
+YAML records. It also has suit overcalls, and responder's bids after one.
+`rule_book.py` describes the records, `conditions.py` and `overcall.py` the
 notation. It has no transfers or takeout doubles, and passes wherever it
 has no rule. [YAML_RULES.md](YAML_RULES.md) has the design, the open
 questions and the next steps.
@@ -53,6 +54,10 @@ The port is compared with the C# library at the commit pinned in
 Each line of a reference file is one deal: the four evaluated hands and, for
 every call, the rules considered with their outcomes, the call's annotations and
 descriptions, the four public hand summaries and both pair states.
+
+One rule was corrected on purpose: a new suit by responder after an overcall. C# passes
+with a long lower suit. `tools/csharp_rules.py` has the C# version, which the
+comparisons above use. `check_cli.py` does not, so it can report such deals.
 
 `check_cli.py` also compares everything `python -m bridgit bid` prints with the
 output of the C# command. [unverified_rules.txt](unverified_rules.txt) lists the

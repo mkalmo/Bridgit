@@ -1,4 +1,4 @@
-# 35 of 535 rules never fire in 5 reference files.
+# 38 of 536 rules never fire in 5 reference files.
 notrump.py:237: shows(three_c, no_game, shape(5, 11), longest_major(4)),
 notrump.py:238: shows(three_d, no_game, shape(5, 11), longest_major(4)),
 notrump.py:239: shows(three_h, no_game, shape(5, 11)),
@@ -21,7 +21,10 @@ rebids.py:196: *[shows(b, *raise_bid, IS_FORCED_TO_BID, minimum) for b in (_2C, 
 rebids.py:242: shows(_1NT, BALANCED, points(_REBID_1NT)),
 responses.py:80: shows(_5C, points(WEAK_5_LEVEL), shape(7, 10)),
 responses.py:127: shows(_5D, points(WEAK_5_LEVEL), shape(7, 10)),
-responses.py:307: shows(new_2, shape(5, 10), longer_than(higher), points(NEW_SUIT_2_LEVEL)),
+responses.py:322: shows(lower, shape(4), shape(higher.suit, 0, 4), game),
+responses.py:323: shows(lower, shape(5, 10), longer_than(higher.suit), game),
+responses.py:324: shows(higher, shape(5, 10), longer_or_equal_to(lower.suit), game),
+responses.py:325: shows(higher, shape(4), shape(lower.suit, 0, 3), game),
 strong_two_club.py:129: shows(_5C, IS_REBID, shape(7, 11), game),
 strong_two_club.py:130: shows(_5D, IS_REBID, shape(7, 11), game),
 transfers.py:74: shows(PASS, _partner_bid(TWO_D), shape(HEARTS, 0, 2)),

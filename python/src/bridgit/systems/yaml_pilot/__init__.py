@@ -9,6 +9,6 @@ from .rule_book import RuleBook
 
 _FOLDER = Path(__file__).parent
 
-_FILES = ("openings", "1NT", "minors", "majors", "overcalls", "general", "slam")
+_FILES = ("openings", "1NT", "minors", "majors", "overcalls", "responder_overcalled", "general", "slam")
 
 SYSTEM = RuleBook.load(*(_FOLDER / f"{name}.yaml" for name in _FILES))

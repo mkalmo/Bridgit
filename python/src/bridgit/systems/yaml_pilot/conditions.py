@@ -21,6 +21,7 @@ Aces and kings, where counts are "3", "0-3" or "1 or 4":
 About the auction, not the hand:
 
     not a jump, single jump, jump of 1 or 2
+    level 2-3, level 2+              the level of the bid itself
     not their suit                   the opponents have not shown the suit bid
     opponents hold the contract
     forced to bid
@@ -37,6 +38,15 @@ Once a suit is agreed it is called trumps:
     key cards 1 or 4                 also "with queen", "without queen"
     pair key cards 5 with queen
     contract in trumps               the auction, not the hand
+
+In a table for one overcall (Overcalled in rule_book.py) there are more suits:
+
+    pair partner's suit 8+
+    support points 11+               dummy points in partner's suit
+    lower new suit 4                 the lower of the two unbid suits
+    higher new suit >= lower new suit
+    partner bid 1C or 1D             leaves the record out after other bids
+    they bid 1H
 """
 
 import re
@@ -70,7 +80,7 @@ from bridgit.constraints import (
     points,
     shape,
 )
-from bridgit.model import Strain, Suit
+from bridgit.model import Strain, Suit, parse_call
 
 
 def _low_notrump(ps):
@@ -104,27 +114,49 @@ _MAX_POINTS = 40
 _MAX_PAIR_POINTS = 100
 _MAX_LENGTH = 13
 
-_COMPARISON = re.compile(r"(\w+) (>=|>) (\w+)")
+_COMPARISON = re.compile(r"(.+) (>=|>) (.+)")
+_BID_BY = re.compile(r"(partner|they) bid (\w+(?: or \w+)*)")
 _RANGE = re.compile(r"(.+) (\d+)(?:(\+)|-(\d+))?")
 _COUNTS = re.compile(
     r"((?:pair )?(?:key cards|kings|aces)) (\d)(?:-(\d)|((?: or \d)+))?(?: (with|without) queen)?"
 )
 
 
-def parse_condition(text, trump=None):
+def _terms(text):
+    return [] if text is None else [" ".join(term.split()) for term in str(text).split("&")]
+
+
+def parse_condition(text, trump=None, overcall=None):
     """The constraints of a condition. An empty one fits every hand."""
-    if text is None:
-        return []
-    return [_parse_term(" ".join(term.split()), trump) for term in str(text).split("&")]
+    return [
+        _parse_term(term, trump, overcall)
+        for term in _terms(text)
+        if overcall is None or not _is_bid_by(term)
+    ]
+
+
+def _is_bid_by(term):
+    return term not in _WORDS and _BID_BY.fullmatch(term)
+
+
+def fits_overcall(text, overcall):
+    """False if a term such as "they bid 1H" is not true of this overcall."""
+    if overcall is None:
+        return True
+    for match in filter(None, map(_is_bid_by, _terms(text))):
+        bid = overcall.partner if match[1] == "partner" else overcall.theirs
+        if bid not in [parse_call(name) for name in match[2].split(" or ")]:
+            return False
+    return True
 
 
 def case_of(text):
     """The constraint of _CASES that a condition has, or None."""
-    terms = [" ".join(term.split()) for term in str(text).split("&")]
+    terms = _terms(text)
     return next((_WORDS[case] for case in _CASES if case in terms), None)
 
 
-def _parse_term(term, trump):
+def _parse_term(term, trump, overcall):
     if term in _WORDS:
         return _WORDS[term]
     if trump is None and re.search(r"\b(trumps?|key cards)\b", term):
@@ -133,13 +165,15 @@ def _parse_term(term, trump):
         return SimpleStaticConstraint(lambda call, ps: _contract_in(trump, ps))
     if match := _COUNTS.fullmatch(term):
         return _parse_counts(term, trump, *match.groups())
-    suits = _SUITS if trump is None else _SUITS | {"trumps": trump}
+    suits = _SUITS | (overcall.suits if overcall else {})
     if match := _COMPARISON.fullmatch(term):
         longer, operator, shorter = match.groups()
-        if longer in _SUITS and shorter in _SUITS and longer != shorter:
-            longer, shorter = _SUITS[longer], _SUITS[shorter]
+        if longer in suits and shorter in suits and suits[longer] != suits[shorter]:
+            longer, shorter = suits[longer], suits[shorter]
             on_equal = longer if operator == ">=" else shorter
             return ShowsBetterSuit(longer, shorter, on_equal, length_only=True)
+    if trump is not None:
+        suits["trumps"] = trump
     quality, _, suit = term.partition(" ")
     if quality in _QUALITIES and suit in suits:
         return _QUALITIES[quality](suits[suit])
@@ -151,6 +185,12 @@ def _parse_term(term, trump):
         if subject in ("pair points", "pair trump points"):
             limits = _range(term, low, plus, high, _MAX_PAIR_POINTS)
             return pair_points(trump if subject == "pair trump points" else None, limits)
+        if subject == "level":
+            limits = _range(term, low, plus, high, 7)
+            return SimpleStaticConstraint(lambda call, ps: limits[0] <= call.level <= limits[1])
+        if subject == "support points" and "partner's suit" in suits:
+            limits = _range(term, low, plus, high, _MAX_POINTS)
+            return dummy_points(suits["partner's suit"], limits)
         if subject.startswith("pair ") and (suit := suits.get(subject[5:])) is not None:
             if plus:
                 return fit(low, suit)

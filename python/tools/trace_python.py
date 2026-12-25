@@ -1,10 +1,14 @@
 """Records what the Python bidder does with a deal, in the form of the reference
-tool (tools/reference/Program.cs), so the two can be compared."""
+tool (tools/reference/Program.cs), so the two can be compared. Rules that Python
+has corrected are replaced by those of C#, see csharp_rules.py."""
 
 from bridgit.api import bidding_state
 from bridgit.model import Direction, Game, parse_call
 
+from csharp_rules import csharp_rules
 
+
+@csharp_rules()
 def trace(record, steps):
     """The first `steps` steps for a reference record's deal and auction."""
     game = Game.from_deal(record["deal"], record["vulnerable"])

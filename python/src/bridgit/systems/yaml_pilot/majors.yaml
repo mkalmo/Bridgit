@@ -23,9 +23,26 @@
   Priority: 10
   Include: slam try
 
+# There is only room for this after a raise to the 2 level, or a cue bid.
+- Id: major raise-3 trumps
+  Parent: major raise
+  Priority: 15
+  Condition: pair trumps 8+ & pair points 23-24
+  Bid: 3 trumps
+  Answers: game invitation
+
 - Id: major raise-4 trumps
   Parent: major raise
   Priority: 20
+  Condition: pair trumps 8+ & pair points 25-31
+  Bid: 4 trumps
+  Answers: general
+
+# ---- Responder after the invitation: game or pass
+
+- Id: game invitation-4 trumps
+  Parent: game invitation
+  Priority: 10
   Condition: pair trumps 8+ & pair points 25-31
   Bid: 4 trumps
   Answers: general

@@ -15,12 +15,14 @@
   Priority: 20
   Condition: points 17-21 & clubs 4-10 & longest suit clubs
   Bid: 1C
+  Overcalled: responder overcalled
 
 - Id: 1D
   Parent:
   Priority: 30
   Condition: points 17-21 & diamonds 4-10 & longest suit diamonds
   Bid: 1D
+  Overcalled: responder overcalled
 
 # ---- Minimum with both minors: diamonds, to avoid a reverse
 
@@ -82,12 +84,14 @@
   Priority: 120
   Condition: points 12-16 & spades 5-10 & hearts > spades
   Bid: 1S
+  Overcalled: responder overcalled
 
 - Id: 1H
   Parent:
   Priority: 130
   Condition: points 12-21 & hearts 5-10 & hearts > spades
   Bid: 1H
+  Overcalled: responder overcalled
 
 - Id: 1S
   Parent:

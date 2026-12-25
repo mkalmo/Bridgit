@@ -303,14 +303,27 @@ def _opps_overcalled_suit(ps, open_suit, level, overcall_suit):
         shows(_1NT, OPPS_STOPPED, points(RAISE_1)),
         shows(_2NT, OPPS_STOPPED, points(11, 12)),
         properties([new_1, new_2], rebids.responder_changed_suits, forcing_1_round=forcing),
-        shows(new_1, shape(4), shape(higher, 0, 4), points(NEW_SUIT_2_LEVEL)),
-        shows(new_2, shape(5, 10), longer_than(higher), points(NEW_SUIT_2_LEVEL)),
-        shows(new_2, shape(4, 10), shape(lower, 0, 3), points(NEW_SUIT_2_LEVEL)),
+        *new_suits_over_overcall(new_1, new_2),
         partner_choices(PASS, rebids.responder_passed_in_competition),
         # There may be points to respond but no good call, so it shows none.
         shows(PASS),
     ])
     return choices
+
+
+def new_suits_over_overcall(lower, higher):
+    """The longer of two unbid suits; with 4-4 the lower, with 5-5 the higher.
+
+    Differs from C#, which compares the higher suit with itself and so passes with a
+    longer lower suit. tools/csharp_rules.py has the C# version.
+    """
+    game = points(NEW_SUIT_2_LEVEL)
+    return [
+        shows(lower, shape(4), shape(higher.suit, 0, 4), game),
+        shows(lower, shape(5, 10), longer_than(higher.suit), game),
+        shows(higher, shape(5, 10), longer_or_equal_to(lower.suit), game),
+        shows(higher, shape(4), shape(lower.suit, 0, 3), game),
+    ]
 
 
 def _opps_doubled(ps, open_suit):
