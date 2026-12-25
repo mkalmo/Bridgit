@@ -48,7 +48,7 @@ In a table for one overcall (Overcalled in rule_book.py) there are more suits:
     lower new suit 4                 the lower of the two unbid suits
     higher new suit >= lower new suit
     partner bid 1C or 1D             leaves the record out after other bids
-    they bid 1H
+    they bid 1H                      also "did not bid"
 
 A table can also have names of its own for conditions, see Names in rule_book.py.
 """
@@ -93,7 +93,7 @@ def _low_notrump(ps):
 
 
 _SUITS = {suit.name.lower(): suit for suit in Suit}
-_WORDS = {
+WORDS = {
     "balanced": BALANCED,
     "not balanced": NOT_BALANCED,
     "flat": FLAT,
@@ -119,7 +119,7 @@ _MAX_PAIR_POINTS = 100
 _MAX_LENGTH = 13
 
 _COMPARISON = re.compile(r"(.+) (>=|>|better than or equal to|better than) (.+)")
-_BID_BY = re.compile(r"(partner|they) bid (\w+(?: or \w+)*)")
+_BID_BY = re.compile(r"(partner|they) (bid|did not bid) (\w+(?: or \w+)*)")
 _RANGE = re.compile(r"(.+) (\d+)(?:(\+)|-(\d+))?")
 _COUNTS = re.compile(
     r"((?:pair )?(?:key cards|kings|aces)) (\d)(?:-(\d)|((?: or \d)+))?(?: (with|without) queen)?"
@@ -147,7 +147,7 @@ def parse_condition(text, trump=None, overcall=None):
 
 
 def _is_bid_by(term):
-    return term not in _WORDS and _BID_BY.fullmatch(term)
+    return term not in WORDS and _BID_BY.fullmatch(term)
 
 
 def fits_overcall(text, overcall):
@@ -156,7 +156,8 @@ def fits_overcall(text, overcall):
         return True
     for match in filter(None, map(_is_bid_by, _terms(text))):
         bid = overcall.partner if match[1] == "partner" else overcall.theirs
-        if bid not in [parse_call(name) for name in match[2].split(" or ")]:
+        named = bid in [parse_call(name) for name in match[3].split(" or ")]
+        if named != (match[2] == "bid"):
             return False
     return True
 
@@ -164,12 +165,12 @@ def fits_overcall(text, overcall):
 def case_of(text):
     """The constraint of _CASES that a condition has, or None."""
     terms = _terms(text)
-    return next((_WORDS[case] for case in _CASES if case in terms), None)
+    return next((WORDS[case] for case in _CASES if case in terms), None)
 
 
 def _parse_term(term, trump, overcall):
-    if term in _WORDS:
-        return _WORDS[term]
+    if term in WORDS:
+        return WORDS[term]
     if trump is None and re.search(r"\b(trumps?|key cards)\b", term):
         raise ValueError(f"{term!r} needs an agreed suit, see the Trump field")
     if term == "contract in trumps":

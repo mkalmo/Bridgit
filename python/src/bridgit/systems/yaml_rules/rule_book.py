@@ -8,7 +8,8 @@ A file is a list of records, each one rule:
     Condition: points 8+  see conditions.py; empty fits every hand
     Bid: 2C               or "6 trumps", in the agreed suit; "2C or X" is a double
                           when the opponent before us bid 2C
-    Convention, Announce, Forcing: optional, about the bid
+    Convention, Announce, Forcing: optional, about the bid. Forcing is "1 round" or
+                          "1 round unless passed hand"
     Trump: hearts         optional: the bid agrees this suit, from here on "trumps"
     Answers: blackwood    optional: partner answers from this table
     Overcalled: a table   optional: used instead when the next opponent bids another
@@ -39,8 +40,9 @@ Tables work together with rules in Python, given to RuleBook by name:
     Include: python transfers       (names) -> a rule list; no other field but Parent
                                     and Priority. A call in it can not be used again.
 
-Python uses a table with RuleBook.answers. The same table can serve several point
-ranges, which have names there:
+Python uses a table with RuleBook.answers, or RuleBook.over_overcall for one that
+depends on the overcall. The same table can serve several point ranges, which have
+names there:
 
     Names: 1NT opening
     For: 1NT              the table that uses them, and everything after it
@@ -80,6 +82,9 @@ _SPECIAL = {"general", "overcall"}
 _PYTHON = "python "
 _OR_DOUBLE = " or X"
 _SAME_ANSWERS = "same answers"
+_FORCING = "1 round"
+_FORCING_UNLESS_PASSED = "1 round unless passed hand"
+_NOT_PASSED_HAND = SimpleStaticConstraint(lambda call, ps: not ps.is_passed_hand)
 _ABOUT_BID = ("Convention", "Announce", "Forcing", "Trump", "Answers", "Overcalled")
 _SUITS = {suit.name.lower(): suit for suit in Suit}
 
@@ -108,10 +113,11 @@ class _Place(NamedTuple):
 class RuleBook:
     """Tables of rules. With openings it is a bidding system for BiddingState.
 
-    python has the rules that the tables use by name, see above.
+    python has the rules that the tables use by name, see above. overcalled is for
+    the tables that Python uses with over_overcall: name -> the bids of partner.
     """
 
-    def __init__(self, records, python=None):
+    def __init__(self, records, python=None, overcalled=None):
         self._python = python or {}
         self._words = {}  # The name of a set of words -> word -> condition.
         self._constraints = {}  # The same, with constraints for the conditions.
@@ -129,6 +135,12 @@ class RuleBook:
                 todo.append(_Place(record["For"], names=record["Names"]))
             else:
                 by_parent.setdefault(record["Parent"], []).append(record)
+        todo += [
+            _Place(table, overcall=overcall)
+            for table, bids in (overcalled or {}).items()
+            for bid in bids
+            for overcall in Overcall.all_over(bid)
+        ]
         entries = {place.parent for place in todo}
         self._tables = _check_links(by_parent, entries, self._python)
         self._by_parent = by_parent
@@ -148,19 +160,35 @@ class RuleBook:
             raise ValueError(f"No names {names!r} for the table {parent}")
         return lambda ps: self._choices(ps, place)
 
+    def over_overcall(self, table):
+        """For Python: (ps) -> PositionCalls after partner's bid and an overcall.
+
+        The default of the system over no-trump or a bid in partner's own suit.
+        """
+        def choose(ps):
+            if not Overcall.is_overcall(ps.partner.bid, ps.rho.bid):
+                return ps.pair_state.system.get_position_calls(ps)
+            place = _Place(table, overcall=Overcall(ps.partner.bid, ps.rho.bid))
+            if place not in self._parts:
+                raise ValueError(f"The table {table} is not for {ps.partner.bid}")
+            return self._choices(ps, place)
+
+        return choose
+
     def words(self, names):
         """For Python: word -> constraint."""
         return self._constraints[names]
 
     @classmethod
-    def load(cls, *paths, python=None, leave_out=()):
+    def load(cls, *paths, python=None, overcalled=None, change=None):
+        """change(records) returns the records to use instead, for comparisons."""
         records = []
         for path in paths:
             try:
                 records += yaml.load(path.read_text("utf-8"), _Loader) or []
             except ValueError as error:
                 raise ValueError(f"{path.name}: {error}") from None
-        return cls([r for r in records if r.get("Id") not in leave_out], python)
+        return cls(change(records) if change else records, python, overcalled)
 
     def get_position_calls(self, ps):
         """The engine asks here when partner's last call has no answers of its own."""
@@ -258,15 +286,22 @@ class RuleBook:
                     _Place(overcalled, trump, overcall, place.names)
                     for overcall in Overcall.all_over(bid)
                 ]
+            answers = self._partner_calls(next_place, bid, overcalled)
             features.append(properties(
                 bid,
-                self._partner_calls(next_place, bid, overcalled),
-                forcing_1_round="Forcing" in about,
+                answers,
+                forcing_1_round=about.get("Forcing") == _FORCING,
                 trump=agreed,
                 convention=about.get("Convention"),
                 announce=about.get("Announce"),
                 only_if=case,
             ))
+            if about.get("Forcing") == _FORCING_UNLESS_PASSED:
+                # Replaces the properties above when it applies.
+                features.append(properties(
+                    bid, answers, forcing_1_round=True, trump=agreed,
+                    only_if=all_of(case, _NOT_PASSED_HAND),
+                ))
         for record, bid, case in siblings:
             try:
                 constraints = parse_condition(record["Condition"], place.trump, place.overcall)
@@ -403,7 +438,7 @@ def _check(record):
         raise ValueError(f"{name}: the Id must be {expected}, the parent and the bid")
     if type(record["Priority"]) is not int:
         raise ValueError(f"{name}: Priority must be a whole number")
-    if record.get("Forcing", "1 round") != "1 round":
-        raise ValueError(f'{name}: Forcing can only be "1 round"')
+    if record.get("Forcing", _FORCING) not in (_FORCING, _FORCING_UNLESS_PASSED):
+        raise ValueError(f'{name}: Forcing can only be "{_FORCING}" or "{_FORCING_UNLESS_PASSED}"')
     if record.get("Trump", "partner's suit") not in (*_SUITS, "partner's suit"):
         raise ValueError(f"{name}: Trump must be one of {', '.join(_SUITS)}, partner's suit")

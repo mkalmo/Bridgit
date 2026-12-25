@@ -1,4 +1,4 @@
-"""TakeoutDouble.cs and NegativeDouble.cs."""
+"""TakeoutDouble.cs. Negative doubles are in tables/responder_overcalled.yaml."""
 
 from bridgit.constraints import (
     BALANCED,
@@ -118,31 +118,3 @@ def _doubler_rebid(ps):
         *[shows(b, IS_NON_JUMP, shape(5, 11), strong) for b in (_2H, _2S)],
         shows(PASS, points(_MINIMUM_TAKEOUT)),
     ]
-
-
-# ---- Negative doubles
-
-_RESPOND_1_LEVEL = (6, 40)
-_NEW_SUIT_2_LEVEL = (13, 40)
-
-
-def initiate_negative(ps):
-    """For responder over an overcall. Only 1-level overcalls are covered."""
-    bid = ps.contract.bid
-    if bid is None or bid.level != 1 or bid.strain == NT:
-        return []
-    opened = ps.partner.last_call.suit
-    one_level = points(_RESPOND_1_LEVEL)
-    rules = [convention(DOUBLE, user_text.NEGATIVE_DOUBLE)]
-    if bid.suit == DIAMONDS:
-        rules.append(shows(DOUBLE, one_level, shape(HEARTS, 4), shape(SPADES, 4)))
-    elif bid.suit == HEARTS:
-        rules.append(shows(DOUBLE, one_level, shape(SPADES, 4)))
-        rules.append(shows(_1S, one_level, shape(5, 11)))
-    elif opened == HEARTS:
-        rules.append(shows(DOUBLE, points(_NEW_SUIT_2_LEVEL), shape(CLUBS, 4, 9),
-                           shape(DIAMONDS, 4, 9)))
-    else:
-        rules.append(shows(DOUBLE, one_level, shape(HEARTS, 4)))
-        rules.append(shows(DOUBLE, points((6, 10)), shape(HEARTS, 5, 11)))
-    return rules

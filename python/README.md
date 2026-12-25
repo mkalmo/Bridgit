@@ -19,8 +19,8 @@ the other deals are still bid and the exit status is 1.
 
 ## Rules in YAML
 
-The answers to 1NT and 2NT are YAML tables, in `src/bridgit/systems/two_over_one/tables/`;
-the other rules are Python. More tables wait in `systems/yaml_pilot/`, which can be tried
+The answers to 1NT and 2NT, and responder's first bid after an overcall, are YAML tables, in
+`src/bridgit/systems/two_over_one/tables/`; the other rules are Python. More tables wait in `systems/yaml_pilot/`, which can be tried
 with `bid --rules yaml` but passes wherever it has no rule.
 [YAML_RULES.md](YAML_RULES.md) has the format, the design and the next steps.
 

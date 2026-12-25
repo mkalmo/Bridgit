@@ -193,36 +193,6 @@ def test_overcalls_like_the_python_rules(opening):
     assert len(overcalls) > 5
 
 
-def _long_suited(rng):
-    """A hand; half of them have a suit of 6 cards or more."""
-    while True:
-        hand = Hand(rng.sample(DECK, 13))
-        if rng.random() < 0.5 or max(hand.counts_by_suit().values()) > 5:
-            return hand
-
-
-def _responder_overcalled(count):
-    """(opening, overcall, hand) over every suit overcall up to the 5 level."""
-    rng = random.Random("responder overcalled")
-    for opening in map(parse_call, ("1C", "1D", "1H", "1S")):
-        for overcall in (Bid(level, suit) for level in range(1, 6) for suit in Suit):
-            if overcall > opening and overcall.suit != opening.suit:
-                for _ in range(count):
-                    yield opening, overcall, _long_suited(rng)
-
-
-def test_responder_overcalled_like_the_python_rules():
-    calls = set()
-    for opening, overcall, hand in _responder_overcalled(150):
-        start = f"{opening} {overcall}"
-        hands = {Direction.S: hand}
-        expected = _bid_against(hands, two_over_one.SYSTEM, start)[2]
-        actual = _bid_against(hands, yaml_pilot.SYSTEM, start)[2]
-        assert actual == expected, f"{start} {hand}"
-        calls.add(actual[0])
-    assert len(calls) > 20
-
-
 @pytest.mark.parametrize("system", [two_over_one.SYSTEM, yaml_pilot.SYSTEM])
 @pytest.mark.parametrize("hand, call", [
     ("Q4.K73.AQJ85.J92", "2D"),  # The longer; C# passes.
@@ -375,9 +345,9 @@ def _overcalled(auction, *records):
 
 
 @pytest.mark.parametrize("auction, expected", [
-    # Lower and higher new suit, raise, jump raise, cue bid.
-    ("1C 1H", ["2D", "1S", "2C", "3C", "2H"]),
-    ("1C 2S", ["3D", "3H", "3C", "4C", "3S"]),
+    # Lower and higher new suit, raise, jump raise, cue bid, jump in their suit.
+    ("1C 1H", ["2D", "1S", "2C", "3C", "2H", "3H"]),
+    ("1C 2S", ["3D", "3H", "3C", "4C", "3S", "4S"]),
     # Nothing above the 5 level.
     ("1C 4S", ["5D", "5H", "5C", "5S"]),
     ("1C 5D", ["5H", "5S"]),
@@ -387,7 +357,8 @@ def _overcalled(auction, *records):
     ("1C 2C", ["7NT"]),
 ])
 def test_relative_bids(auction, expected):
-    words = ["lower new suit", "higher new suit", "raise", "jump raise", "cue bid"]
+    words = ["lower new suit", "higher new suit", "raise", "jump raise", "cue bid",
+             "jump in their suit"]
     choices = _overcalled(auction, *({"Bid": word} for word in words))
     assert [str(call) for call in choices] == expected
 
@@ -401,6 +372,43 @@ def test_relative_conditions():
     assert choices[Bid(2, Strain.NOTRUMP)].descriptions() == [
         ["11+ dummy points", "4 ♦", "8+ pair ♣", "♠ longer than ♦"]
     ]
+
+
+def test_their_suit():
+    records = [{"Bid": "2NT", "Condition": "their suit 6+ & they did not bid 1D or 1S"},
+               {"Bid": "3NT", "Condition": "they did not bid 1H"}]
+    choices = _overcalled("1C 1H", *records)
+    assert [str(call) for call in choices] == ["2NT"]
+    assert choices[Bid(2, Strain.NOTRUMP)].descriptions() == [["6+ ♥"]]
+
+
+@pytest.mark.parametrize("auction, forcing", [("1C Pass", True), ("Pass Pass 1C Pass", False)])
+def test_forcing_unless_passed_hand(auction, forcing):
+    game = Game()
+    game.auction.parse(auction)
+    book = RuleBook([_record(Id="1C", Bid="1C"), _record(
+        Id="1C-1H", Parent="1C", Bid="1H", Forcing="1 round unless passed hand",
+        Convention="Mine", Trump="hearts",
+    )])
+    details = bidding_state(game, system=book).choices()[Bid(1, Strain.HEARTS)]
+    assert details.properties.forcing_1_round is forcing
+    assert details.properties.trump_suit is Suit.HEARTS
+    assert [str(note) for note in details.annotations] == ["Convention: Mine"]
+
+
+def test_python_uses_a_table_over_an_overcall():
+    table = [_record(Id="t-2NT", Parent="t", Bid="2NT", Condition="lower new suit 4")]
+    book = RuleBook(table, overcalled={"t": [parse_call("1C")]})
+
+    def choices(auction):
+        game = Game()
+        game.auction.parse(auction)
+        return book.over_overcall("t")(bidding_state(game).next_to_act)
+
+    assert choices("1C 1H")[Bid(2, Strain.NOTRUMP)].descriptions() == [["4 ♦"]]
+    assert choices("1C 2C").table is None  # The default of the system.
+    with pytest.raises(ValueError, match="The table t is not for 1D"):
+        choices("1D 1H")
 
 
 def test_records_for_some_overcalls():
@@ -531,6 +539,7 @@ def test_include_with_other_answers():
     ([_record(Announce="a"), _record(Priority=20, Announce="b")], "two values"),
     ([_record(Id="8NT", Bid="8NT")], "is not a call"),
     ([_record(Trump="majors")], "Trump must be one of"),
+    ([_record(Forcing="game")], "Forcing can only be"),
     ([_record(Trump="partner's suit")], "needs an overcall"),
     ([_record(Bid="cue bid", Id="cue bid")], "needs an overcall"),
     ([_record(Condition="partner's suit 4")], "can not read"),

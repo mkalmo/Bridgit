@@ -1,7 +1,7 @@
 # Bidding rules in YAML
 
 Status (December 2026): the normal system uses YAML tables for the answers to 1NT and 2NT
-bids, and Python rules for the rest. The two work together, so more tables can follow one
+bids and for responder's first bid after an overcall, and Python rules for the rest. The two work together, so more tables can follow one
 at a time, each replacing its Python rules. A separate pilot has tables that are not used yet.
 
 ## Goal
@@ -43,7 +43,7 @@ partner. That is why conditions are simple ranges.
 | `Priority` | Compared among all records with the same parent, whatever their bid. Lowest wins, ties are an error. Leave gaps (10, 20, 30) |
 | `Condition` | See below. Empty fits every hand |
 | `Bid` | `2C`, `3NT`, `Pass`, or `6 trumps` for the agreed suit. `2C or X` is a double when the opponent has just bid 2C |
-| `Convention`, `Announce`, `Forcing` | Optional. One record per Id is enough. `Forcing` can only be `1 round` |
+| `Convention`, `Announce`, `Forcing` | Optional. One record per Id is enough. `Forcing` is `1 round` or `1 round unless passed hand` |
 | `Trump` | Optional: this bid agrees a suit, such as `hearts` or `partner's suit`. From here on it is called trumps |
 | `Answers` | Optional: partner answers from this table instead of from records with this Id as `Parent` |
 | `Overcalled` | Optional: the table used instead when the next opponent bids another suit. `same answers` when a bid should change nothing |
@@ -94,7 +94,8 @@ against `partner did not bid 1NT or 2NT`: 4C is Gerber in one case and natural i
 
 This puts a rule list from Python in its place among the records. `Answers: python 1NT replies`
 lets Python choose partner's answers. The names are listed where the tables are loaded, in
-`two_over_one/tables/__init__.py`. In the other direction Python calls `TABLES.answers`.
+`two_over_one/tables/__init__.py`. In the other direction Python calls `TABLES.answers`,
+or `TABLES.over_overcall` for a table that depends on the overcall.
 Once an included list has used a call, later records can not use it.
 
 ### Names for point ranges
@@ -133,7 +134,7 @@ In a table named by `Overcalled`, a bid can be described instead of named:
   Bid: cue bid
   Trump: partner's suit
   Forcing: 1 round
-  Answers: major raise
+  Answers: python answers to a major raise
 ```
 
 | Bid | Meaning | After 1H-(2C) |
@@ -141,11 +142,12 @@ In a table named by `Overcalled`, a bid can be described instead of named:
 | `raise` | The cheapest bid in partner's suit | 2H |
 | `jump raise` | One level higher | 3H |
 | `cue bid` | The cheapest bid in their suit | 3C |
+| `jump in their suit` | One level higher | 4C |
 | `lower new suit`, `higher new suit` | The cheapest bid in one of the two unbid suits | 2D, 2S |
 | `jump in lower new suit`, `jump in higher new suit` | One level higher | 3D, 3S |
 
 None of them goes above the 5 level. An overcall of 1NT, or in partner's own suit, leads to
-`general`.
+the default of the system.
 
 ### Conditions
 
@@ -179,9 +181,9 @@ In a table named by `Overcalled` also:
 
 | Notation | Meaning |
 |---|---|
-| `partner's suit`, `lower new suit`, `higher new suit` | Used like `hearts`: `pair partner's suit 8+`, `lower new suit 4` |
+| `partner's suit`, `their suit`, `lower new suit`, `higher new suit` | Used like `hearts`: `pair partner's suit 8+`, `lower new suit 4` |
 | `support points 11+` | Dummy points in partner's suit, when bidding something else |
-| `partner bid 1C or 1D`, `they bid 1H` | The record is only for these bids |
+| `partner bid 1C or 1D`, `they bid 1H`, `they did not bid 1H` | The record is only for these bids |
 
 With an agreed suit also:
 
@@ -216,11 +218,12 @@ Terms are joined with `&`.
 | Folder in `src/bridgit/systems/` | Contents |
 |---|---|
 | `two_over_one/` | The normal system: Python rules |
-| `two_over_one/tables/` | Its YAML tables: `1NT.yaml`, `2NT.yaml` |
+| `two_over_one/tables/` | Its YAML tables: `1NT.yaml`, `2NT.yaml`, `responder_overcalled.yaml` |
 | `yaml_rules/` | The loader. `rule_book.py`: records; `conditions.py`: conditions; `overcall.py`: words that depend on the overcall |
 | `yaml_pilot/` | Tables that the normal system does not use yet |
 
-The pilot is a bidding system of its own, with the 1NT answers of the normal one:
+The pilot is a bidding system of its own, with the 1NT answers and
+`responder_overcalled.yaml` of the normal one:
 
     python -m bridgit bid --rules yaml --deal "N:KQ4.A53.KQ72.K85 JT9.QT8.AJT.J942 A832.KJ94.64.Q73 765.762.9853.AT6"
 
@@ -230,7 +233,6 @@ The pilot is a bidding system of its own, with the 1NT answers of the normal one
 | `minors.yaml` | 1C-2C, 1C-3C, 1D-2D and 1D-3D |
 | `majors.yaml` | 1H-3H and 1S-3S, then slam, game or pass |
 | `overcalls.yaml` | Suit overcalls over a suit opening |
-| `responder_overcalled.yaml` | Responder after an overcall of a suit opening |
 | `general.yaml` | Shared table: general bidding (`compete.py`) |
 | `slam.yaml` | Shared tables: Blackwood and Gerber |
 
@@ -238,7 +240,7 @@ The pilot is a bidding system of its own, with the 1NT answers of the normal one
 
 They replaced `stayman.py` and half of `notrump.py`. Transfers and Gerber are still Python.
 All 24,000 reference deals and the PBN deals still match C#, and 12,480 forced auctions
-matched the Python rules they replaced. `tests/unit/test_notrump_tables.py` keeps a selection of
+matched the Python rules they replaced. `tests/unit/test_tables.py` keeps a selection of
 those: two for each record and each name, that change when it is broken. The exceptions are
 ranges that nothing can reach: `40` for balancing, and `small slam` after an overcall, where
 Gerber comes first.
@@ -247,8 +249,24 @@ One correction: after 1NT-2C-2D a hand with 17+ points and no 5-card major bids 
 C# passes 2D, because its Gerber only applies when partner's last bid was no-trump.
 
 Rules of C# that can never apply are left out, such as a natural 2C over 1NT, which Stayman has
-taken. So for these tables the comparison with C# skips the list of rules considered, and still
+taken. So for all tables the comparison with C# skips the list of rules considered, and still
 compares the calls, notes, descriptions and everything shown.
+
+### Responder after an overcall
+
+`responder_overcalled.yaml` replaced `_opps_overcalled_suit` and `initiate_negative`. Python still
+answers: `rebids.py`, or `compete.py` for a bid without `Answers`. All reference deals still match
+C#, and 12,000 forced auctions matched the Python rules, over every suit overcall up to the 5 level
+and with a passed hand too. `tests/unit/test_tables.py` keeps 60 of those, two for each term of each
+condition; only `they bid 1D` with a 1H bid can not matter. The choices were also compared without a hand, for every opening and overcall:
+
+- After 1C-(2C) and the like general bidding is used. Python had one bid, 3C, as both the raise and
+  the cue bid, and did not consider hearts. No reference deal has such an overcall.
+- Python failed with an error after some overcalls at the 6 and 7 level.
+- With 6-6 in their suit and a higher one, and at most 5 points, the jump is not in their suit.
+
+Kept as they were, though they look wrong: 1S over a 1H overcall is not forcing, while 1H and 1S
+over 1D are; and 3D after 1C-(1D) is a weak jump in the opponents' suit.
 
 ### Checked against the Python rules
 
@@ -270,18 +288,11 @@ natural deals with a raise and an overcall. Known differences:
   6C, because it looks at the suit shown last instead of the agreed one.
 - After 1S-3S Python can bid 4H with 8 hearts. No such hand opens 1S.
 
-Responder's first call after an overcall was the same on 13,500 hands over every suit overcall
-up to the 5 level. Whole auctions after a raise or a cue bid were the same
-too. Breaking each new record in turn is noticed. Known differences:
-
-- After a double, 1NT, 2NT or a new suit there is no slam try, because no suit is agreed.
-- After 1C-(2C) and the like the pilot uses `general`. In Python the raise and the cue bid are
-  then the same bid.
+After an overcall whole auctions that start with a raise or a cue bid are the same. After a double,
+1NT, 2NT or a new suit there is no slam try, because no suit is agreed.
 
 ### Not covered
 
-- Opener's answers to responder's new suit, double, no-trump or pass after an overcall. General
-  bidding is used, and not compared. A new suit is always forcing, also by a passed hand.
 - Responder after a takeout double of the opening.
 - Takeout doubles, 1NT overcalls, and the answers to any overcall.
 - Every other response to a suit opening: responder passes.
@@ -349,7 +360,7 @@ prints all the rules for a given auction would make up for that.
 - The general table leads back to itself, so it also covers long auctions.
 - It also works over interference without a record for any contested auction. What the
   opponents did is in the conditions (`opponents stopped`), not in the `Parent`.
-- Bids relative to the auction stay readable: 24 records for responder after an overcall, against
+- Bids relative to the auction stay readable: 26 records for responder after an overcall, against
   314 written out by auction. The words are few because the table is built once for each overcall
   when the files are loaded (0.07 seconds for everything), so the engine only sees normal bids.
 - The cost is that raises of a major and of a minor are separate records, as partner answers
@@ -359,17 +370,18 @@ prints all the rules for a given auction would make up for that.
 ## Other open questions
 
 - **Responder with 13+ points, no fit and no new suit of 4 cards** passes after an overcall, also
-  with their suit stopped: neither Python nor the pilot has a 3NT bid there. With 5 hearts and 11
+  with their suit stopped: the table has no 3NT bid there. With 5 hearts and 11
   or 12 points after 1C-(1S) there may be no bid either.
-- **Missing conditions:** seat, vulnerability, passed hand.
+- **Missing conditions:** seat, vulnerability, passed hand (only `Forcing` knows it).
+- **1S over a 1H overcall** is not forcing, as in C#. Decide whether it should be.
 - **Slams after a 1NT opening.** The Python rules try Gerber before the natural 4NT and
   6NT replies, and so does the table. In 3,000 deals with 16+ points opposite a 1NT opening,
   those two were never bid. Decide what is wanted.
 
 ## Next steps
 
-1. Use `responder_overcalled.yaml` in the normal system, with Python for the answers, and delete
-   `_opps_overcalled_suit` and `initiate_negative`. Then the same for the suit overcalls.
+1. Use the suit overcalls of the pilot, `overcalls.yaml`, in the normal system, with Python for the
+   answers, and delete `suit_overcall`.
 2. Convert the first responses to a suit opening (`responses.py`), then the openings and the 2C
    replies. The openings need words for the seat, vulnerability and a passed hand.
 3. Then remove the pilot. `general.yaml` and `slam.yaml` do what `compete.py` and `slam.py` do in
@@ -384,7 +396,9 @@ fire in the reference deals (`unverified_rules.txt`), so check those by reading.
 ### How to check a step
 
 - Before Python rules are deleted, compare the old and new code on forced auctions, and keep some
-  results as `test_notrump_tables.py` does.
+  results as `test_tables.py` does.
+- Compare the choices without a hand as well, for every auction that leads to the table. This finds
+  what random hands miss, such as rare jumps and what is forcing.
 - `tests/unit/test_yaml_pilot.py` has tests to copy from. They compare the calls, the notes and what each
   call shows with the Python rules. `_bid_against` forces the first calls of all four seats,
   to reach auctions that are rare in natural deals.

@@ -8,7 +8,6 @@ from bridgit.constraints import (
     IS_NON_JUMP,
     IS_SINGLE_JUMP,
     LONGEST_SUIT,
-    OPPS_STOPPED,
     RuleOf17,
     dummy_points,
     fit,
@@ -23,7 +22,8 @@ from bridgit.constraints import (
 from bridgit.engine import PositionCalls, partner_bids, partner_choices, properties, shows
 from bridgit.model import PASS, REDOUBLE, SUITS, Bid, Strain, Suit
 
-from . import doubles, jacoby_2nt, rebids, solid_suit, user_text
+from . import jacoby_2nt, rebids, solid_suit, user_text
+from .tables import TABLES
 
 CLUBS, DIAMONDS, HEARTS, SPADES = Suit
 NT = Strain.NOTRUMP
@@ -38,12 +38,10 @@ RESPOND_PASS = (0, 5)
 RESPOND_1_LEVEL = (6, 40)
 RAISE_1 = (6, 10)
 LIMIT_RAISE = (11, 12)
-NEW_SUIT_2_LEVEL = (13, 40)
 LIMIT_RAISE_OR_BETTER = (11, 40)
 RAISE_TO_3NT = (13, 16)
 WEAK_4_LEVEL = (0, 10)
 GAME_OR_BETTER = (13, 40)
-WEAK_JUMP_RAISE = (0, 8)
 MEDIUM_HAND = (11, 13)
 RESPOND_REDOUBLE = (10, 40)
 RESPOND_X_1_LEVEL = (6, 9)
@@ -264,66 +262,8 @@ def weak_open(ps):
 def _opps_interfered(ps, open_suit):
     if ps.rho.doubled:
         return _opps_doubled(ps, open_suit)
-    if ps.rho.bid.suit is not None:
-        return _opps_overcalled_suit(ps, open_suit, ps.rho.bid.level, ps.rho.bid.suit)
-    # Over a no-trump overcall there is nothing special yet.
-    return ps.pair_state.system.get_position_calls(ps)
-
-
-def _opps_overcalled_suit(ps, open_suit, level, overcall_suit):
-    choices = PositionCalls(ps)
-    choices.add_rules(solid_suit.bids)
-    choices.add_rules(doubles.initiate_negative)
-    choices.add_rules(weak_jump_shift(open_suit))
-
-    raise_partner = ps.contract.next_available_bid(open_suit)
-    cue_raise = Bid(level + 1, overcall_suit)
-    weak_raise = Bid(raise_partner.level + 1, open_suit)
-    minor = open_suit in (CLUBS, DIAMONDS)
-    weak_fit = FIT_8_PLUS if minor else FIT_9_PLUS
-    raised = rebids.responder_raised_minor if minor else rebids.responder_raised_major
-    unbid = [s for s in SUITS if s not in (open_suit, overcall_suit)]
-    lower, higher = unbid[0], unbid[-1]
-    new_1 = ps.contract.next_available_bid(lower)
-    new_2 = ps.contract.next_available_bid(higher)
-    forcing = not ps.is_passed_hand
-
-    choices.add_rules([
-        partner_choices(rebids.responder_changed_suits),
-        properties([_1NT, _2NT, _3NT], rebids.responder_bid_notrump),
-        shows(_1H, points(RESPOND_1_LEVEL), shape(4), longer_or_equal_to(SPADES)),
-        shows(_1H, points(RESPOND_1_LEVEL), shape(5, 11), longer_than(SPADES)),
-        shows(_1S, points(RESPOND_1_LEVEL), shape(4), shape(HEARTS, 0, 3)),
-        shows(_1S, points(RESPOND_1_LEVEL), shape(5, 11), longer_or_equal_to(HEARTS)),
-        properties([raise_partner, weak_raise], raised, trump=open_suit),
-        properties(cue_raise, raised, forcing_1_round=True, trump=open_suit),
-        shows(raise_partner, FIT_8_PLUS, dummy_points(RAISE_1)),
-        shows(cue_raise, fit(open_suit), dummy_points(open_suit, LIMIT_RAISE_OR_BETTER)),
-        shows(weak_raise, weak_fit, dummy_points(WEAK_JUMP_RAISE)),
-        shows(_1NT, OPPS_STOPPED, points(RAISE_1)),
-        shows(_2NT, OPPS_STOPPED, points(11, 12)),
-        properties([new_1, new_2], rebids.responder_changed_suits, forcing_1_round=forcing),
-        *new_suits_over_overcall(new_1, new_2),
-        partner_choices(PASS, rebids.responder_passed_in_competition),
-        # There may be points to respond but no good call, so it shows none.
-        shows(PASS),
-    ])
-    return choices
-
-
-def new_suits_over_overcall(lower, higher):
-    """The longer of two unbid suits; with 4-4 the lower, with 5-5 the higher.
-
-    Differs from C#, which compares the higher suit with itself and so passes with a
-    longer lower suit. tools/csharp_rules.py has the C# version.
-    """
-    game = points(NEW_SUIT_2_LEVEL)
-    return [
-        shows(lower, shape(4), shape(higher.suit, 0, 4), game),
-        shows(lower, shape(5, 10), longer_than(higher.suit), game),
-        shows(higher, shape(5, 10), longer_or_equal_to(lower.suit), game),
-        shows(higher, shape(4), shape(lower.suit, 0, 3), game),
-    ]
+    # Over no-trump or a bid in our own suit there is nothing special yet.
+    return TABLES.over_overcall("responder overcalled")(ps)
 
 
 def _opps_doubled(ps, open_suit):

@@ -4,7 +4,7 @@ nothing compares what they show with C#.
     python tools/rule_coverage.py data/*.jsonl.gz > unverified_rules.txt
 
 A rule is a call of shows() in the bidding system. It fires when the hand of the
-seat fits it. The YAML tables are not included; test_notrump_tables.py checks those.
+seat fits it. The YAML tables are not included; test_tables.py checks those.
 """
 
 import ast

@@ -1,6 +1,10 @@
 # Responder's first bid after partner opened one of a suit and they bid another suit.
 # Words such as "cue bid" and "lower new suit" are described in overcall.py.
-# With nothing here responder passes, sometimes with points but no good bid.
+# Bids without Answers, such as a double or 1NT, leave partner to the general rules.
+
+- Parent: responder overcalled
+  Priority: 5
+  Include: python solid suits
 
 # ---- Negative doubles, only over 1-level overcalls
 
@@ -10,7 +14,6 @@
   Condition: they bid 1D & points 6+ & hearts 4 & spades 4
   Bid: X
   Convention: Negative Double
-  Answers: general
 
 - Id: responder overcalled-X
   Parent: responder overcalled
@@ -44,24 +47,29 @@
   Priority: 60
   Condition: level 2-3 & points 0-5 & lower new suit 6-10 & decent lower new suit
   Bid: jump in lower new suit
-  Answers: general
 
 - Id: responder overcalled-jump in higher new suit
   Parent: responder overcalled
   Priority: 70
   Condition: level 2-3 & points 0-5 & higher new suit 6-10 & decent higher new suit
   Bid: jump in higher new suit
-  Answers: general
+
+# Weak too, although it is their suit.
+- Id: responder overcalled-jump in their suit
+  Parent: responder overcalled
+  Priority: 75
+  Condition: level 2-3 & points 0-5 & their suit 6-10 & decent their suit
+  Bid: jump in their suit
 
 # ---- A major at the 1 level
+
+# Over 1D these are the two new suits, so Forcing and Answers are with those, further down.
 
 - Id: responder overcalled-1H
   Parent: responder overcalled
   Priority: 80
   Condition: they bid 1D & points 6+ & hearts 4 & hearts >= spades
   Bid: 1H
-  Forcing: 1 round
-  Answers: general
 
 - Id: responder overcalled-1H
   Parent: responder overcalled
@@ -74,8 +82,6 @@
   Priority: 100
   Condition: they bid 1D & points 6+ & spades 4 & hearts 0-3
   Bid: 1S
-  Forcing: 1 round
-  Answers: general
 
 - Id: responder overcalled-1S
   Parent: responder overcalled
@@ -83,7 +89,7 @@
   Condition: they bid 1D & points 6+ & spades 5-11 & spades >= hearts
   Bid: 1S
 
-# With 4 spades: double.
+# With 4 spades: double. Not forcing, as in C#.
 - Id: responder overcalled-1S
   Parent: responder overcalled
   Priority: 120
@@ -98,7 +104,7 @@
   Condition: partner bid 1H or 1S & pair partner's suit 8+ & support points 6-10
   Bid: raise
   Trump: partner's suit
-  Answers: major raise
+  Answers: python answers to a major raise
 
 - Id: responder overcalled-cue bid
   Parent: responder overcalled
@@ -107,7 +113,7 @@
   Bid: cue bid
   Trump: partner's suit
   Forcing: 1 round
-  Answers: major raise
+  Answers: python answers to a major raise
 
 - Id: responder overcalled-jump raise
   Parent: responder overcalled
@@ -115,7 +121,7 @@
   Condition: partner bid 1H or 1S & pair partner's suit 9+ & support points 0-8
   Bid: jump raise
   Trump: partner's suit
-  Answers: major raise
+  Answers: python answers to a major raise
 
 # ---- Raises of a minor. The jump needs only an 8-card fit.
 
@@ -125,7 +131,7 @@
   Condition: partner bid 1C or 1D & pair partner's suit 8+ & support points 6-10
   Bid: raise
   Trump: partner's suit
-  Answers: general
+  Answers: python answers to a minor raise
 
 - Id: responder overcalled-cue bid
   Parent: responder overcalled
@@ -134,7 +140,7 @@
   Bid: cue bid
   Trump: partner's suit
   Forcing: 1 round
-  Answers: general
+  Answers: python answers to a minor raise
 
 - Id: responder overcalled-jump raise
   Parent: responder overcalled
@@ -142,7 +148,7 @@
   Condition: partner bid 1C or 1D & pair partner's suit 8+ & support points 0-8
   Bid: jump raise
   Trump: partner's suit
-  Answers: general
+  Answers: python answers to a minor raise
 
 # ---- No-trump
 
@@ -151,41 +157,50 @@
   Priority: 190
   Condition: opponents stopped & points 6-10
   Bid: 1NT
-  Answers: general
 
 - Id: responder overcalled-2NT
   Parent: responder overcalled
   Priority: 200
   Condition: opponents stopped & points 11-12
   Bid: 2NT
-  Answers: general
 
-# ---- A new suit at the 2 level or higher: the longer, with 4-4 the lower, with 5-5 the higher
+# ---- A new suit at any level: the longer, with 4-4 the lower, with 5-5 the higher
+# Over 1H the higher is 1S, see above.
 
 - Id: responder overcalled-lower new suit
   Parent: responder overcalled
   Priority: 210
-  Condition: level 2+ & points 13+ & lower new suit 4 & higher new suit 0-4
+  Condition: points 13+ & lower new suit 4 & higher new suit 0-4
   Bid: lower new suit
-  Forcing: 1 round
-  Answers: general
+  Forcing: 1 round unless passed hand
+  Answers: python answers to a new suit
 
 - Id: responder overcalled-lower new suit
   Parent: responder overcalled
   Priority: 220
-  Condition: level 2+ & points 13+ & lower new suit 5-10 & lower new suit > higher new suit
+  Condition: points 13+ & lower new suit 5-10 & lower new suit > higher new suit
   Bid: lower new suit
 
 - Id: responder overcalled-higher new suit
   Parent: responder overcalled
   Priority: 230
-  Condition: level 2+ & points 13+ & higher new suit 5-10 & higher new suit >= lower new suit
+  Condition: they did not bid 1H & points 13+ & higher new suit 5-10
+    & higher new suit >= lower new suit
   Bid: higher new suit
-  Forcing: 1 round
-  Answers: general
+  Forcing: 1 round unless passed hand
+  Answers: python answers to a new suit
 
 - Id: responder overcalled-higher new suit
   Parent: responder overcalled
   Priority: 240
-  Condition: level 2+ & points 13+ & higher new suit 4 & lower new suit 0-3
+  Condition: they did not bid 1H & points 13+ & higher new suit 4 & lower new suit 0-3
   Bid: higher new suit
+
+# ---- There may be points to respond but no good bid, so a pass shows nothing
+
+- Id: responder overcalled-Pass
+  Parent: responder overcalled
+  Priority: 250
+  Condition:
+  Bid: Pass
+  Answers: python opener after a pass

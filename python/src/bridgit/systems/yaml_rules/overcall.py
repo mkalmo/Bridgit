@@ -5,12 +5,13 @@ Bids:
     raise                        the cheapest bid in partner's suit
     jump raise                   one level higher
     cue bid                      the cheapest bid in their suit
+    jump in their suit           one level higher
     lower new suit               the cheapest bid in the lower of the two unbid suits
     jump in lower new suit       one level higher; both also with "higher"
 
 None of them goes above the 5 level.
 
-The same suits in conditions: partner's suit, lower new suit, higher new suit.
+The same suits in conditions: partner's suit, their suit, lower new suit, higher new suit.
 """
 
 from typing import NamedTuple
@@ -47,7 +48,7 @@ class Overcall(NamedTuple):
     @property
     def suits(self):
         """Word -> suit, to use in conditions."""
-        words = {}
+        words = {"their suit": self.theirs.suit}
         if self.partner.suit is not None:
             words["partner's suit"] = self.partner.suit
             words["lower new suit"], words["higher new suit"] = (
@@ -58,8 +59,8 @@ class Overcall(NamedTuple):
     def bids(self):
         """Word -> bid. The bid is None if it would be too high."""
         suits = self.suits
-        words = {"cue bid": (self.theirs.suit, 0)}
-        if suits:
+        words = {"cue bid": (self.theirs.suit, 0), "jump in their suit": (self.theirs.suit, 1)}
+        if self.partner.suit is not None:
             words["raise"] = suits["partner's suit"], 0
             words["jump raise"] = suits["partner's suit"], 1
             for name in ("lower new suit", "higher new suit"):
@@ -73,6 +74,6 @@ class Overcall(NamedTuple):
 
 
 BID_WORDS = {
-    "raise", "jump raise", "cue bid", "lower new suit", "higher new suit",
+    "raise", "jump raise", "cue bid", "jump in their suit", "lower new suit", "higher new suit",
     "jump in lower new suit", "jump in higher new suit",
 }
