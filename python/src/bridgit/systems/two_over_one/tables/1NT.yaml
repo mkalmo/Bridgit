@@ -1,0 +1,587 @@
+# Partner of a 1NT bid: natural replies and Stayman, to the end of the auction.
+# The same table serves a 1NT opening, a 1NT overcall and a balancing 1NT; see the names below.
+# It is used when the next opponent passes, doubles or bids 2C (notrump.py).
+
+# ---- Names for the point ranges
+
+- Names: 1NT opening
+  For: 1NT
+  Words:
+    # The 1NT bidder
+    1NT: hcp 15-17 & points 15-18
+    minimum: hcp 15 & points 15-16
+    maximum: hcp 16-17 & points 16-18
+    super accept: hcp 17 & points 17-18
+    # Partner
+    weak: points 0-7
+    invite: points 8-9
+    invite or better: points 8+
+    game: points 10-15
+    game or better: points 10+
+    game if super accept: points 6-15
+    slam invite: points 16-17
+    small slam: points 18-19
+    # Partner with support for the suit bid
+    support invite: dummy points 8-9
+    support game: dummy points 10-16
+    support small slam: dummy points 17-20
+    support grand slam: dummy points 21+
+
+- Names: 1NT overcall
+  For: 1NT
+  Words:
+    1NT: hcp 15-18 & points 15-19
+    minimum: hcp 15 & points 15-16
+    maximum: hcp 16-18 & points 16-19
+    super accept: hcp 18-19 & points 18-20
+    weak: points 0-7
+    invite: points 8-9
+    invite or better: points 8+
+    game: points 10-15
+    game or better: points 10+
+    game if super accept: points 6-15
+    slam invite: points 16-17
+    small slam: points 18-19
+    support invite: dummy points 8-9
+    support game: dummy points 10-16
+    support small slam: dummy points 17-20
+    support grand slam: dummy points 21+
+
+# Partner has passed, so has no slam: 40 points means never.
+- Names: 1NT balancing
+  For: 1NT
+  Words:
+    1NT: hcp 13-15 & points 13-16
+    minimum: hcp 13-14 & points 13-15
+    maximum: hcp 15 & points 15-16
+    super accept: hcp 40
+    weak: points 0-10
+    invite: points 11-12
+    invite or better: points 11+
+    game: points 13-15
+    game or better: points 10+
+    game if super accept: points 40
+    slam invite: points 40
+    small slam: points 40
+    support invite: dummy points 11-12
+    support game: dummy points 13-15
+    support small slam: dummy points 40
+    support grand slam: dummy points 40
+
+# ---- Responder's first bid
+
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 10
+  Condition: invite or better & hearts 4 & spades 0-4 & not flat
+  Bid: 2C or X
+  Convention: Stayman
+  Forcing: 1 round
+  Overcalled: same answers
+
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 20
+  Condition: invite or better & spades 4 & hearts 0-4 & not flat
+  Bid: 2C or X
+
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 30
+  Condition: invite or better & hearts 4 & spades 5
+  Bid: 2C or X
+
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 40
+  Condition: invite or better & hearts 5 & spades 4
+  Bid: 2C or X
+
+# Weak, but every answer can be passed.
+- Id: 1NT-2C
+  Parent: 1NT
+  Priority: 50
+  Condition: weak & diamonds 4-5 & hearts 4 & spades 4
+  Bid: 2C or X
+
+- Parent: 1NT
+  Priority: 52
+  Include: python transfers
+
+- Parent: 1NT
+  Priority: 54
+  Include: python gerber
+
+- Id: 1NT-2NT
+  Parent: 1NT
+  Priority: 60
+  Condition: invite & hearts 0-4 & spades 0-4
+  Bid: 2NT
+
+- Id: 1NT-3H
+  Parent: 1NT
+  Priority: 62
+  Condition: game or better & hearts 5-11
+  Bid: 3H
+  Forcing: 1 round
+
+- Id: 1NT-3S
+  Parent: 1NT
+  Priority: 64
+  Condition: game or better & spades 5-11
+  Bid: 3S
+  Forcing: 1 round
+
+- Id: 1NT-3NT
+  Parent: 1NT
+  Priority: 70
+  Condition: game & hearts 0-4 & spades 0-4
+  Bid: 3NT
+
+- Id: 1NT-4NT
+  Parent: 1NT
+  Priority: 72
+  Condition: slam invite
+  Bid: 4NT
+
+- Id: 1NT-6NT
+  Parent: 1NT
+  Priority: 74
+  Condition: flat & small slam
+  Bid: 6NT
+  Answers: 1NT-3NT
+
+- Id: 1NT-6NT
+  Parent: 1NT
+  Priority: 76
+  Condition: balanced & hearts 2-3 & spades 2-3 & small slam
+  Bid: 6NT
+
+- Id: 1NT-Pass
+  Parent: 1NT
+  Priority: 80
+  Condition: weak
+  Bid: Pass
+
+# ---- The 1NT bidder after 3NT, 3H or 3S
+
+- Id: 1NT-3NT-Pass
+  Parent: 1NT-3NT
+  Priority: 10
+  Condition:
+  Bid: Pass
+
+- Id: 1NT-3H-3NT
+  Parent: 1NT-3H
+  Priority: 10
+  Condition: hearts 0-2
+  Bid: 3NT
+  Answers: 1NT-3NT
+
+- Id: 1NT-3H-4H
+  Parent: 1NT-3H
+  Priority: 20
+  Condition: hearts 3-5
+  Bid: 4H
+  Answers: 1NT-3NT
+
+- Id: 1NT-3S-3NT
+  Parent: 1NT-3S
+  Priority: 10
+  Condition: spades 0-2
+  Bid: 3NT
+  Answers: 1NT-3NT
+
+- Id: 1NT-3S-4S
+  Parent: 1NT-3S
+  Priority: 20
+  Condition: spades 3-5
+  Bid: 4S
+  Answers: 1NT-3NT
+
+# ---- The 1NT bidder after the 2NT invitation
+
+- Id: 1NT-2NT-Pass
+  Parent: 1NT-2NT
+  Priority: 10
+  Condition: minimum
+  Bid: Pass
+
+- Id: 1NT-2NT-3H
+  Parent: 1NT-2NT
+  Priority: 20
+  Condition: maximum & hearts 5
+  Bid: 3H
+  Forcing: 1 round
+
+- Id: 1NT-2NT-3S
+  Parent: 1NT-2NT
+  Priority: 30
+  Condition: maximum & spades 5
+  Bid: 3S
+  Forcing: 1 round
+
+- Id: 1NT-2NT-3NT
+  Parent: 1NT-2NT
+  Priority: 40
+  Condition: maximum
+  Bid: 3NT
+  Answers: 1NT-3NT
+
+- Id: 1NT-2NT-3H-3NT
+  Parent: 1NT-2NT-3H
+  Priority: 10
+  Condition: hearts 0-2
+  Bid: 3NT
+
+- Id: 1NT-2NT-3H-4H
+  Parent: 1NT-2NT-3H
+  Priority: 20
+  Condition: hearts 3-4
+  Bid: 4H
+
+- Id: 1NT-2NT-3S-3NT
+  Parent: 1NT-2NT-3S
+  Priority: 10
+  Condition: spades 0-2
+  Bid: 3NT
+
+- Id: 1NT-2NT-3S-4S
+  Parent: 1NT-2NT-3S
+  Priority: 20
+  Condition: spades 3-4
+  Bid: 4S
+
+# ---- The 1NT bidder answers Stayman
+
+- Id: 1NT-2C-2D
+  Parent: 1NT-2C
+  Priority: 10
+  Condition: hearts 0-3 & spades 0-3
+  Bid: 2D
+  Overcalled: same answers
+
+- Id: 1NT-2C-2H
+  Parent: 1NT-2C
+  Priority: 20
+  Condition: hearts 4-5 & hearts >= spades
+  Bid: 2H
+  Overcalled: same answers
+
+- Id: 1NT-2C-2S
+  Parent: 1NT-2C
+  Priority: 30
+  Condition: spades 4-5 & spades > hearts
+  Bid: 2S
+  Overcalled: same answers
+
+# ---- After 2D: the 1NT bidder has no 4-card major
+
+- Id: 1NT-2C-2D-Pass
+  Parent: 1NT-2C-2D
+  Priority: 10
+  Condition: weak
+  Bid: Pass
+
+- Id: 1NT-2C-2D-3S
+  Parent: 1NT-2C-2D
+  Priority: 20
+  Condition: game or better & spades 5
+  Bid: 3S
+  Forcing: 1 round
+  Overcalled: same answers
+
+- Id: 1NT-2C-2D-3H
+  Parent: 1NT-2C-2D
+  Priority: 30
+  Condition: game or better & hearts 5
+  Bid: 3H
+  Forcing: 1 round
+  Overcalled: same answers
+
+- Id: 1NT-2C-2D-2H
+  Parent: 1NT-2C-2D
+  Priority: 40
+  Condition: invite & hearts 5
+  Bid: 2H
+  Overcalled: same answers
+
+- Id: 1NT-2C-2D-2S
+  Parent: 1NT-2C-2D
+  Priority: 50
+  Condition: invite & spades 5
+  Bid: 2S
+  Overcalled: same answers
+
+- Id: 1NT-2C-2D-2NT
+  Parent: 1NT-2C-2D
+  Priority: 60
+  Condition: invite
+  Bid: 2NT
+  Overcalled: same answers
+
+- Id: 1NT-2C-2D-3NT
+  Parent: 1NT-2C-2D
+  Priority: 70
+  Condition: game
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-4NT
+  Parent: 1NT-2C-2D
+  Priority: 80
+  Condition: pair points 30-31
+  Bid: 4NT
+
+- Id: 1NT-2C-2D-3S-4S
+  Parent: 1NT-2C-2D-3S
+  Priority: 10
+  Condition: pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2D-3S-3NT
+  Parent: 1NT-2C-2D-3S
+  Priority: 20
+  Condition:
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-3H-4H
+  Parent: 1NT-2C-2D-3H
+  Priority: 10
+  Condition: pair hearts 8+
+  Bid: 4H
+
+- Id: 1NT-2C-2D-3H-3NT
+  Parent: 1NT-2C-2D-3H
+  Priority: 20
+  Condition:
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-2H-Pass
+  Parent: 1NT-2C-2D-2H
+  Priority: 10
+  Condition: minimum & pair hearts 8+
+  Bid: Pass
+
+- Id: 1NT-2C-2D-2H-2NT
+  Parent: 1NT-2C-2D-2H
+  Priority: 20
+  Condition: minimum
+  Bid: 2NT
+
+- Id: 1NT-2C-2D-2H-4H
+  Parent: 1NT-2C-2D-2H
+  Priority: 30
+  Condition: maximum & pair hearts 8+
+  Bid: 4H
+
+- Id: 1NT-2C-2D-2H-3NT
+  Parent: 1NT-2C-2D-2H
+  Priority: 40
+  Condition: maximum
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-2S-Pass
+  Parent: 1NT-2C-2D-2S
+  Priority: 10
+  Condition: minimum & pair spades 8+
+  Bid: Pass
+
+- Id: 1NT-2C-2D-2S-2NT
+  Parent: 1NT-2C-2D-2S
+  Priority: 20
+  Condition: minimum
+  Bid: 2NT
+
+- Id: 1NT-2C-2D-2S-4S
+  Parent: 1NT-2C-2D-2S
+  Priority: 30
+  Condition: maximum & pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2D-2S-3NT
+  Parent: 1NT-2C-2D-2S
+  Priority: 40
+  Condition: maximum
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-2NT-3NT
+  Parent: 1NT-2C-2D-2NT
+  Priority: 10
+  Condition: maximum
+  Bid: 3NT
+
+- Id: 1NT-2C-2D-2NT-Pass
+  Parent: 1NT-2C-2D-2NT
+  Priority: 20
+  Condition: minimum
+  Bid: Pass
+
+# ---- After 2H: the 1NT bidder has 4+ hearts, maybe 4 spades too
+
+- Id: 1NT-2C-2H-Pass
+  Parent: 1NT-2C-2H
+  Priority: 10
+  Condition: weak
+  Bid: Pass
+
+- Id: 1NT-2C-2H-7H
+  Parent: 1NT-2C-2H
+  Priority: 12
+  Condition: hearts 4-5 & support grand slam
+  Bid: 7H
+
+- Id: 1NT-2C-2H-6H
+  Parent: 1NT-2C-2H
+  Priority: 15
+  Condition: hearts 4-5 & support small slam
+  Bid: 6H
+
+- Id: 1NT-2C-2H-4H
+  Parent: 1NT-2C-2H
+  Priority: 20
+  Condition: hearts 4-5 & support game
+  Bid: 4H
+
+- Id: 1NT-2C-2H-3H
+  Parent: 1NT-2C-2H
+  Priority: 30
+  Condition: hearts 4-5 & support invite
+  Bid: 3H
+  Overcalled: same answers
+
+- Id: 1NT-2C-2H-3NT
+  Parent: 1NT-2C-2H
+  Priority: 40
+  Condition: game & hearts 0-3
+  Bid: 3NT
+  Overcalled: same answers
+
+- Id: 1NT-2C-2H-2NT
+  Parent: 1NT-2C-2H
+  Priority: 50
+  Condition: invite & hearts 0-3
+  Bid: 2NT
+  Overcalled: same answers
+
+- Id: 1NT-2C-2H-3H-4H
+  Parent: 1NT-2C-2H-3H
+  Priority: 10
+  Condition: maximum & pair hearts 8+
+  Bid: 4H
+
+- Id: 1NT-2C-2H-3H-Pass
+  Parent: 1NT-2C-2H-3H
+  Priority: 20
+  Condition: minimum
+  Bid: Pass
+
+# Responder used Stayman without 4 cards in the suit shown, so has 4 in the other major.
+- Id: 1NT-2C-2H-3NT-4S
+  Parent: 1NT-2C-2H-3NT
+  Priority: 10
+  Condition: pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2H-3NT-Pass
+  Parent: 1NT-2C-2H-3NT
+  Priority: 20
+  Condition:
+  Bid: Pass
+
+- Id: 1NT-2C-2H-2NT-3S
+  Parent: 1NT-2C-2H-2NT
+  Priority: 10
+  Condition: minimum & pair spades 8+
+  Bid: 3S
+  Overcalled: same answers
+
+- Id: 1NT-2C-2H-2NT-4S
+  Parent: 1NT-2C-2H-2NT
+  Priority: 20
+  Condition: maximum & pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2H-2NT-3NT
+  Parent: 1NT-2C-2H-2NT
+  Priority: 30
+  Condition: maximum
+  Bid: 3NT
+
+- Id: 1NT-2C-2H-2NT-Pass
+  Parent: 1NT-2C-2H-2NT
+  Priority: 40
+  Condition: minimum
+  Bid: Pass
+
+- Id: 1NT-2C-2H-2NT-3S-4S
+  Parent: 1NT-2C-2H-2NT-3S
+  Priority: 10
+  Condition: support game & spades 4-5
+  Bid: 4S
+
+- Id: 1NT-2C-2H-2NT-3S-Pass
+  Parent: 1NT-2C-2H-2NT-3S
+  Priority: 20
+  Condition:
+  Bid: Pass
+
+# ---- After 2S: the 1NT bidder has 4+ spades and fewer hearts
+
+- Id: 1NT-2C-2S-Pass
+  Parent: 1NT-2C-2S
+  Priority: 10
+  Condition: weak
+  Bid: Pass
+
+- Id: 1NT-2C-2S-7S
+  Parent: 1NT-2C-2S
+  Priority: 12
+  Condition: spades 4-5 & support grand slam
+  Bid: 7S
+
+- Id: 1NT-2C-2S-6S
+  Parent: 1NT-2C-2S
+  Priority: 15
+  Condition: spades 4-5 & support small slam
+  Bid: 6S
+
+- Id: 1NT-2C-2S-4S
+  Parent: 1NT-2C-2S
+  Priority: 20
+  Condition: spades 4-5 & support game
+  Bid: 4S
+
+- Id: 1NT-2C-2S-3S
+  Parent: 1NT-2C-2S
+  Priority: 30
+  Condition: spades 4-5 & support invite
+  Bid: 3S
+  Overcalled: same answers
+
+- Id: 1NT-2C-2S-3NT
+  Parent: 1NT-2C-2S
+  Priority: 40
+  Condition: game & spades 0-3
+  Bid: 3NT
+  Answers: 1NT-2C-2H-3NT
+  Overcalled: same answers
+
+- Id: 1NT-2C-2S-2NT
+  Parent: 1NT-2C-2S
+  Priority: 50
+  Condition: invite & spades 0-3
+  Bid: 2NT
+  Answers: 1NT-2C-2H-2NT
+  Overcalled: same answers
+
+- Id: 1NT-2C-2S-3S-4S
+  Parent: 1NT-2C-2S-3S
+  Priority: 10
+  Condition: maximum & pair spades 8+
+  Bid: 4S
+
+- Id: 1NT-2C-2S-3S-Pass
+  Parent: 1NT-2C-2S-3S
+  Priority: 20
+  Condition: minimum
+  Bid: Pass

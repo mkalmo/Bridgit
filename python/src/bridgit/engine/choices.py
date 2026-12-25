@@ -128,6 +128,7 @@ class PositionCalls:
     def __init__(self, position):
         self.position = position
         self.best_call = None
+        self.table = None  # The name of the YAML table it came from.
         self.log = [] if position.bidding_state.log_rules else None
         self._calls = {}
 

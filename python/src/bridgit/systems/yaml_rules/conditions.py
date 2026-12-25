@@ -7,8 +7,10 @@ Terms are joined with "&". There is no "or": write another record instead.
     dummy points 8-9     in support of the suit bid
     hearts 4, spades 0-3, clubs 5+
     hearts >= spades     longer or equal; also >
+    hearts better than spades        longer, or as long and stronger
+    hearts better than or equal to spades
     longest suit clubs   longer than every other suit
-    pair hearts 8+       the two hands together
+    pair hearts 8+       the two hands together; "pair hearts 0-7" for no fit
     pair points 25-31    both hands, counted for the suit bid
     balanced, flat       also "not balanced", "not flat"
 
@@ -47,6 +49,8 @@ In a table for one overcall (Overcalled in rule_book.py) there are more suits:
     higher new suit >= lower new suit
     partner bid 1C or 1D             leaves the record out after other bids
     they bid 1H
+
+A table can also have names of its own for conditions, see Names in rule_book.py.
 """
 
 import re
@@ -114,7 +118,7 @@ _MAX_POINTS = 40
 _MAX_PAIR_POINTS = 100
 _MAX_LENGTH = 13
 
-_COMPARISON = re.compile(r"(.+) (>=|>) (.+)")
+_COMPARISON = re.compile(r"(.+) (>=|>|better than or equal to|better than) (.+)")
 _BID_BY = re.compile(r"(partner|they) bid (\w+(?: or \w+)*)")
 _RANGE = re.compile(r"(.+) (\d+)(?:(\+)|-(\d+))?")
 _COUNTS = re.compile(
@@ -124,6 +128,13 @@ _COUNTS = re.compile(
 
 def _terms(text):
     return [] if text is None else [" ".join(term.split()) for term in str(text).split("&")]
+
+
+def expand(text, words):
+    """The condition with every term that is a name replaced by what it means."""
+    if not words:
+        return text
+    return " & ".join(words.get(term, term) for term in _terms(text)) or None
 
 
 def parse_condition(text, trump=None, overcall=None):
@@ -170,8 +181,9 @@ def _parse_term(term, trump, overcall):
         longer, operator, shorter = match.groups()
         if longer in suits and shorter in suits and suits[longer] != suits[shorter]:
             longer, shorter = suits[longer], suits[shorter]
-            on_equal = longer if operator == ">=" else shorter
-            return ShowsBetterSuit(longer, shorter, on_equal, length_only=True)
+            on_equal = shorter if operator in (">", "better than") else longer
+            length_only = operator in (">", ">=")
+            return ShowsBetterSuit(longer, shorter, on_equal, length_only=length_only)
     if trump is not None:
         suits["trumps"] = trump
     quality, _, suit = term.partition(" ")
@@ -194,6 +206,8 @@ def _parse_term(term, trump, overcall):
         if subject.startswith("pair ") and (suit := suits.get(subject[5:])) is not None:
             if plus:
                 return fit(low, suit)
+            if low == 0 and high is not None:
+                return fit(int(high) + 1, suit, False)
         elif subject in _POINTS:
             return _POINTS[subject](*_range(term, low, plus, high, _MAX_POINTS))
         elif subject in suits:

@@ -1,14 +1,19 @@
-"""Pilot: parts of the system as YAML files instead of Python. YAML_RULES.md says which.
+"""Pilot: tables that are not yet part of the normal system. YAML_RULES.md says which.
 
-Needs PyYAML (pip install '.[yaml]'). The normal system does not use it.
+The tables that the normal system uses are in two_over_one/tables.
 """
 
 from pathlib import Path
 
-from .rule_book import RuleBook
+from bridgit.systems.two_over_one import notrump
+from bridgit.systems.yaml_rules import RuleBook
 
 _FOLDER = Path(__file__).parent
 
-_FILES = ("openings", "1NT", "minors", "majors", "overcalls", "responder_overcalled", "general", "slam")
+_FILES = (
+    "openings", "minors", "majors", "overcalls", "responder_overcalled", "general", "slam"
+)
 
-SYSTEM = RuleBook.load(*(_FOLDER / f"{name}.yaml" for name in _FILES))
+_PYTHON = {"1NT replies": lambda words: notrump.respond_to_one_notrump(notrump.OPENING)}
+
+SYSTEM = RuleBook.load(*(_FOLDER / f"{name}.yaml" for name in _FILES), python=_PYTHON)

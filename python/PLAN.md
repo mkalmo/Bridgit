@@ -64,14 +64,14 @@ engine classes.
 
 | Topic | Decision |
 |---|---|
-| Python | 3.12+, standard library only at runtime; pytest for development |
-| Rules | Declarative Python objects, not YAML/JSON. Runtime-dependent rules (Blackwood suit, bids over an overcall) are ordinary functions |
+| Python | 3.12+, only PyYAML at runtime; pytest for development |
+| Rules | Declarative Python objects. Some have moved to YAML tables since, see [YAML_RULES.md](YAML_RULES.md). Runtime-dependent rules (Blackwood suit, bids over an overcall) are ordinary functions |
 | Rule names | Stay close to C# (`shows`, `partner_bids`, `properties`) so files can be compared side by side |
 | Constraints | One class per type with `conforms(...)` and, if it reveals something, `show(...)` |
 | Values | Calls, cards and ranges are immutable; calls are shared constants |
 | Auction state | Mutable at first, updated in the same order as C#. Immutable state would be cleaner, but some results depend on update order, so that change waits for phase 6 |
 | Rule log | Off by default, on for parity tests. C# always builds it and so checks constraints twice |
-| 1NT variants | One `NoTrumpRanges` object each for opening, overcall and balancing |
+| 1NT variants | One set of names each for opening, overcall and balancing, in `tables/1NT.yaml` |
 
 ## C# behaviour to preserve
 

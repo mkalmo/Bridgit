@@ -1,4 +1,7 @@
-"""Transfer.cs, transfers over 1NT (Jacoby), 2NT and 3NT."""
+"""Transfer.cs, transfers over 1NT (Jacoby), 2NT and 3NT.
+
+The ranges are the names in tables/1NT.yaml and 2NT.yaml.
+"""
 
 from bridgit.constraints import (
     FIT_8_PLUS,
@@ -40,8 +43,8 @@ def _partner_bid(call):
 
 def initiate(ranges):
     def rules(ps):
-        weak, invite = ranges.less_than_invite, ranges.invite_game
-        strong = ranges.game_or_better
+        weak, invite = ranges["weak"], ranges["invite"]
+        strong = ranges["game or better"]
         return [
             convention(None, user_text.JACOBY_TRANSFER),
             properties(TWO_D, forcing_1_round=True, announce=user_text.TRANSFER_TO_HEARTS),
@@ -78,8 +81,8 @@ def _accept_transfer(ranges):
             )
         choices.add_rules(
             partner_bids(_explain_transfer(ranges)),
-            shows(THREE_H, _partner_bid(TWO_D), ranges.super_accept, shape(4, 5)),
-            shows(THREE_S, _partner_bid(TWO_H), ranges.super_accept, shape(4, 5)),
+            shows(THREE_H, _partner_bid(TWO_D), ranges["super accept"], shape(4, 5)),
+            shows(THREE_S, _partner_bid(TWO_H), ranges["super accept"], shape(4, 5)),
             shows(TWO_H, _partner_bid(TWO_D)),
             shows(TWO_S, _partner_bid(TWO_H)),
             shows(THREE_C, _partner_bid(TWO_S)),
@@ -95,7 +98,7 @@ def _opener_shows_two(ranges):
 
     def rules(ps):
         suit = HEARTS if ps.last_call == TWO_D else SPADES
-        game, invite = ranges.game_or_better, ranges.invite_game
+        game, invite = ranges["game or better"], ranges["invite"]
         return [
             partner_bids(_opener_rebid(ranges)),
             shows(Bid(4, suit), game, OPPS_NOT_STOPPED),
@@ -112,15 +115,15 @@ def _opener_shows_two(ranges):
 
 def _explain_transfer(ranges):
     def rules(ps):
-        invite, game = ranges.invite_game, ranges.game
+        invite, game = ranges["invite"], ranges["game"]
         return [
             partner_bids(_opener_rebid(ranges)),
             # Invitational 5/5: show the spades.
             shows(TWO_S, invite, shape(5, 11)),
             properties(THREE_H, forcing_1_round=True),
-            shows(THREE_H, ranges.game_or_better, _partner_bid(TWO_S), shape(5)),
-            shows(FOUR_H, ranges.game_if_super_accept, _partner_bid(THREE_H)),
-            shows(FOUR_S, ranges.game_if_super_accept, _partner_bid(THREE_S)),
+            shows(THREE_H, ranges["game or better"], _partner_bid(TWO_S), shape(5)),
+            shows(FOUR_H, ranges["game if super accept"], _partner_bid(THREE_H)),
+            shows(FOUR_S, ranges["game if super accept"], _partner_bid(THREE_S)),
             shows(TWO_NT, invite, _partner_bid(TWO_H), shape(HEARTS, 5)),
             shows(TWO_NT, invite, _partner_bid(TWO_S), shape(SPADES, 5)),
             shows(THREE_D, _partner_bid(THREE_C), shape(DIAMONDS, 6, 11)),
@@ -130,9 +133,9 @@ def _explain_transfer(ranges):
             shows(THREE_NT, game, _partner_bid(TWO_S), shape(SPADES, 5)),
             shows(FOUR_H, game, _partner_bid(TWO_H), shape(6, 11)),
             shows(FOUR_S, game, _partner_bid(TWO_S), shape(6, 11)),
-            shows(FOUR_NT, ranges.invite_slam, _partner_bid(TWO_H), shape(HEARTS, 5)),
-            shows(FOUR_NT, ranges.invite_slam, _partner_bid(TWO_S), shape(SPADES, 5)),
-            shows(PASS, ranges.less_than_invite),
+            shows(FOUR_NT, ranges["slam invite"], _partner_bid(TWO_H), shape(HEARTS, 5)),
+            shows(FOUR_NT, ranges["slam invite"], _partner_bid(TWO_S), shape(SPADES, 5)),
+            shows(PASS, ranges["weak"]),
         ]
 
     return rules
@@ -140,7 +143,7 @@ def _explain_transfer(ranges):
 
 def _opener_rebid(ranges):
     def rules(ps):
-        accept, decline = ranges.accept_invite, ranges.dont_accept_invite
+        accept, decline = ranges["maximum"], ranges["minimum"]
         return [
             shows(PASS, is_last_bid(THREE_C), _partner_bid(THREE_D)),
             properties(THREE_H, _place_game_contract, forcing_1_round=True,
@@ -210,10 +213,10 @@ def _accept_transfer_over_2nt(ranges):
 
 def _explain_transfer_over_2nt(ranges):
     def rules(ps):
-        game = ranges.respond_game
+        game = ranges["game"]
         return [
             partner_bids(_place_contract_over_2nt),
-            shows(PASS, ranges.respond_no_game),
+            shows(PASS, ranges["weak"]),
             shows(THREE_NT, game, _partner_bid(THREE_H), shape(HEARTS, 5)),
             shows(THREE_NT, game, _partner_bid(THREE_S), shape(SPADES, 5)),
             shows(FOUR_H, game, _partner_bid(THREE_H), shape(6, 11)),

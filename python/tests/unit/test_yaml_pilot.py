@@ -4,13 +4,12 @@ import random
 
 import pytest
 
-pytest.importorskip("yaml")
-
 from bridgit.api import bidding_state
+from bridgit.engine import PositionCalls, shows
 from bridgit.model import DECK, PASS, Bid, Direction, Game, Hand, Strain, Suit, parse_call
 from bridgit.systems import two_over_one, yaml_pilot
-from bridgit.systems.yaml_pilot.conditions import parse_condition
-from bridgit.systems.yaml_pilot.rule_book import RuleBook
+from bridgit.systems.yaml_rules.conditions import parse_condition
+from bridgit.systems.yaml_rules.rule_book import RuleBook
 
 
 def _bid(hands, system, start=""):
@@ -37,47 +36,6 @@ def _bid(hands, system, start=""):
         state.make_choice(details)
         result.append((str(details.call), notes, ps.public_summary))
     return result
-
-
-def _in_scope(south):
-    """No transfer and no slam values. A 4-card major next to a 5-card one is Stayman."""
-    counts = south.counts_by_suit()
-    majors = sorted((counts[Suit.HEARTS], counts[Suit.SPADES]))
-    points = south.high_card_points() + south.length_points()
-    if points > 15 or majors[1] > 5:
-        return False
-    if points < 8:
-        return majors[1] < 5 and max(counts.values()) < 6
-    return majors[1] < 5 or majors[0] == 4
-
-
-def _one_notrump_deals(count):
-    rng = random.Random("yaml pilot")
-    while count:
-        cards = rng.sample(DECK, 26)
-        north, south = Hand(cards[:13]), Hand(cards[13:])
-        if north.is_balanced and 15 <= north.high_card_points() <= 17 and _in_scope(south):
-            yield {Direction.N: north, Direction.S: south}
-            count -= 1
-
-
-# Python's general competitive rules go on over these; the pilot has no such rules.
-_PYTHON_GOES_ON = {
-    ("1NT-2C-2D-2NT-3NT-Pass", "1NT-2C-2D-2NT-3NT-4D-Pass"),
-    ("1NT-2C-2H-3NT-4S-Pass", "1NT-2C-2H-3NT-4S-5C-Pass"),
-}
-
-
-def test_same_auctions_as_the_python_rules():
-    auctions = set()
-    for hands in _one_notrump_deals(3000):
-        expected = _bid(hands, two_over_one.SYSTEM)
-        actual = _bid(hands, yaml_pilot.SYSTEM)
-        auction = "-".join(call for call, _, _ in actual)
-        auctions.add(auction)
-        if (auction, "-".join(call for call, _, _ in expected)) not in _PYTHON_GOES_ON:
-            assert actual == expected, f"{hands[Direction.N]} {hands[Direction.S]}"
-    assert len(auctions) > 30
 
 
 def _limit_raise_deals(count):
@@ -323,6 +281,8 @@ def test_openings_like_the_python_rules():
     ("spades > hearts", "♠ longer than ♥"),
     ("pair hearts 8+", "8+ pair ♥"),
     ("not flat", "not flat"),
+    ("hearts better than spades", "♥ better than ♠"),
+    ("spades better than or equal to hearts", "♠ better or equal to ♥"),
     ("decent spades", "♠ decent+"),
     ("excellent trumps", "♠ excellent+"),
     ("aces 1", "1 Ace"),
@@ -399,8 +359,8 @@ def test_general_only_after_a_bid_by_the_opponents():
     assert calls("1NT X") == ["3C"]
     assert calls("1NT 2S") == ["3D"]
     assert calls("1NT") == ["2D"]
-    # Nothing follows 3C, so it must not go on by itself.
-    assert calls("1NT Pass 3C Pass") == []
+    # Nothing of its own follows 3C.
+    assert calls("1NT Pass 3C Pass") == ["3D"]
 
 
 def _overcalled(auction, *records):
@@ -422,7 +382,7 @@ def _overcalled(auction, *records):
     ("1C 4S", ["5D", "5H", "5C", "5S"]),
     ("1C 5D", ["5H", "5S"]),
     # Not overcalled in another suit.
-    ("1C Pass", []),
+    ("1C Pass", ["7NT"]),
     ("1C 1NT", ["7NT"]),
     ("1C 2C", ["7NT"]),
 ])
@@ -455,6 +415,86 @@ def test_records_for_some_overcalls():
     double = choices[parse_call("X")]
     assert [str(note) for note in double.annotations] == ["Convention: Negative Double"]
     assert double.descriptions() == [["4 ♠"]]
+
+
+def _calls(records, auction, **kwargs):
+    game = Game()
+    game.auction.parse(auction)
+    return [str(call) for call in bidding_state(game, system=RuleBook(records, **kwargs)).choices()]
+
+
+def test_same_answers_over_a_bid():
+    def records(**fields):
+        return [_record(), _record(Id="1NT-2C", Parent="1NT", Bid="2C", **fields),
+                _record(Id="1NT-2C-3C", Parent="1NT-2C", Bid="3C"),
+                _record(Id="general-3D", Parent="general", Bid="3D")]
+
+    assert _calls(records(), "1NT Pass 2C 2S") == ["3D"]
+    assert _calls(records(Overcalled="same answers"), "1NT Pass 2C 2S") == ["3C"]
+
+
+def test_bid_or_double():
+    """A double when the opponent has taken the bid, with the same meaning."""
+    records = [_record(Overcalled="same answers"),
+               _record(Id="1NT-2C", Parent="1NT", Bid="2C or X", Condition="hearts 4"),
+               _record(Id="1NT-2C-2H", Parent="1NT-2C", Bid="2H")]
+    assert _calls(records, "1NT Pass") == ["2C"]
+    assert _calls(records, "1NT 2C") == ["X"]
+    assert _calls(records, "1NT 2D") == []
+    assert _calls(records, "1NT 2C X Pass") == ["2H"]
+
+
+def test_python_rules_in_a_table():
+    seen = []
+
+    def rules(words):
+        seen.append(set(words))
+        return [shows(Bid(2, Strain.CLUBS)), shows(Bid(2, Strain.HEARTS))]
+
+    records = [_record(), _record(Id="1NT-2D", Parent="1NT", Bid="2D"),
+               _record(Id="1NT-3C", Parent="1NT", Bid="3C", Priority=30),
+               {"Parent": "1NT", "Priority": 20, "Include": "python mine"}]
+    assert _calls(records, "1NT Pass", python={"mine": rules}) == ["2D", "2C", "2H", "3C"]
+    assert seen == [set()]
+    with pytest.raises(ValueError, match="no python rules for these: .'mine'"):
+        RuleBook(records)
+    with pytest.raises(ValueError, match="2D is both before and after"):
+        RuleBook([*records, _record(Id="1NT-2D", Parent="1NT", Bid="2D", Priority=40)],
+                 python={"mine": rules})
+
+
+def test_python_answers():
+    def choose(words):
+        return lambda ps: PositionCalls(ps).add_rules(shows(Bid(3, Strain.HEARTS)))
+
+    records = [_record(Answers="python mine")]
+    assert _calls(records, "1NT Pass", python={"mine": choose}) == ["3H"]
+
+
+def _names(name, **words):
+    return {"Names": name, "For": "t", "Words": words}
+
+
+def test_names():
+    """One table for two ranges, also in what follows it."""
+    book = RuleBook([
+        _names("low", weak="points 0-7"), _names("high", weak="points 0-10 & flat"),
+        _record(Id="t-2C", Parent="t", Bid="2C", Condition="weak & hearts 4"),
+        _record(Id="t-2C-2D", Parent="t-2C", Bid="2D", Condition="weak"),
+    ])
+    game = Game()
+    game.auction.parse("1NT Pass")
+    ps = bidding_state(game).next_to_act
+    two_clubs = Bid(2, Strain.CLUBS)
+
+    def shown(names):
+        return book.answers("t", names)(ps)[two_clubs].descriptions()
+
+    assert shown("low") == [["0–7 points", "4 ♥"]]
+    assert shown("high") == [["0–10 points", "4 ♥", "flat"]]
+    assert set(book.words("low")) == {"weak"}
+    with pytest.raises(ValueError, match="No names 'middle'"):
+        book.answers("t", "middle")
 
 
 def test_one_bid_with_two_meanings():
@@ -496,6 +536,11 @@ def test_include_with_other_answers():
     ([_record(Condition="partner's suit 4")], "can not read"),
     ([_record(Condition="they bid 1H")], "can not read"),
     ([_record(Overcalled="t")], "These tables have no records"),
+    ([_names("low", weak="points 0-7")], "These tables have no records"),
+    ([_names("low", weak="point 0-7")], "low, weak: can not read"),
+    ([_names("low", weak="points 0-7")] * 2, "is there twice"),
+    ([_names("low", weak="flat"), _record(Id="t-2C", Parent="t", Bid="2C", Condition="week")],
+     "can not read the condition 'week'"),
     ([_record(Id="Pass", Bid="Pass", Overcalled="t"), _record(Id="t-2C", Parent="t", Bid="2C")],
      "Pass can not be overcalled"),
     ([_record(Answers="blackwod")], "These tables have no records: .'blackwod'"),

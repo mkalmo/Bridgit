@@ -25,7 +25,7 @@ def trace(record, steps):
 def _step(state, forced, make):
     ps = state.next_to_act
     choices = state.choices()
-    step = {"seat": str(ps.direction), "rules": None}
+    step = {"seat": str(ps.direction), "table": choices.table}
     step["rules"] = [_rule(*entry) for entry in choices.log]
 
     suggested = None
@@ -82,8 +82,17 @@ def _pair(pair):
 
 
 def first_difference(record, steps):
-    """A short account of where Python and C# part, or None."""
+    """A short account of where Python and C# part, or None.
+
+    A YAML table leaves out rules that can never apply and does not follow the order
+    of C#, so there the rules considered are not compared, only their effect.
+    """
     for i, (mine, theirs) in enumerate(zip(trace(record, steps), record["steps"])):
+        if mine.pop("table") is not None:
+            mine, theirs = (
+                {k: v for k, v in step.items() if k not in ("rules", "fallback")}
+                for step in (mine, theirs)
+            )
         for key in [*theirs, *(k for k in mine if k not in theirs)]:
             a, b = mine.get(key), theirs.get(key)
             if a == b:

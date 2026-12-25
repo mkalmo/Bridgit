@@ -4,7 +4,7 @@ nothing compares what they show with C#.
     python tools/rule_coverage.py data/*.jsonl.gz > unverified_rules.txt
 
 A rule is a call of shows() in the bidding system. It fires when the hand of the
-seat fits it.
+seat fits it. The YAML tables are not included; test_notrump_tables.py checks those.
 """
 
 import ast
@@ -12,12 +12,11 @@ import sys
 from pathlib import Path
 
 import reference_data
+import bridgit.systems
 from bridgit.engine import rules
 from bridgit.engine.choices import Outcome, PositionCalls
-from bridgit.systems import two_over_one
-from trace_python import trace
 
-SYSTEM = Path(two_over_one.__file__).parent
+SYSTEM = Path(bridgit.systems.__file__).parent / "two_over_one"
 
 
 def rule_sites():
@@ -42,6 +41,11 @@ def record_origins():
     rules.BidRule.__init__ = created
 
 
+# Before the system is loaded, because its tables are built then.
+record_origins()
+from trace_python import trace  # noqa: E402
+
+
 def fired_lines(records):
     """The origins of the rules that fit a hand somewhere in the records."""
     fired = set()
@@ -60,7 +64,6 @@ def fired_lines(records):
 
 
 def main():
-    record_origins()
     fired = fired_lines(r for path in sys.argv[1:] for r in reference_data.read(path))
     sites = sorted(set(rule_sites()))
     unfired = [

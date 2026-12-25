@@ -1,0 +1,160 @@
+# Partner of a 2NT opening, or of 2NT after a 2C opening: natural replies and Stayman.
+
+- Names: 2NT opening
+  For: 2NT
+  Words:
+    2NT: hcp 20-21 & points 20-22
+    weak: points 0-4
+    game: points 5-11
+
+- Names: 2NT after 2C
+  For: 2NT
+  Words:
+    2NT: hcp 22-24 & points 22-25
+    weak: points 0-2
+    game: points 3-9
+
+# ---- Responder's first bid
+
+- Id: 2NT-3C
+  Parent: 2NT
+  Priority: 10
+  Condition: game & hearts 4 & not flat
+  Bid: 3C or X
+  Forcing: 1 round
+  Overcalled: same answers
+
+- Id: 2NT-3C
+  Parent: 2NT
+  Priority: 20
+  Condition: game & spades 4 & not flat
+  Bid: 3C or X
+
+- Id: 2NT-3C
+  Parent: 2NT
+  Priority: 30
+  Condition: game & hearts 4 & spades 5
+  Bid: 3C or X
+
+- Id: 2NT-3C
+  Parent: 2NT
+  Priority: 40
+  Condition: game & hearts 5 & spades 4
+  Bid: 3C or X
+
+- Parent: 2NT
+  Priority: 50
+  Include: python transfers over 2NT
+
+# The transfers take 3D and 3H, so the bids in a major are for when an overcall has taken them.
+- Id: 2NT-3S
+  Parent: 2NT
+  Priority: 60
+  Condition: weak & spades 5-11
+  Bid: 3S
+
+- Id: 2NT-Pass
+  Parent: 2NT
+  Priority: 70
+  Condition: weak
+  Bid: Pass
+
+- Id: 2NT-3NT
+  Parent: 2NT
+  Priority: 80
+  Condition: game & hearts 0-4 & spades 0-4
+  Bid: 3NT
+
+- Id: 2NT-4H
+  Parent: 2NT
+  Priority: 90
+  Condition: game & hearts 5-11 & hearts better than spades
+  Bid: 4H
+
+- Id: 2NT-4S
+  Parent: 2NT
+  Priority: 100
+  Condition: game & spades 5-11 & spades better than or equal to hearts
+  Bid: 4S
+
+# ---- Opener answers Stayman. With 4-4 hearts come first.
+
+- Id: 2NT-3C-3D
+  Parent: 2NT-3C
+  Priority: 10
+  Condition: hearts 0-3 & spades 0-3
+  Bid: 3D
+
+- Id: 2NT-3C-3H
+  Parent: 2NT-3C
+  Priority: 20
+  Condition: hearts 4-5 & hearts >= spades
+  Bid: 3H
+
+- Id: 2NT-3C-3S
+  Parent: 2NT-3C
+  Priority: 30
+  Condition: spades 4-5 & spades > hearts
+  Bid: 3S
+  Answers: 2NT-3C-3H
+
+# ---- Responder after a major
+
+- Id: 2NT-3C-3H-4H
+  Parent: 2NT-3C-3H
+  Priority: 10
+  Condition: pair hearts 8+
+  Bid: 4H
+
+- Id: 2NT-3C-3H-4S
+  Parent: 2NT-3C-3H
+  Priority: 20
+  Condition: pair spades 8+
+  Bid: 4S
+
+- Id: 2NT-3C-3H-3NT
+  Parent: 2NT-3C-3H
+  Priority: 30
+  Condition:
+  Bid: 3NT
+
+# ---- Responder after 3D: shows a 5-card major
+
+- Id: 2NT-3C-3D-3H
+  Parent: 2NT-3C-3D
+  Priority: 10
+  Condition: hearts 5
+  Bid: 3H
+  Forcing: 1 round
+  Overcalled: same answers
+
+- Id: 2NT-3C-3D-3S
+  Parent: 2NT-3C-3D
+  Priority: 20
+  Condition: spades 5
+  Bid: 3S
+  Forcing: 1 round
+  Answers: 2NT-3C-3D-3H
+  Overcalled: same answers
+
+- Parent: 2NT-3C-3D
+  Priority: 30
+  Include: 2NT-3C-3H
+
+- Id: 2NT-3C-3D-3H-4H
+  Parent: 2NT-3C-3D-3H
+  Priority: 10
+  Condition: pair hearts 8+
+  Bid: 4H
+
+- Id: 2NT-3C-3D-3H-4S
+  Parent: 2NT-3C-3D-3H
+  Priority: 20
+  Condition: pair spades 8+
+  Bid: 4S
+
+- Id: 2NT-3C-3D-3H-3NT
+  Parent: 2NT-3C-3D-3H
+  Priority: 30
+  Condition: pair hearts 0-7 & pair spades 0-7
+  Bid: 3NT

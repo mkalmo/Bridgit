@@ -7,6 +7,7 @@
   Condition: hcp 15-17 & points 15-18 & balanced
   Bid: 1NT
   Announce: 15 to 17
+  Answers: python 1NT replies
 
 # ---- Medium hands and better: the longest suit
 

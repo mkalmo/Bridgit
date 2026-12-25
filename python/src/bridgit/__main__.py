@@ -119,7 +119,7 @@ def _bid(args):
         return 2
     system = two_over_one.SYSTEM
     if args.rules == "yaml":
-        from bridgit.systems import yaml_pilot  # It needs PyYAML.
+        from bridgit.systems import yaml_pilot
 
         system = yaml_pilot.SYSTEM
     for line in bid_report(game, system):

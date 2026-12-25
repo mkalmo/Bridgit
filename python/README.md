@@ -1,7 +1,7 @@
 # Bridgit in Python
 
 A port of the C# `BridgeBidder` library. It makes the same calls with the same
-notes; see [PLAN.md](PLAN.md). Python 3.12 or later, nothing else at runtime.
+notes; see [PLAN.md](PLAN.md). Python 3.12 or later, and PyYAML.
 
 ## Command line
 
@@ -17,18 +17,12 @@ without the board dump that C# adds whenever no rule fits a hand.
 call, annotations and descriptions. A bad line gives `{"id": ..., "error": ...}`,
 the other deals are still bid and the exit status is 1.
 
-## Pilot: rules in YAML
+## Rules in YAML
 
-`src/bridgit/systems/yaml_pilot/` holds the 1NT opening with natural replies and
-Stayman, and some raises of a suit opening with general bidding and Blackwood, as
-YAML records. It also has suit overcalls, and responder's bids after one.
-`rule_book.py` describes the records, `conditions.py` and `overcall.py` the
-notation. It has no transfers or takeout doubles, and passes wherever it
-has no rule. [YAML_RULES.md](YAML_RULES.md) has the design, the open
-questions and the next steps.
-
-    pip install '.[yaml]'
-    python -m bridgit bid --rules yaml --deal "N:KQ4.A53.KQ72.K85 JT9.QT8.AJT.J942 A832.KJ94.64.Q73 765.762.9853.AT6"
+The answers to 1NT and 2NT are YAML tables, in `src/bridgit/systems/two_over_one/tables/`;
+the other rules are Python. More tables wait in `systems/yaml_pilot/`, which can be tried
+with `bid --rules yaml` but passes wherever it has no rule.
+[YAML_RULES.md](YAML_RULES.md) has the format, the design and the next steps.
 
 ## Development
 
