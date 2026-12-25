@@ -1,5 +1,6 @@
 # Opening bids: my hand against every rule here, lowest Priority first.
-# Pilot: only 1NT. Any other hand passes.
+# Pilot: 1NT, 1H and 1S. Any other hand passes. 1H and 1S are the 1st seat rules,
+# without the hands that should open 1C, 1D, 2C or 2NT instead.
 
 - Id: 1NT
   Parent:
@@ -7,3 +8,22 @@
   Condition: hcp 15-17 & points 15-18 & balanced
   Bid: 1NT
   Announce: 15 to 17
+
+# Longer hearts but too weak to bid spades later: spades first.
+- Id: 1S
+  Parent:
+  Priority: 20
+  Condition: points 12-16 & spades 5-10 & hearts > spades
+  Bid: 1S
+
+- Id: 1H
+  Parent:
+  Priority: 30
+  Condition: points 12-21 & hearts 5-10 & hearts > spades
+  Bid: 1H
+
+- Id: 1S
+  Parent:
+  Priority: 40
+  Condition: points 12-21 & spades 5-10 & spades >= hearts
+  Bid: 1S

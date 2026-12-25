@@ -1,0 +1,140 @@
+# Shared tables: slam conventions, for any agreed suit.
+# A bid starts one with "Answers: blackwood".
+
+# ---- Answers to 4NT
+
+- Id: blackwood-5C
+  Parent: blackwood
+  Priority: 10
+  Condition: key cards 1 or 4
+  Bid: 5C
+  Answers: blackwood result
+  Forcing: 1 round
+
+- Id: blackwood-5D
+  Parent: blackwood
+  Priority: 20
+  Condition: key cards 0 or 3
+  Bid: 5D
+  Answers: blackwood result
+  Forcing: 1 round
+
+- Id: blackwood-5H
+  Parent: blackwood
+  Priority: 30
+  Condition: key cards 2 or 5 without queen
+  Bid: 5H
+  Answers: blackwood result
+  Forcing: 1 round
+
+- Id: blackwood-5S
+  Parent: blackwood
+  Priority: 40
+  Condition: key cards 2 or 5 with queen
+  Bid: 5S
+  Answers: blackwood result
+  Forcing: 1 round
+
+# ---- The 4NT bidder decides
+
+- Id: blackwood result-5NT
+  Parent: blackwood result
+  Priority: 10
+  Condition: pair key cards 5 with queen & pair points 36+
+  Bid: 5NT
+  Answers: blackwood kings
+  Forcing: 1 round
+
+- Id: blackwood result-5NT
+  Parent: blackwood result
+  Priority: 20
+  Condition: pair key cards 5 with queen & pair points 32+ & pair trumps 9+
+  Bid: 5NT
+
+- Id: blackwood result-6 trumps
+  Parent: blackwood result
+  Priority: 30
+  Condition: pair points 32+ & pair key cards 4-5
+  Bid: 6 trumps
+
+- Id: blackwood result-Pass
+  Parent: blackwood result
+  Priority: 40
+  Condition: contract in trumps & pair key cards 0-3
+  Bid: Pass
+
+- Id: blackwood result-5 trumps
+  Parent: blackwood result
+  Priority: 50
+  Condition: pair key cards 0-3
+  Bid: 5 trumps
+
+# The answer went past 5 of our suit.
+
+- Id: blackwood result-6 trumps
+  Parent: blackwood result
+  Priority: 60
+  Condition: not a jump & pair key cards 0-3
+  Bid: 6 trumps
+
+# ---- Answers to 5NT
+
+- Id: blackwood kings-6C
+  Parent: blackwood kings
+  Priority: 10
+  Condition: kings 0 or 4
+  Bid: 6C
+  Answers: blackwood grand slam
+  Forcing: 1 round
+
+- Id: blackwood kings-6D
+  Parent: blackwood kings
+  Priority: 20
+  Condition: kings 1
+  Bid: 6D
+  Answers: blackwood grand slam
+  Forcing: 1 round
+
+- Id: blackwood kings-6H
+  Parent: blackwood kings
+  Priority: 30
+  Condition: kings 2
+  Bid: 6H
+  Answers: blackwood grand slam
+  Forcing: 1 round
+
+- Id: blackwood kings-6S
+  Parent: blackwood kings
+  Priority: 40
+  Condition: kings 3
+  Bid: 6S
+  Answers: blackwood grand slam
+  Forcing: 1 round
+
+# ---- The 4NT bidder decides on a grand slam
+
+- Id: blackwood grand slam-7 trumps
+  Parent: blackwood grand slam
+  Priority: 10
+  Condition: pair key cards 5 with queen & pair kings 4
+  Bid: 7 trumps
+
+- Id: blackwood grand slam-Pass
+  Parent: blackwood grand slam
+  Priority: 20
+  Condition: contract in trumps
+  Bid: Pass
+
+- Id: blackwood grand slam-6 trumps
+  Parent: blackwood grand slam
+  Priority: 30
+  Condition:
+  Bid: 6 trumps
+
+# The answer went past 6 of our suit.
+
+- Id: blackwood grand slam-7 trumps
+  Parent: blackwood grand slam
+  Priority: 40
+  Condition:
+  Bid: 7 trumps
