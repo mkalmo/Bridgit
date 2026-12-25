@@ -7,7 +7,10 @@ from contextlib import contextmanager
 
 from bridgit.constraints import longer_than, points, shape
 from bridgit.engine import shows
-from bridgit.systems.two_over_one import responses
+from bridgit.systems.two_over_one import notrump, responses, tables
+
+# After Stayman and 2D C# has no bid for a strong hand.
+_TABLES = tables.load(leave_out={"1NT-2C-2D-4C"})
 
 
 def _new_suits_over_overcall(lower, higher):
@@ -21,9 +24,9 @@ def _new_suits_over_overcall(lower, higher):
 
 @contextmanager
 def csharp_rules():
-    corrected = responses.new_suits_over_overcall
-    responses.new_suits_over_overcall = _new_suits_over_overcall
+    corrected = responses.new_suits_over_overcall, notrump.TABLES
+    responses.new_suits_over_overcall, notrump.TABLES = _new_suits_over_overcall, _TABLES
     try:
         yield
     finally:
-        responses.new_suits_over_overcall = corrected
+        responses.new_suits_over_overcall, notrump.TABLES = corrected

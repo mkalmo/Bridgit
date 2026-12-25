@@ -153,14 +153,14 @@ class RuleBook:
         return self._constraints[names]
 
     @classmethod
-    def load(cls, *paths, python=None):
+    def load(cls, *paths, python=None, leave_out=()):
         records = []
         for path in paths:
             try:
                 records += yaml.load(path.read_text("utf-8"), _Loader) or []
             except ValueError as error:
                 raise ValueError(f"{path.name}: {error}") from None
-        return cls(records, python)
+        return cls([r for r in records if r.get("Id") not in leave_out], python)
 
     def get_position_calls(self, ps):
         """The engine asks here when partner's last call has no answers of its own."""

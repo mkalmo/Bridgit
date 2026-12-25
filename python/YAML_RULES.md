@@ -243,6 +243,9 @@ those: two for each record and each name, that change when it is broken. The exc
 ranges that nothing can reach: `40` for balancing, and `small slam` after an overcall, where
 Gerber comes first.
 
+One correction: after 1NT-2C-2D a hand with 17+ points and no 5-card major bids 4C, Gerber.
+C# passes 2D, because its Gerber only applies when partner's last bid was no-trump.
+
 Rules of C# that can never apply are left out, such as a natural 2C over 1NT, which Stayman has
 taken. So for these tables the comparison with C# skips the list of rules considered, and still
 compares the calls, notes, descriptions and everything shown.
@@ -359,9 +362,6 @@ prints all the rules for a given auction would make up for that.
   with their suit stopped: neither Python nor the pilot has a 3NT bid there. With 5 hearts and 11
   or 12 points after 1C-(1S) there may be no bid either.
 - **Missing conditions:** seat, vulnerability, passed hand.
-- **1NT-2C-2D with 17+ points and no 5-card major is passed**, in Python and C# too. 3NT needs at
-  most 15 points and 4NT at most 16. Gerber was meant for the rest, but it only applies when
-  partner's last bid was no-trump. The table leaves Gerber out there.
 - **Slams after a 1NT opening.** The Python rules try Gerber before the natural 4NT and
   6NT replies, and so does the table. In 3,000 deals with 16+ points opposite a 1NT opening,
   those two were never bid. Decide what is wanted.

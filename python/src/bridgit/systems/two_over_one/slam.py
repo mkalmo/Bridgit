@@ -118,13 +118,13 @@ GERBER_APPLIES = SimpleStaticConstraint(_partner_bid_low_notrump)
 def initiate_gerber(ps):
     four_c = Bid(4, CLUBS)
     return [
-        properties(four_c, _respond_aces, forcing_1_round=True, convention=user_text.GERBER,
+        properties(four_c, respond_aces, forcing_1_round=True, convention=user_text.GERBER,
                    only_if=GERBER_APPLIES),
         shows(four_c, GERBER_APPLIES, pair_points(_GERBER_SLAM)),
     ]
 
 
-def _respond_aces(ps):
+def respond_aces(ps):
     four_d, four_h, four_s, four_nt = answers = [
         Bid(4, DIAMONDS), Bid(4, HEARTS), Bid(4, SPADES), Bid(4, NT)
     ]

@@ -49,9 +49,9 @@ Each line of a reference file is one deal: the four evaluated hands and, for
 every call, the rules considered with their outcomes, the call's annotations and
 descriptions, the four public hand summaries and both pair states.
 
-One rule was corrected on purpose: a new suit by responder after an overcall. C# passes
-with a long lower suit. `tools/csharp_rules.py` has the C# version, which the
-comparisons above use. `check_cli.py` does not, so it can report such deals.
+Two rules were corrected on purpose: a new suit by responder after an overcall, where
+C# passes with a long lower suit, and 4C, Gerber, after 1NT-2C-2D, where C# passes with
+17+ points. `tools/csharp_rules.py` has the C# version, which the comparisons above use. `check_cli.py` does not, so it can report such deals.
 
 `check_cli.py` also compares everything `python -m bridgit bid` prints with the
 output of the C# command. [unverified_rules.txt](unverified_rules.txt) lists the

@@ -332,6 +332,16 @@
   Condition: pair points 30-31
   Bid: 4NT
 
+# Not in C#, which passes 2D. tools/csharp_rules.py leaves this out.
+- Id: 1NT-2C-2D-4C
+  Parent: 1NT-2C-2D
+  Priority: 90
+  Condition: pair points 32+
+  Bid: 4C
+  Convention: Gerber
+  Forcing: 1 round
+  Answers: python gerber answers
+
 - Id: 1NT-2C-2D-3S-4S
   Parent: 1NT-2C-2D-3S
   Priority: 10
