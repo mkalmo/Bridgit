@@ -1,5 +1,4 @@
-"""Pilot: the 1NT opening and Blackwood after 1H-3H and 1S-3S as YAML files
-instead of Python.
+"""Pilot: parts of the system as YAML files instead of Python. YAML_RULES.md says which.
 
 Needs PyYAML (pip install '.[yaml]'). The normal system does not use it.
 """
@@ -10,6 +9,6 @@ from .rule_book import RuleBook
 
 _FOLDER = Path(__file__).parent
 
-SYSTEM = RuleBook.load(
-    *(_FOLDER / name for name in ("openings.yaml", "1NT.yaml", "majors.yaml", "slam.yaml"))
-)
+_FILES = ("openings", "1NT", "minors", "majors", "general", "slam")
+
+SYSTEM = RuleBook.load(*(_FOLDER / f"{name}.yaml" for name in _FILES))

@@ -18,6 +18,15 @@ one of them.
 A table is the records whose Parent is its name instead of an Id. Answers can
 name a table, or an Id to use the answers of another bid. A table that mentions
 trumps gets the suit agreed in the auction that led to it.
+
+One table can hold the records of another:
+
+    Parent: general
+    Priority: 10          their place among the records here
+    Include: slam try
+
+A bid that is in both can be made for either reason, so partner's answers and
+the other optional fields must not differ.
 """
 
 import yaml
@@ -28,6 +37,7 @@ from bridgit.model import Bid, Suit, parse_call
 from .conditions import parse_condition
 
 _REQUIRED = {"Id", "Parent", "Priority", "Condition", "Bid"}
+_INCLUDE = {"Parent", "Priority", "Include"}
 _ABOUT_BID = ("Convention", "Announce", "Forcing", "Trump", "Answers")
 _SUITS = {suit.name.lower(): suit for suit in Suit}
 
@@ -53,11 +63,13 @@ class RuleBook:
             _check(record)
             by_parent.setdefault(record["Parent"], []).append(record)
         _check_links(by_parent)
+        by_parent = {parent: _with_included(by_parent, parent) for parent in by_parent}
+        self._parents = by_parent.keys()
         # (parent, trump) -> features, for every way to reach a table from an opening.
         self._features = {}
         todo = [(None, None)]
         while todo:
-            if (key := todo.pop()) not in self._features and key[0] in by_parent:
+            if (key := todo.pop()) not in self._features:
                 self._features[key], following = self._build(by_parent[key[0]], key[1])
                 todo += following
 
@@ -87,30 +99,32 @@ class RuleBook:
 
         return choose
 
+    def _no_answers(self, ps):
+        return PositionCalls(ps)
+
     def _build(self, siblings, trump):
         """The engine's features for the records of one parent, and the
         (parent, trump) of what can follow."""
-        siblings = sorted(siblings, key=lambda record: record["Priority"])
-        for first, second in zip(siblings, siblings[1:]):
-            if first["Priority"] == second["Priority"]:
-                raise ValueError(
-                    f"{first['Id']} and {second['Id']} both have priority {first['Priority']}"
-                )
         about_bid = {}
         for record in siblings:
-            about = about_bid.setdefault(record["Id"], {"Bid": record["Bid"]})
-            for field in _ABOUT_BID:
-                if field in record and about.setdefault(field, record[field]) != record[field]:
+            # By the bid and not the Id: included records have Ids of their own.
+            about = about_bid.setdefault(_parse_bid(record["Id"], record["Bid"], trump), {})
+            fields = {field: record[field] for field in _ABOUT_BID if field in record}
+            if record["Id"] in self._parents:
+                fields["Answers"] = record["Id"]
+            for field, value in fields.items():
+                if about.setdefault(field, value) != value:
                     raise ValueError(f"{record['Id']} has two values for {field}")
         features = []
         following = []
-        for id_, about in about_bid.items():
+        for bid, about in about_bid.items():
             agreed = _SUITS[about["Trump"]] if "Trump" in about else None
-            key = about.get("Answers", id_), trump if agreed is None else agreed
-            following.append(key)
+            key = about.get("Answers"), trump if agreed is None else agreed
+            if key[0] is not None:
+                following.append(key)
             features.append(properties(
-                _parse_bid(id_, about["Bid"], trump),
-                self._answers(key),
+                bid,
+                self._answers(key) if key[0] is not None else self._no_answers,
                 forcing_1_round="Forcing" in about,
                 trump=agreed,
                 convention=about.get("Convention"),
@@ -137,21 +151,47 @@ def _parse_bid(id_, text, trump):
 
 
 def _check_links(by_parent):
-    records = [record for siblings in by_parent.values() for record in siblings]
+    everything = [record for siblings in by_parent.values() for record in siblings]
+    records = [record for record in everything if "Include" not in record]
     ids = {record["Id"] for record in records}
-    tables = {record["Answers"] for record in records if "Answers" in record}
+    answers = {record["Answers"] for record in records if "Answers" in record}
+    included = {record["Include"] for record in everything if "Include" in record}
+    tables = answers | included
     if missing := by_parent.keys() - ids - tables - {None}:
         raise ValueError(f"No record has the Id of these parents: {sorted(missing)}")
     if missing := tables - by_parent.keys():
-        raise ValueError(f"These Answers have no records: {sorted(missing)}")
+        raise ValueError(f"These tables have no records: {sorted(missing)}")
     for record in records:
         if "Answers" in record and record["Id"] in by_parent:
             raise ValueError(f"{record['Id']} has both Answers and records of its own")
 
 
+def _with_included(by_parent, parent, outer=()):
+    """The records of a parent by priority, with those of included tables in place."""
+    if parent in outer:
+        raise ValueError(f"{parent} includes itself")
+    siblings = sorted(by_parent[parent], key=lambda record: record["Priority"])
+    result = []
+    for i, record in enumerate(siblings):
+        if i and record["Priority"] == siblings[i - 1]["Priority"]:
+            first, second = (
+                r.get("Id") or f"Include: {r['Include']}" for r in siblings[i - 1:i + 1]
+            )
+            raise ValueError(f"{first} and {second} both have priority {record['Priority']}")
+        if "Include" in record:
+            result += _with_included(by_parent, record["Include"], (*outer, parent))
+        else:
+            result.append(record)
+    return result
+
+
 def _check(record):
     if not isinstance(record, dict):
         raise ValueError(f"{record!r} is not a record")
+    if "Include" in record:
+        if record.keys() != _INCLUDE or type(record["Priority"]) is not int:
+            raise ValueError(f"{record}: Include needs only a Parent and a whole Priority")
+        return
     name = record.get("Id")
     if missing := _REQUIRED - record.keys():
         raise ValueError(f"{name}: {sorted(missing)} missing")

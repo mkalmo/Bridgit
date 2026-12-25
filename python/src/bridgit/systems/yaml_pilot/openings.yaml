@@ -1,6 +1,5 @@
 # Opening bids: my hand against every rule here, lowest Priority first.
-# Pilot: 1NT, 1H and 1S. Any other hand passes. 1H and 1S are the 1st seat rules,
-# without the hands that should open 1C, 1D, 2C or 2NT instead.
+# Pilot: 1NT and one of a suit, with the 1st seat rules. Any other hand passes.
 
 - Id: 1NT
   Parent:
@@ -9,21 +8,89 @@
   Bid: 1NT
   Announce: 15 to 17
 
+# ---- Medium hands and better: the longest suit
+
+- Id: 1C
+  Parent:
+  Priority: 20
+  Condition: points 17-21 & clubs 4-10 & longest suit clubs
+  Bid: 1C
+
+- Id: 1D
+  Parent:
+  Priority: 30
+  Condition: points 17-21 & diamonds 4-10 & longest suit diamonds
+  Bid: 1D
+
+# ---- Minimum with both minors: diamonds, to avoid a reverse
+
+- Id: 1D
+  Parent:
+  Priority: 40
+  Condition: points 12-16 & clubs 5 & diamonds 4
+  Bid: 1D
+
+- Id: 1D
+  Parent:
+  Priority: 50
+  Condition: points 12-16 & clubs 6 & diamonds 5
+  Bid: 1D
+
+# ---- Minors without a 5-card major
+
+- Id: 1C
+  Parent:
+  Priority: 60
+  Condition: points 12-21 & longest suit clubs & hearts 0-4
+  Bid: 1C
+
+- Id: 1C
+  Parent:
+  Priority: 70
+  Condition: points 12-21 & clubs 3 & diamonds 0-3 & hearts 0-4 & spades 0-4
+  Bid: 1C
+
+- Id: 1C
+  Parent:
+  Priority: 80
+  Condition: points 12-21 & clubs 4-11 & clubs > diamonds & hearts 0-4 & spades 0-4
+  Bid: 1C
+
+- Id: 1D
+  Parent:
+  Priority: 90
+  Condition: points 12-21 & longest suit diamonds & hearts 0-4
+  Bid: 1D
+
+- Id: 1D
+  Parent:
+  Priority: 100
+  Condition: points 12-21 & diamonds 3 & clubs 0-2 & hearts 0-4 & spades 0-4
+  Bid: 1D
+
+- Id: 1D
+  Parent:
+  Priority: 110
+  Condition: points 12-21 & diamonds 4-10 & diamonds >= clubs & hearts 0-4 & spades 0-4
+  Bid: 1D
+
+# ---- Majors
+
 # Longer hearts but too weak to bid spades later: spades first.
 - Id: 1S
   Parent:
-  Priority: 20
+  Priority: 120
   Condition: points 12-16 & spades 5-10 & hearts > spades
   Bid: 1S
 
 - Id: 1H
   Parent:
-  Priority: 30
+  Priority: 130
   Condition: points 12-21 & hearts 5-10 & hearts > spades
   Bid: 1H
 
 - Id: 1S
   Parent:
-  Priority: 40
+  Priority: 140
   Condition: points 12-21 & spades 5-10 & spades >= hearts
   Bid: 1S

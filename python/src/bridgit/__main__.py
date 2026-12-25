@@ -148,7 +148,7 @@ def main(argv=None):
     bid.add_argument("--vulnerable", default=str(Vulnerable.NONE),
                      choices=[str(v) for v in Vulnerable])
     bid.add_argument("--rules", default="python", choices=["python", "yaml"],
-                     help="yaml is a pilot: 1NT openings, and 1H and 1S with a limit raise")
+                     help="yaml is a pilot: 1NT openings, and raises of a suit opening")
     bid.set_defaults(run=_bid)
 
     batch = commands.add_parser("batch", help="deals as JSON lines in, auctions out")

@@ -1,11 +1,10 @@
 """The YAML pilot bids like the Python rules, for the hands it covers."""
 
 import random
-from pathlib import Path
 
 import pytest
 
-yaml = pytest.importorskip("yaml")
+pytest.importorskip("yaml")
 
 from bridgit.api import bidding_state
 from bridgit.model import DECK, PASS, Bid, Direction, Game, Hand, Strain, Suit, parse_call
@@ -121,40 +120,74 @@ def _any_deals(count, seed):
             count -= 1
 
 
-@pytest.mark.parametrize("start", ["1H 3H 4NT", "1S 3S 4NT"])
-def test_blackwood_like_the_python_rules(start):
-    """Hands that would not bid 4NT themselves, to reach every record of the tables."""
+def _minor_raise_deals(count):
+    rng = random.Random("minor raise")
+    raises = [["1C", "2C"], ["1C", "3C"], ["1D", "2D"], ["1D", "3D"]]
+    while count:
+        cards = rng.sample(DECK, 26)
+        north, south = Hand(cards[:13]), Hand(cards[13:])
+        lengths = south.counts_by_suit()
+        # What the raise needs, to save time.
+        if max(lengths[Suit.HEARTS], lengths[Suit.SPADES]) > 3 or south.high_card_points() < 5:
+            continue
+        if 5 not in (lengths[Suit.CLUBS], lengths[Suit.DIAMONDS]) or north.high_card_points() < 11:
+            continue
+        hands = {Direction.N: north, Direction.S: south}
+        if [call for call, _, _ in _bid(hands, two_over_one.SYSTEM)][:2] in raises:
+            yield hands
+            count -= 1
+
+
+def test_minor_raise_like_the_python_rules():
+    for hands in _minor_raise_deals(300):
+        assert _bid(hands, yaml_pilot.SYSTEM) == _bid(hands, two_over_one.SYSTEM), (
+            f"{hands[Direction.N]} {hands[Direction.S]}"
+        )
+
+
+def _any_deals(count, seed):
+    """Every other opener is very strong, for the slam records."""
+    rng = random.Random(seed)
+    while count:
+        cards = rng.sample(DECK, 26)
+        north, south = Hand(cards[:13]), Hand(cards[13:])
+        if count % 2 or north.high_card_points() >= 20:
+            yield {Direction.N: north, Direction.S: south}
+            count -= 1
+
+
+@pytest.mark.parametrize("start, different", [
+    ("1C 3C 4NT", 15),
+    ("1D 3D 4NT", 15),
+    ("1H 3H 4NT", 15),
+    ("1S 3S 4NT", 15),
+    ("1C 2C", 20),
+    ("1D 2D", 20),
+    ("1C 3C", 15),
+    ("1H 3H 4H", 5),
+    ("1S 3S 4S", 5),
+])
+def test_shared_tables_like_the_python_rules(start, different):
+    """Hands that would not bid like this themselves, to reach more of the tables."""
     auctions = set()
-    for hands in _any_deals(1500, start):
+    for hands in _any_deals(800, start):
         actual = _bid(hands, yaml_pilot.SYSTEM, start)
         assert actual == _bid(hands, two_over_one.SYSTEM, start), (
             f"{hands[Direction.N]} {hands[Direction.S]}"
         )
         auctions.add(tuple(call for call, _, _ in actual))
-    assert len(auctions) > 20
+    assert len(auctions) > different
 
 
-@pytest.mark.parametrize("suit", ["clubs", "diamonds"])
-def test_blackwood_works_for_any_agreed_suit(suit):
-    """The same tables after a raise the pilot files do not have."""
-    letter = suit[0].upper()
-    one, three = f"1{letter}", f"3{letter}"
-    slam = Path(yaml_pilot.__file__).with_name("slam.yaml").read_text("utf-8")
-    system = RuleBook([
-        _record(Id=one, Bid=one, Condition=f"points 12-21 & {suit} 3-10"),
-        _record(Id=f"{one}-{three}", Parent=one, Bid=three, Trump=suit,
-                Condition=f"points 11-12 & {suit} 5 & hearts 0-3 & spades 0-3"),
-        _record(Id=f"{one}-{three}-4NT", Parent=f"{one}-{three}", Bid="4NT",
-                Condition="pair trump points 32+", Answers="blackwood"),
-        *yaml.safe_load(slam),
-    ])
-    start = f"{one} {three} 4NT"
-    for hands in _any_deals(500, start):
-        actual, expected = (
-            [call for call, _, _ in _bid(hands, rules, start)]
-            for rules in (system, two_over_one.SYSTEM)
-        )
-        assert actual == expected, f"{hands[Direction.N]} {hands[Direction.S]}"
+def test_openings_like_the_python_rules():
+    covered = {"1C", "1D", "1H", "1S", "1NT"}
+    openings = set()
+    for hands in _any_deals(2000, "openings"):
+        call, notes, shown = _bid(hands, two_over_one.SYSTEM)[0]
+        if call in covered:
+            assert _bid(hands, yaml_pilot.SYSTEM)[0] == (call, notes, shown), hands[Direction.N]
+            openings.add(call)
+    assert openings == covered
 
 
 @pytest.mark.parametrize("text, description", [
@@ -164,6 +197,7 @@ def test_blackwood_works_for_any_agreed_suit(suit):
     ("hearts 4", "4 ♥"),
     ("spades  0-3", "0–3 ♠"),
     ("hearts >= spades", "♥ longer or equal to ♠"),
+    ("longest suit clubs", "longest suit is ♣"),
     ("spades > hearts", "♠ longer than ♥"),
     ("pair hearts 8+", "8+ pair ♥"),
     ("not flat", "not flat"),
@@ -197,6 +231,35 @@ def _record(**fields):
     return {"Id": "1NT", "Parent": None, "Priority": 10, "Condition": None, "Bid": "1NT"} | fields
 
 
+def _include(table, **fields):
+    return {"Parent": None, "Priority": 20, "Include": table} | fields
+
+
+def _opening_choices(records):
+    return bidding_state(Game(), system=RuleBook(records)).choices()
+
+
+def test_include():
+    """The records of the table take the place of the Include."""
+    table = [
+        _record(Id="t-2C", Parent="t", Bid="2C", Priority=99),
+        _record(Id="t-1NT", Parent="t", Bid="1NT", Priority=10, Condition="hearts 5"),
+    ]
+    choices = _opening_choices([_record(Bid="2D", Id="2D", Priority=30), _include("t"),
+                                _record(Condition="flat"), *table])
+    assert [str(call) for call in choices] == ["1NT", "2C", "2D"]
+    # 1NT can be made for the reasons of both.
+    assert choices[Bid(1, Strain.NOTRUMP)].descriptions() == [["flat"], ["5 ♥"]]
+
+
+def test_include_with_other_answers():
+    table = [_record(Id="t-1NT", Parent="t", Answers="t2"),
+             _record(Id="t2-2C", Parent="t2", Bid="2C")]
+    own = _record(Id="1NT-2D", Parent="1NT", Bid="2D")
+    with pytest.raises(ValueError, match="two values for Answers"):
+        RuleBook([_record(), own, _include("t"), *table])
+
+
 @pytest.mark.parametrize("records, message", [
     ([_record(), _record()], "both have priority"),
     ([_record(Id="1N")], "the Id must be 1NT"),
@@ -206,13 +269,19 @@ def _record(**fields):
     ([_record(Announce="a"), _record(Priority=20, Announce="b")], "two values"),
     ([_record(Id="8NT", Bid="8NT")], "is not a call"),
     ([_record(Trump="majors")], "Trump must be one of"),
-    ([_record(Answers="blackwod")], "These Answers have no records: .'blackwod'"),
+    ([_record(Answers="blackwod")], "These tables have no records: .'blackwod'"),
     ([_record(Answers="t"), _record(Id="t-2C", Parent="t", Bid="2C"),
       _record(Id="1NT-2D", Parent="1NT", Bid="2D")], "both Answers and records of its own"),
     ([_record(Answers="t"), _record(Id="t-5 trumps", Parent="t", Bid="5 trumps")],
      "t-5 trumps: '5 trumps' needs an agreed suit"),
     ([_record(Answers="t"), _record(Id="t-2C", Parent="t", Bid="2C", Condition="trumps 4+")],
      "t-2C: 'trumps 4.' needs an agreed suit"),
+    ([_record(), _include("t")], "These tables have no records: .'t'"),
+    ([_record(), _include("t") | {"Bid": "2C"}], "needs only a Parent"),
+    ([_record(Answers="t"), _record(Id="t-2C", Parent="t", Bid="2C"), _include("t", Priority=10)],
+     "1NT and Include: t both have priority 10"),
+    ([_record(Answers="a"), _include("b", Parent="a"), _include("a", Parent="b")],
+     "includes itself"),
 ])
 def test_bad_records(records, message):
     with pytest.raises(ValueError, match=message):

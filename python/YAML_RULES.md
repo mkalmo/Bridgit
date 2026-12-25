@@ -1,7 +1,7 @@
 # Bidding rules in YAML
 
-Status (December 2026): a working pilot for the 1NT opening, and for Blackwood after 1H-3H
-and 1S-3S. The normal app still uses the Python rules in `systems/two_over_one/`. The main
+Status (December 2026): a working pilot for the 1NT opening, and for raises of a suit
+opening followed by general bidding and Blackwood. The normal app still uses the Python rules in `systems/two_over_one/`. The main
 problem is repeated rules, see [Duplication](#duplication).
 
 ## Goal
@@ -68,6 +68,17 @@ A table is the records that have its name as `Parent`:
 
 `Answers` can also name an Id, to reuse the answers to another bid.
 
+One table can hold the records of another. They take the place given by `Priority`:
+
+```yaml
+- Parent: 1H-3H
+  Priority: 10
+  Include: slam try
+```
+
+A bid that is in both can be made for either reason. Partner can not tell which, so the
+answers must be the same; otherwise loading fails.
+
 ### Conditions
 
 | Notation | Meaning |
@@ -77,6 +88,7 @@ A table is the records that have its name as `Parent`:
 | `dummy points 8-9` | Points in support of the suit being bid |
 | `hearts 4`, `spades 0-3`, `clubs 5+` | Suit length: exact, range, minimum |
 | `hearts >= spades`, `spades > hearts` | Compares length |
+| `longest suit clubs` | Longer than every other suit |
 | `pair hearts 8+` | Cards in both hands together, from what partner has shown |
 | `pair points 25-31` | Points of both hands, counted for the suit being bid |
 | `kings 0 or 4`, `pair kings 4` | Kings, in one hand or both |
@@ -115,10 +127,12 @@ In `src/bridgit/systems/yaml_pilot/`:
 
 | File | Contents |
 |---|---|
-| `openings.yaml` | The 1NT, 1H and 1S openings |
+| `openings.yaml` | The 1NT and one of a suit openings, 1st seat rules |
 | `1NT.yaml` | Natural replies and Stayman, to the end of the auction |
+| `minors.yaml` | 1C-2C, 1C-3C, 1D-2D and 1D-3D |
 | `majors.yaml` | 1H-3H and 1S-3S, then 4NT or game |
-| `slam.yaml` | Blackwood, as shared tables |
+| `general.yaml` | Shared table: general bidding (`compete.py`) with silent opponents |
+| `slam.yaml` | Shared tables: Blackwood |
 | `conditions.py` | Turns the condition notation into the existing constraint objects |
 | `rule_book.py` | Loads and checks records; builds the engine's normal rule objects |
 
@@ -138,22 +152,32 @@ bid on over a finished game, and the pilot has no such rules.
 The comparison only uses 1NT openings, silent opponents, and responders with at most
 15 points who would not transfer.
 
-Blackwood was compared on deals where Python bids 1H-3H or 1S-3S, and with the auction forced
-to 4NT on random hands, which reaches every record. Nothing differed in 4,610 and 18,000
-deals. With a minor agreed the calls were the same too.
+The suit openings, the raises and what follows them are compared in the same way. Some tests
+force the first calls on random hands, to reach records that natural auctions rarely use.
+Breaking each record of `general.yaml` and `slam.yaml` in turn showed that the deals notice
+all of them but `general-2C`, which no auction of the pilot can reach.
+
+Two kinds of difference are known, each seen once in tens of thousands of forced deals:
+
+- With clubs agreed and too few key cards, YAML passes the answer 5C. Python can go on to
+  6C, because it looks at the suit shown last instead of the agreed one.
+- After 1S-3S Python can bid 4H with 8 hearts. No such hand opens 1S.
 
 ### Not covered
 
 - Transfers and Gerber. Most hands that need them pass 1NT.
 - Interference. The pilot stops bidding if the opponents do anything but pass.
 - 1NT overcalls and balancing 1NT, which share the 1NT replies in the Python rules.
-- Every other response to 1H and 1S: responder passes. The openings ignore seat and
-  vulnerability, and 1H or 1S is also opened with hands that belong in 1C, 1D, 2C or 2NT.
+- Every other response to a suit opening: responder passes.
+- Openings in other seats, and vulnerability: the 1st seat rules are always used. A few hands
+  that should open 2NT open one of a suit.
+- In `general.yaml`: bids for a side that is forced to bid, Gerber, and the 2NT bid and the
+  stoppers for 3NT that only matter when the opponents bid.
 - Every other opening, overcalls and general competitive bidding.
 
 ## Duplication
 
-Decided: shared answer tables, built for Blackwood. The rest is a plan.
+Decided: shared tables, built for Blackwood and general bidding. The rest is a plan.
 
 ### How bad it is
 
@@ -189,24 +213,27 @@ records, or 715 with equal tables shared.
 |---|---|---|
 | 1. Shared answer tables: `Answers: blackwood` | Slams, 2C, 1NT overcalls | Built |
 | 2. Words for the agreed suit: `6 trumps`, `key cards 1 or 4` | Tables for any suit | Built |
-| 3. A general table for when nothing specific applies. Some tables end with it and others must not, so each has to say so | General bidding, interference | |
-| 4. More words about the auction: `partner's suit`, `cheapest raise`, `seat 3`, `not vulnerable` | Interference, openings | |
-| 5. Named conditions, such as `opener accepts invite` | Reading; removes no records | Any time |
-| 6. A suit variable, `1NT-2C-2M` | Majors | Only if the mirrors still bother |
+| 3. Tables inside tables: `Include: slam try` | The bids that start a convention | Built |
+| 4. A general table: `Answers: general`. Not every auction may continue with it, so each bid has to say so | General bidding, interference | Built for silent opponents |
+| 5. More words about the auction: `partner's suit`, `cheapest raise`, `seat 3`, `not vulnerable` | Interference, openings | |
+| 6. Named conditions, such as `opener accepts invite` | Reading; removes no records | Any time |
+| 7. A suit variable, `1NT-2C-2M` | Majors | Only if the mirrors still bother |
 
 The cost of shared tables is that an auction can not be read in one place. A command that
 prints all the rules for a given auction would make up for that.
 
-### What the Blackwood pilot showed
+### What the shared tables showed
 
-- 18 records serve every agreed suit. Written out they would be needed again after every
-  auction that can ask for key cards.
+- After the six raises of the pilot, 38 records do the work of 1,241 flat ones: 17 general, 19
+  for Blackwood, and the 4H and 4S bids over 1H-3H and 1S-3S.
 - `Id` can stay parent + bid: a table's name takes the place of the parent, as in
   `blackwood-5C`.
 - The suit is worked out when the files are loaded, by following every path from an opening.
   Using `trumps` where no suit is agreed is therefore an error at load time.
-- **Not solved:** the record that bids 4NT is repeated in every table that may ask. A way to
-  include a table in another one would fix this, and step 3 needs the same thing.
+- The general table leads back to itself, so it also covers long auctions.
+- **Not solved:** a table that includes `slam try` can only be reached with a suit agreed. Python
+  falls back on the suit shown last. General bidding after auctions without a raise needs
+  either that, or an `Include` that is skipped when there is no agreed suit.
 
 ## Other open questions
 
@@ -219,8 +246,8 @@ prints all the rules for a given auction would make up for that.
 
 ## Next steps
 
-1. Add a way to include a table in another one, and try it with the 4NT record and the
-   general table (`compete.py`) after 1H-3H-4H.
+1. Try the general table over interference, starting with an overcall after 1H-3H or a raise
+   of a minor. Decide what `slam try` does without an agreed suit.
 2. Add transfers to `1NT.yaml` and widen `_in_scope` in the test. This completes the usual
    1NT replies.
 3. Add Gerber as a shared table, then interference and the 1NT overcall.

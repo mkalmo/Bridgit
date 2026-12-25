@@ -1,0 +1,38 @@
+# After a 1C or 1D opening, with the opponents passing.
+# Pilot: only the raises. What follows is general bidding.
+
+# ---- 1C
+
+- Id: 1C-2C
+  Parent: 1C
+  Priority: 10
+  Condition: points 6-10 & clubs 5 & hearts 0-3 & spades 0-3
+  Bid: 2C
+  Trump: clubs
+  Answers: general
+
+- Id: 1C-3C
+  Parent: 1C
+  Priority: 20
+  Condition: points 11-12 & clubs 5 & hearts 0-3 & spades 0-3
+  Bid: 3C
+  Trump: clubs
+  Answers: general
+
+# ---- 1D
+
+- Id: 1D-2D
+  Parent: 1D
+  Priority: 10
+  Condition: points 6-10 & diamonds 5 & hearts 0-3 & spades 0-3
+  Bid: 2D
+  Trump: diamonds
+  Answers: general
+
+- Id: 1D-3D
+  Parent: 1D
+  Priority: 20
+  Condition: points 11-12 & diamonds 5 & hearts 0-3 & spades 0-3
+  Bid: 3D
+  Trump: diamonds
+  Answers: general

@@ -1,5 +1,5 @@
 # After a 1H or 1S opening, with the opponents passing.
-# Pilot: only the limit raise, to try Blackwood from a shared table.
+# Pilot: only the limit raise.
 
 # ---- 1H
 
@@ -10,20 +10,16 @@
   Bid: 3H
   Trump: hearts
 
-- Id: 1H-3H-4NT
-  Parent: 1H-3H
+- Parent: 1H-3H
   Priority: 10
-  Condition: pair trump points 32+
-  Bid: 4NT
-  Convention: Blackwood
-  Forcing: 1 round
-  Answers: blackwood
+  Include: slam try
 
 - Id: 1H-3H-4H
   Parent: 1H-3H
   Priority: 20
   Condition: pair trumps 8+ & pair points 25-31
   Bid: 4H
+  Answers: general
 
 # ---- 1S
 
@@ -34,17 +30,13 @@
   Bid: 3S
   Trump: spades
 
-- Id: 1S-3S-4NT
-  Parent: 1S-3S
+- Parent: 1S-3S
   Priority: 10
-  Condition: pair trump points 32+
-  Bid: 4NT
-  Convention: Blackwood
-  Forcing: 1 round
-  Answers: blackwood
+  Include: slam try
 
 - Id: 1S-3S-4S
   Parent: 1S-3S
   Priority: 20
   Condition: pair trumps 8+ & pair points 25-31
   Bid: 4S
+  Answers: general

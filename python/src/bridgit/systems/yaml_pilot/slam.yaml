@@ -1,5 +1,16 @@
 # Shared tables: slam conventions, for any agreed suit.
-# A bid starts one with "Answers: blackwood".
+# See rule_book.py about Include and Answers.
+
+# ---- Asking. Tables where a slam is possible have "Include: slam try".
+
+- Id: slam try-4NT
+  Parent: slam try
+  Priority: 10
+  Condition: pair trump points 32+
+  Bid: 4NT
+  Convention: Blackwood
+  Forcing: 1 round
+  Answers: blackwood
 
 # ---- Answers to 4NT
 

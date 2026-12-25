@@ -20,7 +20,8 @@ the other deals are still bid and the exit status is 1.
 ## Pilot: rules in YAML
 
 `src/bridgit/systems/yaml_pilot/` holds the 1NT opening with natural replies and
-Stayman, and Blackwood after 1H-3H and 1S-3S, as YAML records. `rule_book.py` describes the records, `conditions.py` the
+Stayman, and some raises of a suit opening with general bidding and Blackwood, as
+YAML records. `rule_book.py` describes the records, `conditions.py` the
 notation. It has no transfers, no Gerber and no bids over interference, and passes
 wherever it has no rule. [YAML_RULES.md](YAML_RULES.md) has the design, the open
 questions and the next steps.

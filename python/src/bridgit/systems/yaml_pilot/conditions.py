@@ -7,6 +7,7 @@ Terms are joined with "&". There is no "or": write another record instead.
     dummy points 8-9     in support of the suit bid
     hearts 4, spades 0-3, clubs 5+
     hearts >= spades     longer or equal; also >
+    longest suit clubs   longer than every other suit
     pair hearts 8+       the two hands together
     pair points 25-31    both hands, counted for the suit bid
     balanced, flat       also "not balanced", "not flat"
@@ -36,6 +37,7 @@ from bridgit.constraints import (
     KeyCards,
     PairKeyCards,
     ShowsBetterSuit,
+    ShowsLongestSuit,
     SimpleStaticConstraint,
     dummy_points,
     fit,
@@ -91,6 +93,8 @@ def _parse_term(term, trump):
             longer, shorter = _SUITS[longer], _SUITS[shorter]
             on_equal = longer if operator == ">=" else shorter
             return ShowsBetterSuit(longer, shorter, on_equal, length_only=True)
+    if term.startswith("longest suit ") and (suit := _SUITS.get(term[13:])) is not None:
+        return ShowsLongestSuit(suit)
     if match := _RANGE.fullmatch(term):
         subject, low, plus, high = match.groups()
         low = int(low)

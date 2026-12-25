@@ -1,0 +1,134 @@
+# Shared table: general bidding, for when an auction has no rules of its own left.
+# A bid leads here with "Answers: general". The bids here lead back here.
+# Pilot: only for silent opponents, with a suit agreed and nothing forcing.
+
+- Parent: general
+  Priority: 10
+  Include: slam try
+
+# ---- Game in a major
+
+- Id: general-4H
+  Parent: general
+  Priority: 20
+  Condition: pair hearts 8+ & pair points 26-28
+  Bid: 4H
+  Answers: general
+
+- Id: general-4S
+  Parent: general
+  Priority: 30
+  Condition: pair spades 8+ & pair points 26-28
+  Bid: 4S
+  Answers: general
+
+- Id: general-4H
+  Parent: general
+  Priority: 40
+  Condition: pair hearts 8+ & pair points 29-32
+  Bid: 4H
+  Answers: general
+
+- Id: general-4S
+  Parent: general
+  Priority: 50
+  Condition: pair spades 8+ & pair points 29-32
+  Bid: 4S
+  Answers: general
+
+# ---- Partscore, or an invitation
+
+- Id: general-2C
+  Parent: general
+  Priority: 60
+  Condition: pair clubs 8+ & pair points 20-22
+  Bid: 2C
+  Answers: general
+
+- Id: general-2D
+  Parent: general
+  Priority: 70
+  Condition: pair diamonds 8+ & pair points 20-22
+  Bid: 2D
+  Answers: general
+
+- Id: general-2H
+  Parent: general
+  Priority: 80
+  Condition: pair hearts 8+ & pair points 20-22
+  Bid: 2H
+  Answers: general
+
+- Id: general-2S
+  Parent: general
+  Priority: 90
+  Condition: pair spades 8+ & pair points 20-22
+  Bid: 2S
+  Answers: general
+
+- Id: general-3C
+  Parent: general
+  Priority: 100
+  Condition: pair clubs 8+ & pair points 23-25
+  Bid: 3C
+  Answers: general
+
+- Id: general-3D
+  Parent: general
+  Priority: 110
+  Condition: pair diamonds 8+ & pair points 23-25
+  Bid: 3D
+  Answers: general
+
+- Id: general-3H
+  Parent: general
+  Priority: 120
+  Condition: pair hearts 8+ & pair points 23-25
+  Bid: 3H
+  Answers: general
+
+- Id: general-3S
+  Parent: general
+  Priority: 130
+  Condition: pair spades 8+ & pair points 23-25
+  Bid: 3S
+  Answers: general
+
+# ---- Game in no-trump
+
+- Id: general-3NT
+  Parent: general
+  Priority: 140
+  Condition: pair points 25-31
+  Bid: 3NT
+  Answers: general
+
+# ---- A minor, when 3NT is no longer possible
+
+- Id: general-4C
+  Parent: general
+  Priority: 150
+  Condition: pair clubs 8+ & pair points 26-28
+  Bid: 4C
+  Answers: general
+
+- Id: general-4D
+  Parent: general
+  Priority: 160
+  Condition: pair diamonds 8+ & pair points 26-28
+  Bid: 4D
+  Answers: general
+
+- Id: general-5C
+  Parent: general
+  Priority: 170
+  Condition: pair clubs 8+ & pair points 29-32
+  Bid: 5C
+  Answers: general
+
+- Id: general-5D
+  Parent: general
+  Priority: 180
+  Condition: pair diamonds 8+ & pair points 29-32
+  Bid: 5D
+  Answers: general
