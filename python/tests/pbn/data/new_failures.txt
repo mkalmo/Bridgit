@@ -2,9 +2,10 @@
 1C Pass 1H Pass.pbn#2 call 9: Pass instead of 3H
 1C Pass 1H Pass.pbn#10 call 7: 2NT instead of Pass
 1C Pass 1H Pass.pbn#13 call 7: 4H instead of Pass
-1H Pass 1S Pass.pbn#27 call 5: Pass instead of 3H
+1C Pass 1H Pass.pbn#11 call 7: 4S instead of 3S
+1C Pass 1H Pass.pbn#17 call 7: 2NT instead of Pass
+1C Pass 1H Pass.pbn#3 call 9: 4H instead of Pass
 2 Suited 3 Bids.pbn#1 call 9: Pass instead of 2S
-2 Suited 3 Bids.pbn#2 call 9: Pass instead of 3S
 Forty random bids.pbn#5 call 9: 4H instead of 4C
 Forty random bids.pbn#5 call 11: 4H instead of 4D
 Forty random bids.pbn#6 call 4: Pass instead of 2D
@@ -12,7 +13,6 @@ Forty random bids.pbn#6 call 5: Pass instead of 2H
 Forty random bids.pbn#6 call 7: 3H instead of Pass
 Forty random bids.pbn#15 call 7: Pass instead of 3D
 Forty random bids.pbn#15 call 9: 5D instead of Pass
-Forty random bids.pbn#16 call 8: 3S instead of 4S
 Forty random bids.pbn#17 call 7: Pass instead of 2H
 Forty random bids.pbn#17 call 9: 3H instead of Pass
 Forty random bids.pbn#19 call 9: Pass instead of 3NT
@@ -23,14 +23,14 @@ Forty random bids.pbn#25 call 8: 3NT instead of 2S
 Forty random bids.pbn#25 call 10: Pass instead of 3C
 Forty random bids.pbn#26 call 5: 2H instead of 4S
 Forty random bids.pbn#31 call 6: 2S instead of Pass
-Forty random bids.pbn#36 call 9: Pass instead of 2NT
 Forty random bids.pbn#38 call 6: 2H instead of 2D
 Forty random bids.pbn#38 call 10: 3NT instead of 3H
+Forty random bids.pbn#35 call 7: 2NT instead of Pass
+Forty random bids.pbn#36 call 11: 3NT instead of Pass
 Hearts 1430.pbn#1 call 11: 5NT instead of 6H
 LC Opener Rebid Handout.pbn#1 call 7: 2S instead of 3S
 LC Opener Rebid Handout.pbn#1 call 13: 6D instead of 6S
 LC Opener Rebid Handout.pbn#3 call 3: 2C instead of 1H
-LC Opener Rebid.pbn#5 call 5: Pass instead of 3NT
 LC Opener Rebid.pbn#14 call 5: 4H instead of 3H
 LC Opener Rebid.pbn#22 call 5: 4S instead of 4H
 LC Opener Rebid.pbn#22 call 9: 4NT instead of Pass
@@ -39,15 +39,42 @@ OpenMulti.pbn#81 call 1: Pass instead of 2H
 OpenMulti.pbn#86 call 1: Pass instead of 2H
 Pass 1H Pass 1S Pass.pbn#1 call 8: 4NT instead of 4C
 Pass 1H Pass 1S Pass.pbn#5 call 8: 4NT instead of 4C
-Pass 1H Pass 1S Pass.pbn#43 call 10: 4S instead of Pass
-Pass 1H Pass 1S Pass.pbn#46 call 10: 4S instead of Pass
+Pass 1H Pass 1S Pass.pbn#12 call 8: 4H instead of 3S
+Pass 1H Pass 1S Pass.pbn#13 call 8: 2D instead of 3NT
+Pass 1H Pass 1S Pass.pbn#14 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#15 call 8: 2D instead of 3NT
+Pass 1H Pass 1S Pass.pbn#16 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#17 call 10: Pass instead of 5C
+Pass 1H Pass 1S Pass.pbn#17 call 8: 3C instead of 4C
+Pass 1H Pass 1S Pass.pbn#18 call 8: 2H instead of Pass
+Pass 1H Pass 1S Pass.pbn#19 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#2 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#22 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#23 call 8: 4S instead of 3NT
+Pass 1H Pass 1S Pass.pbn#26 call 8: 3C instead of Pass
+Pass 1H Pass 1S Pass.pbn#28 call 10: 3NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#29 call 10: 4H instead of Pass
+Pass 1H Pass 1S Pass.pbn#3 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#30 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#31 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#32 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#34 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#35 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#36 call 8: 3C instead of 3NT
+Pass 1H Pass 1S Pass.pbn#37 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#38 call 8: 3D instead of 3NT
+Pass 1H Pass 1S Pass.pbn#4 call 8: 2H instead of Pass
+Pass 1H Pass 1S Pass.pbn#43 call 8: 4S instead of 4H
+Pass 1H Pass 1S Pass.pbn#44 call 10: 4S instead of Pass
+Pass 1H Pass 1S Pass.pbn#45 call 10: Pass instead of 4S
+Pass 1H Pass 1S Pass.pbn#45 call 8: 4S instead of 4H
+Pass 1H Pass 1S Pass.pbn#46 call 8: 4S instead of 4H
+Pass 1H Pass 1S Pass.pbn#6 call 8: 2NT instead of Pass
+Pass 1H Pass 1S Pass.pbn#7 call 8: 2H instead of Pass
 Stayman tests.pbn#16 call 5: Pass instead of 3NT
 Stayman tests.pbn#18 call 7: 2NT instead of Pass
-Ten random tests.pbn#2 call 7: Pass instead of 3NT
-Ten random tests.pbn#9 call 8: 3NT instead of 3C
-Ten random tests.pbn#9 call 10: 3NT instead of 3H
-Ten random tests.pbn#9 call 12: 4H instead of 3S
 Ten random tests.pbn#9 call 14: 3NT instead of 4H
+Ten random tests.pbn#9 call 12: 3NT instead of 3S
 Transfer Lead Directing X.pbn#1 call 9: 2NT instead of 2S
 Transfer Lead Directing X.pbn#1 call 11: 3NT instead of Pass
 trickster-practice-bridge-game (11).pbn#1 call 5: Pass instead of 3D

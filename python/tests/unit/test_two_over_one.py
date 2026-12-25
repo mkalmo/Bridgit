@@ -122,3 +122,86 @@ def test_responder_after_semi_forcing_notrump(hand, call):
 def test_opener_answers_an_invitation(auction, hand, call):
     calls = " Pass ".join(auction.split()) + " Pass"
     assert suggest_bid(f"N:{hand} - - -", "None", calls) == call
+
+
+def _after(auction, hand, seat):
+    calls = " Pass ".join(auction.split()) + " Pass"
+    hands = {"opener": f"{hand} - - -", "responder": f"- - {hand} -"}[seat]
+    return suggest_bid(f"N:{hands}", "None", calls)
+
+
+# The first four are from LC Opener Rebid.pbn.
+@pytest.mark.parametrize("auction, hand, call", [
+    ("1C 1S", "J.K65.A2.AKQ9865", "3NT"),
+    ("1C 1S", "KJ82.AK3.872.Q52", "2S"),
+    ("1D 1S", "A2.KQ2.AKJ62.J96", "2NT"),
+    ("1C 1H", "K2.2.AQJ2.AQJ653", "2D"),
+    # Too weak to reverse, but a new suit is forcing.
+    ("1D 1S", "J2.AK63.KQ865.T2", "1NT"),
+    ("1D 1S", "J.AK63.KQ865.T92", "2D"),
+    ("1C 1S", "875.9764.Q.AKQT4", "2C"),
+])
+def test_openers_second_bid(auction, hand, call):
+    assert _after(auction, hand, "opener") == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # Sign off, invite, bid game.
+    ("1D 1H 1NT", "J85.K976.54.AKJ6", "2NT"),
+    ("1D 1H 1NT", "K95.K976.54.AKQ6", "3NT"),
+    ("1D 1H 1NT", "K95.K976.54.K876", "Pass"),
+    ("1C 1S 1NT", "KQT432.3.973.AJ4", "3S"),
+    ("1C 1S 1NT", "KQT432.3.A73.AJ4", "4S"),
+    ("1C 1S 1NT", "KQT43.32.973.J54", "Pass"),
+    ("1C 1S 1NT", "KQT43.3.AQ73.K54", "3NT"),
+    # A second suit is forcing.
+    ("1H 1S 2C", "KQT43.3.AQ73.K54", "2D"),
+    ("1H 1S 2C", "KQT4.92.9732.K54", "2H"),
+    ("1H 1S 2C", "KQT4.Q92.A732.54", "3H"),
+    ("1C 1H 2H", "K9.AQT7.J62.T932", "Pass"),
+    ("1C 1H 2H", "K9.AQT7.Q62.T932", "3H"),
+    ("1C 1H 2H", "K9.AQT7.K62.K932", "4H"),
+    ("1C 1D 2D", "K9.QT7.KQ762.J32", "2NT"),
+    # A reverse needs 8 points for game.
+    ("1D 1S 2H", "KJ54.J5.876.QT43", "2NT"),
+    ("1D 1S 2H", "KJ54.J5.K76.QT43", "3NT"),
+    ("1D 1S 2H", "KJ5432.J5.876.T4", "2S"),
+])
+def test_responders_second_bid_after_one_level(auction, hand, call):
+    assert _after(auction, hand, "responder") == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    ("1D 1H 1NT 2NT", "AQ8.J2.KQ762.J52", "3NT"),
+    ("1D 1H 1NT 2NT", "AQ8.J2.KJ76.J952", "Pass"),
+    ("1C 1S 1NT 2NT", "K85.A3.J54.AQJ32", "3S"),
+    ("1C 1S 1NT 3S", "K8.A93.J54.AQJ32", "4S"),
+    # 3NT is not taken out to a minor.
+    ("1C 1D 1S 3NT", "KQT2.K8.T94.AT53", "Pass"),
+    ("1C 1D 2D 3NT", "J53.432.KQJ.AQ86", "Pass"),
+])
+def test_openers_third_bid_after_one_level(auction, hand, call):
+    assert _after(auction, hand, "opener") == call
+
+
+def test_opener_never_passes_a_new_suit():
+    rng = random.Random(2)
+    count = 0
+    for _ in range(3000):
+        game = Game()
+        game.deal_random_hands(rng)
+        state = bidding_state(game)
+        ours = []
+        while len(ours) < 3 and not state.contract.auction_complete:
+            if state.next_to_act.direction.pair is Pair.EW:
+                state.make_call(PASS)
+                continue
+            choices = state.choices()
+            details = choices.best_call or choices.pass_call()
+            ours.append(str(details.call))
+            state.make_choice(details)
+        if ours[:2] in (["1C", "1D"], ["1C", "1H"], ["1C", "1S"], ["1D", "1H"], ["1D", "1S"],
+                        ["1H", "1S"]) and len(ours) == 3:
+            count += 1
+            assert ours[2] != "Pass", game.deal.to_pbn(Direction.N)
+    assert count > 100
