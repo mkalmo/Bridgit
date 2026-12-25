@@ -58,7 +58,9 @@ Two rules were corrected on purpose: a new suit by responder after an overcall, 
 C# passes with a long lower suit, and 4C, Gerber, after 1NT-2C-2D, where C# passes with
 17+ points. A 2/1 response is also really forcing to game, with natural second bids as in
 Larry Cohen's [Two-Over-One GF](https://www.larryco.com/bridge-articles/two-over-one-gf-part-11-responders-rebid);
-C# passes there, so the parity test skips those auctions and `tools/compare.py` reports them.
+C# passes there. The later bids after 1H or 1S and a semi-forcing 1NT follow
+[this handout](https://www.bridgewebs.com/villages/1NT%20Semi-Forcing.pdf), and opener accepts 2NT
+over a minor with 14 points. The parity test skips all these auctions and `tools/compare.py` reports them.
 For the first two `tools/csharp_rules.py` has the C# version, which the comparisons above use. `check_cli.py` does not, so it can report such deals.
 
 `check_cli.py` also compares everything `python -m bridgit bid` prints with the

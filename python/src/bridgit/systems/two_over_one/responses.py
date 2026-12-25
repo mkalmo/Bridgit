@@ -236,7 +236,7 @@ def _notrump_responses_to_minor(minor):
         ]
 
     rules = response(1, RESPOND_1NT_OVER_MINOR, rebids.responder_changed_suits)
-    rules += response(2, RESPOND_2NT_OVER_MINOR, rebids.responder_changed_suits)
+    rules += response(2, RESPOND_2NT_OVER_MINOR, rebids.minor_invited_to_game)
     if minor == CLUBS:
         rules += response(3, RESPOND_3NT_OVER_CLUBS, rebids.responder_changed_suits)
     return rules

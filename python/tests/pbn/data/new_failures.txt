@@ -32,8 +32,6 @@ LC Opener Rebid Handout.pbn#1 call 13: 6D instead of 6S
 LC Opener Rebid Handout.pbn#3 call 3: 2C instead of 1H
 LC Opener Rebid.pbn#5 call 5: Pass instead of 3NT
 LC Opener Rebid.pbn#14 call 5: 4H instead of 3H
-LC Opener Rebid.pbn#17 call 5: Pass instead of 2H
-LC Opener Rebid.pbn#21 call 5: Pass instead of 2S
 LC Opener Rebid.pbn#22 call 5: 4S instead of 4H
 LC Opener Rebid.pbn#22 call 9: 4NT instead of Pass
 OpenMulti.pbn#10 call 1: 3C instead of Pass
@@ -50,9 +48,6 @@ Ten random tests.pbn#9 call 8: 3NT instead of 3C
 Ten random tests.pbn#9 call 10: 3NT instead of 3H
 Ten random tests.pbn#9 call 12: 4H instead of 3S
 Ten random tests.pbn#9 call 14: 3NT instead of 4H
-Ten random tests.pbn#10 call 8: Pass instead of 2NT
-Ten random tests.pbn#10 call 10: Pass instead of 3H
-Ten random tests.pbn#10 call 12: Pass instead of 4H
 Transfer Lead Directing X.pbn#1 call 9: 2NT instead of 2S
 Transfer Lead Directing X.pbn#1 call 11: 3NT instead of Pass
 trickster-practice-bridge-game (11).pbn#1 call 5: Pass instead of 3D
@@ -72,6 +67,7 @@ trickster-practice-bridge-game (20).pbn#1 call 6: Pass instead of 3D
 trickster-practice-bridge-game (20).pbn#1 call 8: 3NT instead of 5C
 trickster-practice-bridge-game (22).pbn#1 call 4: X instead of Pass
 trickster-practice-bridge-game (22).pbn#1 call 5: 3C instead of 3H
-trickster-practice-bridge-game (6).pbn#1 call 5: Pass instead of 2H
+trickster-practice-bridge-game (6).pbn#1 call 5: 3H instead of 2H
+trickster-practice-bridge-game (6).pbn#1 call 7: 2S instead of Pass
 trickster-practice-bridge-game (8).pbn#1 call 4: X instead of 1NT
 trickster-practice-bridge-game (8).pbn#1 call 6: 2NT instead of Pass

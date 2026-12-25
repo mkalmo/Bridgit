@@ -20,6 +20,7 @@ from bridgit.constraints import (
     dummy_points,
     high_card_points,
     is_last_bid,
+    is_opening_bid,
     pair_points,
     points,
     raise_partner,
@@ -150,11 +151,41 @@ def responder_passed_in_competition(ps):
 
 
 def semi_forcing_notrump(ps):
+    """Forcing except with a flat minimum: "One No Trump Semi-Forcing", R. Hertzog,
+    https://www.bridgewebs.com/villages/1NT%20Semi-Forcing.pdf"""
+    new_suits = [_3C, _3D] if ps.bid == _1H else [_3C, _3D, _3H]
     return PositionCalls(ps).add_rules([
-        shows(PASS, BALANCED, points(12, 13)),
+        # 15-17 high-card points and balanced would have opened 1NT.
+        shows(PASS, BALANCED, points(12, 15)),
         shows(_2NT, BALANCED, high_card_points(18, 19), points(19, 20)),
-        *[shows(b, IS_NEW_SUIT, shape(4, 6), points(12, 16)) for b in (_2C, _2D, _2H)],
+        properties(new_suits, partner_bids(_go_to_game).partner_bids, forcing_to_game=True),
+        *[shows(b, IS_JUMP_SHIFT, shape(4, 6), points(_JUMP_SHIFT)) for b in new_suits],
+        properties(_2S, partner_bids(_after_reverse).partner_bids, forcing_1_round=True,
+                   only_if=IS_REVERSE_BID),
+        shows(_2S, IS_REVERSE_BID, shape(4, 6), _MEDIUM_OR_BETTER),
+        partner_bids(_3H, _after_jump_rebid),
+        partner_bids(_3S, _after_jump_rebid),
+        *[shows(b, IS_REBID, shape(7, 11), _MEDIUM_OR_BETTER) for b in (_4H, _4S)],
+        *[shows(b, IS_REBID, shape(6), points(20, 21)) for b in (_4H, _4S)],
+        *[shows(b, IS_REBID, shape(6), points(17, 19)) for b in (_3H, _3S)],
+        *[partner_bids(b, _after_new_suit) for b in (_2C, _2D)],
+        *[shows(b, IS_NEW_SUIT, shape(4, 6), points(12, 18)) for b in (_2C, _2D)],
+        *([partner_bids(_2H, _after_new_suit)] if ps.bid == _1S else []),
+        shows(_2H, IS_NEW_SUIT, shape(4, 6), points(12, 18)),
         *[shows(b, IS_REBID, shape(6, 11), points(12, 16)) for b in (_2C, _2D, _2H, _2S)],
+        # 4 spades and 5 hearts, too weak to reverse.
+        shows(PASS, _MINIMUM),
+    ])
+
+
+def minor_invited_to_game(ps):
+    """After 1C or 1D and 2NT, 11-12 points."""
+    return PositionCalls(ps).add_rules([
+        partner_bids(_leave_it),
+        *slam.initiate_gerber(ps),
+        shows(_3NT, points(14, 21)),
+        *[shows(b, IS_REBID, shape(6, 11), points(12, 13)) for b in (_3C, _3D)],
+        shows(PASS, points(12, 13)),
     ])
 
 
@@ -249,6 +280,45 @@ def _second_bid_after_two_over_one(ps):
     ])
 
 
+# After 1H or 1S and 1NT, 6-12 points
+
+def _after_new_suit(ps):
+    """Opener has 12-18 points and a second suit."""
+    invite, weak = points(10, 12), points(6, 9)
+    return [
+        partner_bids(_over_preference_or_invitation),
+        *[shows(b, IS_PARTNERS_SUIT, FIT_8_PLUS, invite) for b in (_3S, _3H, _3C, _3D)],
+        shows(_2NT, invite),
+        # Back to the first suit, often with two cards.
+        *[
+            shows(b, is_opening_bid(first), shape(2, 3), weak)
+            for b, first in ((_2H, _1H), (_2S, _1S))
+        ],
+        shows(PASS),
+    ]
+
+
+def _after_reverse(ps):
+    """Opener has 17+ points, 5 hearts and 4 spades."""
+    return [
+        partner_bids(_after_reverse_minimum),
+        shows(_4H, FIT_8_PLUS, points(8, 12)),
+        shows(_3NT, points(8, 12)),
+        shows(_3H, FIT_8_PLUS),
+        shows(_2NT),
+    ]
+
+
+def _after_jump_rebid(ps):
+    """Opener has 17-19 points and 6 cards."""
+    return [
+        shows(_4H, FIT_8_PLUS, points(8, 12)),
+        shows(_4S, FIT_8_PLUS, points(8, 12)),
+        shows(_3NT, points(8, 12)),
+        shows(PASS),
+    ]
+
+
 # ---- Opener's third bid
 
 def _go_to_game(ps):
@@ -263,6 +333,53 @@ def _go_to_game(ps):
         shows(_4H, FIT_8_PLUS),
         shows(_4S, FIT_8_PLUS),
         shows(_3NT),
+    ]
+
+
+def _leave_it(ps):
+    return [shows(PASS)]
+
+
+def _over_preference_or_invitation(ps):
+    """Responder has 6-9 points after 2H or 2S, and 10-12 after anything higher."""
+    if ps.contract.bid <= _2S:
+        return [
+            partner_bids(_accept_with_a_maximum),
+            shows(_2NT, points(17, 18)),
+            shows(PASS),
+        ]
+    game = points(15, 18)
+    return [
+        partner_bids(_leave_it),
+        shows(_4H, FIT_8_PLUS, game),
+        shows(_4S, FIT_8_PLUS, game),
+        # 5-5: responder can have three hearts.
+        partner_bids(_3H, _go_to_game),
+        shows(_3H, IS_REBID, shape(5, 6), game),
+        shows(_3NT, game),
+        shows(PASS),
+    ]
+
+
+def _accept_with_a_maximum(ps):
+    maximum = points(8, 9)
+    return [
+        shows(_4H, FIT_8_PLUS, maximum),
+        shows(_4S, FIT_8_PLUS, maximum),
+        shows(_3NT, maximum),
+        shows(PASS),
+    ]
+
+
+def _after_reverse_minimum(ps):
+    """Responder has 6-7 points, or has bid game."""
+    if ps.contract.bid >= _3NT:
+        return [*slam.initiate_blackwood(ps), shows(PASS)]
+    game = points(19, 21)
+    return [
+        shows(_4H, FIT_8_PLUS, game),
+        shows(_3NT, game),
+        shows(PASS),
     ]
 
 
