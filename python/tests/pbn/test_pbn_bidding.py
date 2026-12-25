@@ -48,7 +48,7 @@ def test_all_active_checks_ran():
     assert sum(len(checks(path)) for path in ACTIVE) == 628
 
 
-def test_new_set_fails_the_same_checks_as_csharp():
+def test_new_set_fails_only_the_known_checks():
     assert sum(len(checks(path)) for path in NEW) > 4000
     wanted = NEW_FAILURES.read_text("utf-8").splitlines()
     checks.cache_clear()

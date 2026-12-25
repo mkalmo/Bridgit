@@ -25,7 +25,6 @@ Forty random bids.pbn#26 call 5: 2H instead of 4S
 Forty random bids.pbn#31 call 6: 2S instead of Pass
 Forty random bids.pbn#36 call 9: Pass instead of 2NT
 Forty random bids.pbn#38 call 6: 2H instead of 2D
-Forty random bids.pbn#38 call 8: Pass instead of 3C
 Forty random bids.pbn#38 call 10: 3NT instead of 3H
 Hearts 1430.pbn#1 call 11: 5NT instead of 6H
 LC Opener Rebid Handout.pbn#1 call 7: 2S instead of 3S
@@ -76,4 +75,3 @@ trickster-practice-bridge-game (22).pbn#1 call 5: 3C instead of 3H
 trickster-practice-bridge-game (6).pbn#1 call 5: Pass instead of 2H
 trickster-practice-bridge-game (8).pbn#1 call 4: X instead of 1NT
 trickster-practice-bridge-game (8).pbn#1 call 6: 2NT instead of Pass
-trickster-practice-bridge-game (9).pbn#1 call 7: Pass instead of 3NT

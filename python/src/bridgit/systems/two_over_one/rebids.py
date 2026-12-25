@@ -15,7 +15,6 @@ from bridgit.constraints import (
     IS_PARTNERS_SUIT,
     IS_REBID,
     IS_REVERSE_BID,
-    LONGEST_SUIT,
     NOT_BALANCED,
     REVERSE_SHAPE,
     dummy_points,
@@ -56,6 +55,8 @@ _PAIR_GAME = (25, 31)
 _MINIMUM_HAND = (6, 10)
 _MEDIUM_HAND = (11, 13)
 _RAISE_TO_4M = (13, 16)
+# After a 2/1 bid 3NT is a minimum and 2NT is stronger.
+_TWO_OVER_ONE_EXTRAS = (16, 40)
 
 
 # ---- Opener's second bid
@@ -129,10 +130,10 @@ def two_over_one(ps):
         shows(_2S, IS_NEW_SUIT, shape(4, 6)),
         shows(Bid(3, partner_suit), FIT_8_PLUS),
         shows(_2NT, BALANCED),
-        shows(_2D, IS_REBID, shape(6, 11), LONGEST_SUIT),
-        shows(_2H, IS_REBID, shape(6, 8), LONGEST_SUIT),
-        shows(_2S, IS_REBID, shape(6, 8), LONGEST_SUIT),
-        shows(_3C, IS_REBID, shape(6, 11), LONGEST_SUIT),
+        shows(_2D, IS_REBID, shape(6, 11)),
+        shows(_2H, IS_REBID, shape(6, 8)),
+        shows(_2S, IS_REBID, shape(6, 8)),
+        shows(_3C, IS_REBID, shape(6, 11)),
         shows(_2D, IS_NEW_SUIT, shape(4, 6)),
         shows(_3C, IS_NEW_SUIT, shape(4, 6)),
         shows(_3D, IS_NEW_SUIT, IS_NON_JUMP, shape(4, 6)),
@@ -211,16 +212,16 @@ def _opener_invited_game(ps):
 
 
 def _second_bid_after_two_over_one(ps):
+    """Larry Cohen, "Two-Over-One GF", parts 10 and 11: natural bids, never passing
+    below game, with a jump to game as the weakest action."""
     choices = PositionCalls(ps)
     trump = ps.pair_state.trump_suit
-    if trump is not None:
-        # Straight to game with a minimum.
-        choices.add_rules([shows(Bid(4, trump), pair_points(25, 27))])
-    else:
+    if trump is None:
         # The 2/1 bid may have been made with support for opener's major.
         jumps = (IS_PARTNERS_SUIT, IS_NON_JUMP, FIT_8_PLUS, dummy_points(14, 40))
         support = (IS_PARTNERS_SUIT, FIT_8_PLUS)
         choices.add_rules([
+            partner_bids(_go_to_game),
             properties([_2H, _2S, _3H, _3S, _4H, _4S], agree_trump=True,
                        only_if=IS_PARTNERS_SUIT),
             shows(_4H, *support, dummy_points(12, 13)),
@@ -232,10 +233,38 @@ def _second_bid_after_two_over_one(ps):
         ])
     # Blackwood comes last, control-showing bids have priority.
     choices.add_rules(slam.initiate_blackwood)
-    return choices
+    if not (ps.rho.passed or ps.rho.doubled):
+        return choices.add_rules(compete.comp_bids)
+    if trump is not None:
+        return choices.add_rules([shows(Bid(4, trump)), shows(PASS)])
+    return choices.add_rules([
+        partner_bids(_go_to_game),
+        shows(_2H, IS_NEW_SUIT, shape(4, 6)),
+        shows(_2S, IS_NEW_SUIT, shape(4, 6)),
+        shows(_3C, IS_PARTNERS_SUIT, IS_NON_JUMP, shape(4, 11), FIT_8_PLUS),
+        shows(_3D, IS_PARTNERS_SUIT, IS_NON_JUMP, shape(4, 11), FIT_8_PLUS),
+        *[shows(b, IS_REBID, IS_NON_JUMP, shape(6, 11)) for b in (_3C, _3D, _3H)],
+        shows(_2NT, BALANCED, points(_TWO_OVER_ONE_EXTRAS)),
+        shows(_3NT),
+    ])
 
 
 # ---- Opener's third bid
+
+def _go_to_game(ps):
+    """After a 2/1 bid and responder's second bid: on to game, but not past it."""
+    slam_tries = [*slam.initiate_blackwood(ps), *slam.initiate_gerber(ps)]
+    if ps.contract.bid >= _3NT:
+        return [*slam_tries, shows(PASS)]
+    return [
+        # Responder leaves the game in, or tries for slam.
+        partner_bids(_go_to_game),
+        *slam_tries,
+        shows(_4H, FIT_8_PLUS),
+        shows(_4S, FIT_8_PLUS),
+        shows(_3NT),
+    ]
+
 
 def _third_bid(ps):
     return [

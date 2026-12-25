@@ -30,6 +30,11 @@ with `bid --rules yaml` but passes wherever it has no rule.
     .venv/bin/pip install -e '.[dev]'
     .venv/bin/pytest
 
+`tools/game_rate.py` bids random deals with a given strength and counts how many reach game:
+
+    .venv/bin/python tools/game_rate.py --points 25-28            # no major fit, high cards
+    .venv/bin/python tools/game_rate.py --points 23-24 --major-fit
+
 ## Reference data
 
 The port is compared with the C# library at the commit pinned in
@@ -51,7 +56,10 @@ descriptions, the four public hand summaries and both pair states.
 
 Two rules were corrected on purpose: a new suit by responder after an overcall, where
 C# passes with a long lower suit, and 4C, Gerber, after 1NT-2C-2D, where C# passes with
-17+ points. `tools/csharp_rules.py` has the C# version, which the comparisons above use. `check_cli.py` does not, so it can report such deals.
+17+ points. A 2/1 response is also really forcing to game, with natural second bids as in
+Larry Cohen's [Two-Over-One GF](https://www.larryco.com/bridge-articles/two-over-one-gf-part-11-responders-rebid);
+C# passes there, so the parity test skips those auctions and `tools/compare.py` reports them.
+For the first two `tools/csharp_rules.py` has the C# version, which the comparisons above use. `check_cli.py` does not, so it can report such deals.
 
 `check_cli.py` also compares everything `python -m bridgit bid` prints with the
 output of the C# command. [unverified_rules.txt](unverified_rules.txt) lists the
