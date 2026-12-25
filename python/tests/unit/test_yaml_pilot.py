@@ -179,6 +179,62 @@ def test_shared_tables_like_the_python_rules(start, different):
     assert len(auctions) > different
 
 
+def _bid_against(hands, system, start):
+    """As _bid, but start has the calls of all four seats and all are compared."""
+    start = [parse_call(call) for call in start.split()]
+    game = Game()
+    game.deal.update(hands)
+    state = bidding_state(game, system=system)
+    result = []
+    while not state.contract.auction_complete:
+        ps = state.next_to_act
+        if start or not ps.has_hand:
+            state.make_call(start.pop(0) if start else PASS)
+        else:
+            choices = state.choices()
+            state.make_choice(choices.best_call or choices.pass_call())
+        details = ps.calls[-1]
+        notes = [str(a) for a in details.annotations]
+        result.append((str(details.call), notes, ps.public_summary))
+    return result
+
+
+@pytest.mark.parametrize("start", [
+    "1C Pass 2C 2H",
+    "1C Pass 3C 3S",
+    "1D Pass 2D 3C",
+    "1D Pass 3D 3H",
+    "1H Pass 3H 3S",
+    "1S Pass 3S 4H",
+    "1C Pass 2C 2S Pass Pass",
+    "1C Pass 2C 2S X",
+    "1C Pass 3C Pass 4NT 5D",
+    "1H Pass 3H Pass 4NT 5C",
+    "1NT 2H",
+    "1NT 3D",
+])
+def test_overcalled_like_the_python_rules(start):
+    for hands in _any_deals(400, start):
+        actual = _bid_against(hands, yaml_pilot.SYSTEM, start)
+        assert actual == _bid_against(hands, two_over_one.SYSTEM, start), (
+            f"{hands[Direction.N]} {hands[Direction.S]}"
+        )
+
+
+@pytest.mark.parametrize("opening", ["1C", "1D", "1H", "1S"])
+def test_overcalls_like_the_python_rules(opening):
+    overcalls = set()
+    rng = random.Random(opening)
+    for _ in range(1500):
+        hands = {Direction.E: Hand(rng.sample(DECK, 13))}
+        expected = _bid_against(hands, two_over_one.SYSTEM, opening)[1]
+        if expected[0] not in ("X", "1NT"):  # The pilot does not have these.
+            actual = _bid_against(hands, yaml_pilot.SYSTEM, opening)[1]
+            assert actual == expected, hands[Direction.E]
+            overcalls.add(expected[0])
+    assert len(overcalls) > 5
+
+
 def test_openings_like_the_python_rules():
     covered = {"1C", "1D", "1H", "1S", "1NT"}
     openings = set()
@@ -201,6 +257,10 @@ def test_openings_like_the_python_rules():
     ("spades > hearts", "♠ longer than ♥"),
     ("pair hearts 8+", "8+ pair ♥"),
     ("not flat", "not flat"),
+    ("decent spades", "♠ decent+"),
+    ("excellent trumps", "♠ excellent+"),
+    ("aces 1", "1 Ace"),
+    ("pair aces 3-4", "3 or 4 Aces"),
     ("pair points 25-31", "25–31 pair points"),
     ("kings 0 or 4", "0 or 4 Kings"),
     ("trumps 4+", "4+ ♠"),
@@ -219,6 +279,7 @@ def test_condition(text, description):
 @pytest.mark.parametrize("text", [
     "", "hearts", "herts 4", "points 9-8", "hearts 14", "pair hearts 8", "hearts > hearts",
     "points 8+ & ", "points 8+ or flat", "kings 5", "kings 1 with queen",
+    "aces 5", "poor spades",
     # No suit is agreed.
     "trumps 4+", "pair trump points 32+", "key cards 1 or 4", "contract in trumps",
 ])
@@ -252,6 +313,47 @@ def test_include():
     assert choices[Bid(1, Strain.NOTRUMP)].descriptions() == [["flat"], ["5 ♥"]]
 
 
+def test_include_if_trumps_agreed():
+    table = [_record(Id="t-2C", Parent="t", Bid="2C", Condition="trumps 4+")]
+    choices = _opening_choices([_record(), _include("t", If="trumps agreed"), *table])
+    assert [str(call) for call in choices] == ["1NT"]
+
+
+def test_general_only_after_a_bid_by_the_opponents():
+    records = [_record(), _record(Id="1NT-3C", Parent="1NT", Bid="3C"),
+               _record(Id="general-3D", Parent="general", Bid="3D"),
+               _record(Id="overcall-2D", Parent="overcall", Bid="2D")]
+
+    def calls(auction):
+        game = Game()
+        game.auction.parse(auction)
+        return [str(call) for call in bidding_state(game, system=RuleBook(records)).choices()]
+
+    assert calls("1NT Pass") == ["3C"]
+    assert calls("1NT X") == ["3C"]
+    assert calls("1NT 2S") == ["3D"]
+    assert calls("1NT") == ["2D"]
+    # Nothing follows 3C, so it must not go on by itself.
+    assert calls("1NT Pass 3C Pass") == []
+
+
+def test_one_bid_with_two_meanings():
+    """Different answers are allowed if the auction tells the meanings apart."""
+    def records(other):
+        return [_record(), _record(Id="1NT-2D", Parent="1NT", Bid="2D", Answers="b",
+                                   Condition="partner bid 1NT or 2NT"),
+                _include("t", Parent="1NT"),
+                _record(Id="t-2D", Parent="t", Bid="2D", Answers="c", Condition=other),
+                _record(Id="b-3C", Parent="b", Bid="3C"), _record(Id="c-3D", Parent="c", Bid="3D")]
+
+    game = Game()
+    game.auction.parse("1NT Pass 2D Pass")
+    system = RuleBook(records("partner did not bid 1NT or 2NT"))
+    assert [str(call) for call in bidding_state(game, system=system).choices()] == ["3C"]
+    with pytest.raises(ValueError, match="two values for Answers"):
+        RuleBook(records("hearts 5"))
+
+
 def test_include_with_other_answers():
     table = [_record(Id="t-1NT", Parent="t", Answers="t2"),
              _record(Id="t2-2C", Parent="t2", Bid="2C")]
@@ -280,6 +382,7 @@ def test_include_with_other_answers():
     ([_record(), _include("t") | {"Bid": "2C"}], "needs only a Parent"),
     ([_record(Answers="t"), _record(Id="t-2C", Parent="t", Bid="2C"), _include("t", Priority=10)],
      "1NT and Include: t both have priority 10"),
+    ([_record(), _include("t", If="flat")], "If can only be"),
     ([_record(Answers="a"), _include("b", Parent="a"), _include("a", Parent="b")],
      "includes itself"),
 ])

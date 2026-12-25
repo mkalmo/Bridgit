@@ -1,37 +1,42 @@
 # Shared table: general bidding, for when an auction has no rules of its own left.
 # A bid leads here with "Answers: general". The bids here lead back here.
-# Pilot: only for silent opponents, with a suit agreed and nothing forcing.
+# It is also used when the opponents bid over records that assumed they would pass.
 
 - Parent: general
   Priority: 10
   Include: slam try
+  If: trumps agreed
+
+- Parent: general
+  Priority: 20
+  Include: ace ask
 
 # ---- Game in a major
 
 - Id: general-4H
   Parent: general
-  Priority: 20
+  Priority: 30
   Condition: pair hearts 8+ & pair points 26-28
   Bid: 4H
   Answers: general
 
 - Id: general-4S
   Parent: general
-  Priority: 30
+  Priority: 40
   Condition: pair spades 8+ & pair points 26-28
   Bid: 4S
   Answers: general
 
 - Id: general-4H
   Parent: general
-  Priority: 40
+  Priority: 50
   Condition: pair hearts 8+ & pair points 29-32
   Bid: 4H
   Answers: general
 
 - Id: general-4S
   Parent: general
-  Priority: 50
+  Priority: 60
   Condition: pair spades 8+ & pair points 29-32
   Bid: 4S
   Answers: general
@@ -40,95 +45,214 @@
 
 - Id: general-2C
   Parent: general
-  Priority: 60
+  Priority: 70
   Condition: pair clubs 8+ & pair points 20-22
   Bid: 2C
   Answers: general
 
 - Id: general-2D
   Parent: general
-  Priority: 70
+  Priority: 80
   Condition: pair diamonds 8+ & pair points 20-22
   Bid: 2D
   Answers: general
 
 - Id: general-2H
   Parent: general
-  Priority: 80
+  Priority: 90
   Condition: pair hearts 8+ & pair points 20-22
   Bid: 2H
   Answers: general
 
 - Id: general-2S
   Parent: general
-  Priority: 90
+  Priority: 100
   Condition: pair spades 8+ & pair points 20-22
   Bid: 2S
   Answers: general
 
 - Id: general-3C
   Parent: general
-  Priority: 100
+  Priority: 110
   Condition: pair clubs 8+ & pair points 23-25
   Bid: 3C
   Answers: general
 
 - Id: general-3D
   Parent: general
-  Priority: 110
+  Priority: 120
   Condition: pair diamonds 8+ & pair points 23-25
   Bid: 3D
   Answers: general
 
 - Id: general-3H
   Parent: general
-  Priority: 120
+  Priority: 130
   Condition: pair hearts 8+ & pair points 23-25
   Bid: 3H
   Answers: general
 
 - Id: general-3S
   Parent: general
-  Priority: 130
+  Priority: 140
   Condition: pair spades 8+ & pair points 23-25
   Bid: 3S
   Answers: general
 
-# ---- Game in no-trump
+# ---- No-trump
 
 - Id: general-3NT
   Parent: general
-  Priority: 140
-  Condition: pair points 25-31
+  Priority: 150
+  Condition: opponents stopped & pair points 25-31
   Bid: 3NT
   Answers: general
 
-# ---- A minor, when 3NT is no longer possible
+- Id: general-2NT
+  Parent: general
+  Priority: 160
+  Condition: opponents hold the contract & opponents stopped & pair points 20-24
+  Bid: 2NT
+  Answers: general
 
+# ---- A minor, when 3NT is not possible
+
+# After a no-trump bid 4C is Gerber.
 - Id: general-4C
   Parent: general
-  Priority: 150
-  Condition: pair clubs 8+ & pair points 26-28
+  Priority: 170
+  Condition: partner did not bid 1NT or 2NT & pair clubs 8+ & pair points 26-28
   Bid: 4C
   Answers: general
 
 - Id: general-4D
   Parent: general
-  Priority: 160
+  Priority: 180
   Condition: pair diamonds 8+ & pair points 26-28
   Bid: 4D
   Answers: general
 
 - Id: general-5C
   Parent: general
-  Priority: 170
+  Priority: 190
   Condition: pair clubs 8+ & pair points 29-32
   Bid: 5C
   Answers: general
 
 - Id: general-5D
   Parent: general
-  Priority: 180
+  Priority: 200
   Condition: pair diamonds 8+ & pair points 29-32
   Bid: 5D
+  Answers: general
+
+- Parent: general
+  Priority: 210
+  Include: forced
+
+# ---- Partner's bid was forcing, and nothing above fits: any fit, then no-trump
+
+- Id: forced-2C
+  Parent: forced
+  Priority: 10
+  Condition: forced to bid & pair clubs 8+
+  Bid: 2C
+  Answers: general
+
+- Id: forced-2D
+  Parent: forced
+  Priority: 20
+  Condition: forced to bid & pair diamonds 8+
+  Bid: 2D
+  Answers: general
+
+- Id: forced-2H
+  Parent: forced
+  Priority: 30
+  Condition: forced to bid & pair hearts 8+
+  Bid: 2H
+  Answers: general
+
+- Id: forced-2S
+  Parent: forced
+  Priority: 40
+  Condition: forced to bid & pair spades 8+
+  Bid: 2S
+  Answers: general
+
+- Id: forced-3C
+  Parent: forced
+  Priority: 50
+  Condition: forced to bid & not a jump & pair clubs 8+
+  Bid: 3C
+  Answers: general
+
+- Id: forced-3D
+  Parent: forced
+  Priority: 60
+  Condition: forced to bid & not a jump & pair diamonds 8+
+  Bid: 3D
+  Answers: general
+
+- Id: forced-3H
+  Parent: forced
+  Priority: 70
+  Condition: forced to bid & not a jump & pair hearts 8+
+  Bid: 3H
+  Answers: general
+
+- Id: forced-3S
+  Parent: forced
+  Priority: 80
+  Condition: forced to bid & not a jump & pair spades 8+
+  Bid: 3S
+  Answers: general
+
+- Id: forced-4C
+  Parent: forced
+  Priority: 90
+  Condition: partner did not bid 1NT or 2NT & forced to bid & not a jump & pair clubs 8+
+  Bid: 4C
+  Answers: general
+
+- Id: forced-4D
+  Parent: forced
+  Priority: 100
+  Condition: forced to bid & not a jump & pair diamonds 8+
+  Bid: 4D
+  Answers: general
+
+- Id: forced-4H
+  Parent: forced
+  Priority: 110
+  Condition: forced to bid & not a jump & pair hearts 8+
+  Bid: 4H
+  Answers: general
+
+- Id: forced-4S
+  Parent: forced
+  Priority: 120
+  Condition: forced to bid & not a jump & pair spades 8+
+  Bid: 4S
+  Answers: general
+
+- Id: forced-1NT
+  Parent: forced
+  Priority: 130
+  Condition: forced to bid
+  Bid: 1NT
+  Answers: general
+
+- Id: forced-2NT
+  Parent: forced
+  Priority: 140
+  Condition: forced to bid & not a jump
+  Bid: 2NT
+  Answers: general
+
+- Id: forced-3NT
+  Parent: forced
+  Priority: 150
+  Condition: forced to bid & not a jump
+  Bid: 3NT
   Answers: general

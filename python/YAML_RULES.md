@@ -1,8 +1,9 @@
 # Bidding rules in YAML
 
 Status (December 2026): a working pilot for the 1NT opening, and for raises of a suit
-opening followed by general bidding and Blackwood. The normal app still uses the Python rules in `systems/two_over_one/`. The main
-problem is repeated rules, see [Duplication](#duplication).
+opening followed by general bidding and Blackwood, also when the opponents overcall. The
+normal app still uses the Python rules in `systems/two_over_one/`. The main problem is
+repeated rules, see [Duplication](#duplication).
 
 ## Goal
 
@@ -77,7 +78,20 @@ One table can hold the records of another. They take the place given by `Priorit
 ```
 
 A bid that is in both can be made for either reason. Partner can not tell which, so the
-answers must be the same; otherwise loading fails.
+answers must be the same; otherwise loading fails. The exception is `partner bid 1NT or 2NT`
+against `partner did not bid 1NT or 2NT`: 4C is Gerber in one case and natural in the other.
+
+`If: trumps agreed` on an `Include` leaves the records out when no suit is agreed.
+
+### When the opponents bid
+
+- A table named by `Answers` still applies; bids that are no longer possible drop out.
+- Records written for one auction assumed silent opponents. Partner uses the table `general`
+  instead.
+- A double takes no room and changes nothing.
+
+Two table names are special. `general` is also used when partner's last call was a pass.
+`overcall` is for the first turn of a side whose opponents opened.
 
 ### Conditions
 
@@ -91,8 +105,19 @@ answers must be the same; otherwise loading fails.
 | `longest suit clubs` | Longer than every other suit |
 | `pair hearts 8+` | Cards in both hands together, from what partner has shown |
 | `pair points 25-31` | Points of both hands, counted for the suit being bid |
-| `kings 0 or 4`, `pair kings 4` | Kings, in one hand or both |
+| `aces 1`, `kings 0 or 4`, `pair aces 3-4` | Aces and kings, in one hand or both |
+| `decent spades`, `good spades`, `excellent spades` | Quality of the suit, at least |
+| `opponents stopped` | Every suit the opponents have shown |
 | `balanced`, `flat`, `not balanced`, `not flat` | Flat is 4-3-3-3 |
+
+About the auction, not the hand:
+
+| Notation | Meaning |
+|---|---|
+| `not a jump`, `single jump`, `jump of 1 or 2` | How many levels the bid skips |
+| `not their suit` | The opponents have not shown the suit being bid |
+| `opponents hold the contract`, `forced to bid` | |
+| `partner bid 1NT or 2NT`, `partner did not bid 1NT or 2NT` | Partner's last call |
 
 With an agreed suit also:
 
@@ -102,7 +127,7 @@ With an agreed suit also:
 | `pair trump points 32+` | Points of both hands, counted for the agreed suit |
 | `key cards 2 or 5 with queen`, `without queen` | Aces and the king of trumps; the queen of trumps |
 | `pair key cards 0-3` | The same for both hands |
-| `contract in trumps`, `not a jump` | About the auction, not the hand |
+| `contract in trumps` | About the auction, not the hand |
 
 Terms are joined with `&`.
 
@@ -130,9 +155,10 @@ In `src/bridgit/systems/yaml_pilot/`:
 | `openings.yaml` | The 1NT and one of a suit openings, 1st seat rules |
 | `1NT.yaml` | Natural replies and Stayman, to the end of the auction |
 | `minors.yaml` | 1C-2C, 1C-3C, 1D-2D and 1D-3D |
-| `majors.yaml` | 1H-3H and 1S-3S, then 4NT or game |
-| `general.yaml` | Shared table: general bidding (`compete.py`) with silent opponents |
-| `slam.yaml` | Shared tables: Blackwood |
+| `majors.yaml` | 1H-3H and 1S-3S, then slam, game or pass |
+| `overcalls.yaml` | Suit overcalls over a suit opening |
+| `general.yaml` | Shared table: general bidding (`compete.py`) |
+| `slam.yaml` | Shared tables: Blackwood and Gerber |
 | `conditions.py` | Turns the condition notation into the existing constraint objects |
 | `rule_book.py` | Loads and checks records; builds the engine's normal rule objects |
 
@@ -154,25 +180,34 @@ The comparison only uses 1NT openings, silent opponents, and responders with at 
 
 The suit openings, the raises and what follows them are compared in the same way. Some tests
 force the first calls on random hands, to reach records that natural auctions rarely use.
-Breaking each record of `general.yaml` and `slam.yaml` in turn showed that the deals notice
-all of them but `general-2C`, which no auction of the pilot can reach.
+Breaking each record of the shared tables in turn showed that the deals notice all but five,
+which no auction of the pilot can reach: `general-2C`, `forced-2C`, `forced-2D`, `forced-1NT`
+and `overcall-2S`.
 
-Two kinds of difference are known, each seen once in tens of thousands of forced deals:
+Overcalls were the same on 20,000 hands, except where Python doubles or bids 1NT. So were 250
+natural deals with a raise and an overcall. Known differences:
 
+- Without an agreed suit there is no slam try. Python uses the suit shown last, for example
+  after 1NT-2NT-3H and an overcall. This was decided: agreeing a suit is clearer.
+- After Gerber, 4NT to play is passed. Python can bid on.
+- 1NT doubled: Python transfers, the pilot has no transfers.
 - With clubs agreed and too few key cards, YAML passes the answer 5C. Python can go on to
   6C, because it looks at the suit shown last instead of the agreed one.
 - After 1S-3S Python can bid 4H with 8 hearts. No such hand opens 1S.
 
 ### Not covered
 
-- Transfers and Gerber. Most hands that need them pass 1NT.
-- Interference. The pilot stops bidding if the opponents do anything but pass.
+- Transfers. Most hands that need them pass 1NT. Gerber is only used in general bidding, not
+  directly over 1NT with silent opponents.
+- Special answers to interference: responder's bids after an overcall of partner's opening, and
+  Stayman over an overcall or after one. General bidding is used, and not compared.
+- Takeout doubles, 1NT overcalls, and the answers to any overcall.
 - 1NT overcalls and balancing 1NT, which share the 1NT replies in the Python rules.
 - Every other response to a suit opening: responder passes.
 - Openings in other seats, and vulnerability: the 1st seat rules are always used. A few hands
   that should open 2NT open one of a suit.
-- In `general.yaml`: bids for a side that is forced to bid, Gerber, and the 2NT bid and the
-  stoppers for 3NT that only matter when the opponents bid.
+- In `general.yaml`: game with fewer points when the side is forced to game. Nothing in the
+  pilot forces to game.
 - Every other opening, overcalls and general competitive bidding.
 
 ## Duplication
@@ -214,8 +249,8 @@ records, or 715 with equal tables shared.
 | 1. Shared answer tables: `Answers: blackwood` | Slams, 2C, 1NT overcalls | Built |
 | 2. Words for the agreed suit: `6 trumps`, `key cards 1 or 4` | Tables for any suit | Built |
 | 3. Tables inside tables: `Include: slam try` | The bids that start a convention | Built |
-| 4. A general table: `Answers: general`. Not every auction may continue with it, so each bid has to say so | General bidding, interference | Built for silent opponents |
-| 5. More words about the auction: `partner's suit`, `cheapest raise`, `seat 3`, `not vulnerable` | Interference, openings | |
+| 4. A general table: `Answers: general`. Not every auction may continue with it, so each bid has to say so | General bidding, interference | Built |
+| 5. More words about the auction: `partner's suit`, `cheapest raise`, `seat 3`, `not vulnerable` | Answers after an overcall, openings | Begun: `not their suit`, `single jump` and others |
 | 6. Named conditions, such as `opener accepts invite` | Reading; removes no records | Any time |
 | 7. A suit variable, `1NT-2C-2M` | Majors | Only if the mirrors still bother |
 
@@ -224,33 +259,33 @@ prints all the rules for a given auction would make up for that.
 
 ### What the shared tables showed
 
-- After the six raises of the pilot, 38 records do the work of 1,241 flat ones: 17 general, 19
-  for Blackwood, and the 4H and 4S bids over 1H-3H and 1S-3S.
+- After the six raises of the pilot, 38 records did the work of 1,241 flat ones, with silent
+  opponents: 17 general, 19 for Blackwood, and the 4H and 4S bids over 1H-3H and 1S-3S.
 - `Id` can stay parent + bid: a table's name takes the place of the parent, as in
   `blackwood-5C`.
 - The suit is worked out when the files are loaded, by following every path from an opening.
   Using `trumps` where no suit is agreed is therefore an error at load time.
 - The general table leads back to itself, so it also covers long auctions.
-- **Not solved:** a table that includes `slam try` can only be reached with a suit agreed. Python
-  falls back on the suit shown last. General bidding after auctions without a raise needs
-  either that, or an `Include` that is skipped when there is no agreed suit.
+- It also works over interference without a record for any contested auction. What the
+  opponents did is in the conditions (`opponents stopped`), not in the `Parent`.
+- One table with `trumps` replaced the mirrored records after 1H-3H and 1S-3S.
 
 ## Other open questions
 
-- **Interference.** Records assume the opponents pass. An idea: an optional field such as
-  `Over: 2C` for the opponent's call.
-- **Missing conditions:** suit quality, stoppers, aces, seat, vulnerability, passed hand.
+- **Special answers to interference.** Responder after an overcall needs bids relative to the
+  auction, such as the cheapest raise or a cue bid. Such a table also needs a way to be chosen:
+  an idea is an optional field on the opening, such as `Overcalled: raise or double`.
+- **Missing conditions:** seat, vulnerability, passed hand.
 - **Slams after a 1NT opening.** The Python rules try Gerber before the natural 4NT and
   6NT replies. In 3,000 deals with 16+ points opposite a 1NT opening, those two were never
   bid (they do occur elsewhere). Decide what is wanted when adding Gerber.
 
 ## Next steps
 
-1. Try the general table over interference, starting with an overcall after 1H-3H or a raise
-   of a minor. Decide what `slam try` does without an agreed suit.
+1. Responder after an overcall of a suit opening, see below.
 2. Add transfers to `1NT.yaml` and widen `_in_scope` in the test. This completes the usual
    1NT replies.
-3. Add Gerber as a shared table, then interference and the 1NT overcall.
+3. Use Gerber over 1NT, then add the 1NT overcall and the takeout double with their answers.
 4. Convert the suit openings, then overcalls and competitive bidding.
 5. Write a second system. A candidate is the No Fear Bridge "American style" cheat sheet
    (`bridge_american.md`, not in the repository). Its text conversion lost suit symbols and
@@ -258,3 +293,45 @@ prints all the rules for a given auction would make up for that.
 
 For each step, compare with the Python rules as the pilot test does. Some Python rules never
 fire in the reference deals (`unverified_rules.txt`), so check those by reading.
+
+### Next: responder after an overcall
+
+Goal: find out whether bids relative to the auction stay readable in YAML. Python has 36 rules
+here, 314 records if written out by auction. Now the pilot uses `general` instead.
+
+The Python rules:
+
+- `responses.py`, `_opps_overcalled_suit`: raises, cue bid raise, new suits, no-trump.
+- `doubles.py`, `initiate_negative`: negative doubles, only over 1-level suit overcalls.
+- `responses.py`, `weak_jump_shift`, which comes before the raises.
+- `responses.py`, `_opps_doubled`: after a takeout double. Leave for later, with the double.
+
+To decide or build:
+
+1. **How the table is chosen.** Records under `1C` give way to `general` when the opponents bid.
+   The openings need a way to name another table, such as `Overcalled: responder overcalled`.
+   It is `RuleBook._answers` that decides this now.
+2. **Words for bids.** `Bid` only knows `2C` and `6 trumps`. Needed: the cheapest raise of
+   partner's suit, one level higher (weak), and the cheapest bid in the opponents' suit (cue).
+   These depend on the auction, but features are built when the files are loaded, per agreed
+   suit. Either build them at bidding time or once for each combination of suits.
+3. **Words for conditions:** `partner's suit`, for support when bidding something else, and the
+   two unbid suits.
+4. **What opener does next.** Python goes on with `rebids.py`, which the pilot does not have.
+   Start with raises and use `Answers: general` or `major raise`; compare other bids by the
+   first call only.
+
+Start with the raises and the cue bid, then negative doubles, then new suits. If the relative
+words get hard to read, stop and write down why before converting more.
+
+### How to check a step
+
+- Add tests to `tests/unit/test_yaml_pilot.py`. They compare the calls, the notes and what each
+  call shows with the Python rules. `_bid_against` forces the first calls of all four seats,
+  to reach auctions that are rare in natural deals.
+- Mix random with very strong or long-suited hands, or the slam and jump records never fire.
+- Break each new record in turn (`Condition: hearts 13`) and see that some deal then bids
+  differently. Compare with the unbroken YAML and not with Python: one known difference would
+  make every record look tested.
+- For each difference from Python decide which is right. Known ones are listed under
+  [Checked against the Python rules](#checked-against-the-python-rules).

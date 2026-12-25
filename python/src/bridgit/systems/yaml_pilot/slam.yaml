@@ -149,3 +149,64 @@
   Priority: 40
   Condition:
   Bid: 7 trumps
+
+# ---- Gerber: 4C asks for aces after 1NT or 2NT
+
+- Id: ace ask-4C
+  Parent: ace ask
+  Priority: 10
+  Condition: partner bid 1NT or 2NT & pair points 31+
+  Bid: 4C
+  Convention: Gerber
+  Forcing: 1 round
+  Answers: gerber
+
+- Id: gerber-4D
+  Parent: gerber
+  Priority: 10
+  Condition: aces 0 or 4
+  Bid: 4D
+  Answers: gerber result
+  Forcing: 1 round
+
+- Id: gerber-4H
+  Parent: gerber
+  Priority: 20
+  Condition: aces 1
+  Bid: 4H
+  Answers: gerber result
+  Forcing: 1 round
+
+- Id: gerber-4S
+  Parent: gerber
+  Priority: 30
+  Condition: aces 2
+  Bid: 4S
+  Answers: gerber result
+  Forcing: 1 round
+
+- Id: gerber-4NT
+  Parent: gerber
+  Priority: 40
+  Condition: aces 3
+  Bid: 4NT
+  Answers: gerber result
+  Forcing: 1 round
+
+- Id: gerber result-7NT
+  Parent: gerber result
+  Priority: 10
+  Condition: pair points 36+ & pair aces 4
+  Bid: 7NT
+
+- Id: gerber result-6NT
+  Parent: gerber result
+  Priority: 20
+  Condition: pair aces 3-4
+  Bid: 6NT
+
+- Id: gerber result-4NT
+  Parent: gerber result
+  Priority: 30
+  Condition: pair aces 0-2
+  Bid: 4NT

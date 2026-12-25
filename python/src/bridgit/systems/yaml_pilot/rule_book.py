@@ -24,20 +24,31 @@ One table can hold the records of another:
     Parent: general
     Priority: 10          their place among the records here
     Include: slam try
+    If: trumps agreed     optional: leave them out when no suit is agreed
 
 A bid that is in both can be made for either reason, so partner's answers and
-the other optional fields must not differ.
+the other optional fields must not differ. The exception is a bid that means
+something else after partner's 1NT or 2NT, see _CASES in conditions.py.
+
+When the opponents have bid:
+- A table named by Answers still applies. Bids that are no longer possible drop out.
+- Records written for one auction assumed silent opponents, so partner uses the
+  table "general" instead. A double takes no room and changes nothing.
+
+Two table names are special: "general" is also used when partner passed, and
+"overcall" is for the first turn of a side whose opponents opened.
 """
 
 import yaml
 
-from bridgit.engine import PositionCalls, properties, shows
+from bridgit.engine import PositionCalls, Role, properties, shows
 from bridgit.model import Bid, Suit, parse_call
 
-from .conditions import parse_condition
+from .conditions import case_of, parse_condition
 
 _REQUIRED = {"Id", "Parent", "Priority", "Condition", "Bid"}
 _INCLUDE = {"Parent", "Priority", "Include"}
+_SPECIAL = {"general", "overcall"}
 _ABOUT_BID = ("Convention", "Announce", "Forcing", "Trump", "Answers")
 _SUITS = {suit.name.lower(): suit for suit in Suit}
 
@@ -62,15 +73,18 @@ class RuleBook:
         for record in records:
             _check(record)
             by_parent.setdefault(record["Parent"], []).append(record)
-        _check_links(by_parent)
-        by_parent = {parent: _with_included(by_parent, parent) for parent in by_parent}
-        self._parents = by_parent.keys()
-        # (parent, trump) -> features, for every way to reach a table from an opening.
+        self._tables = _check_links(by_parent)
+        self._by_parent = by_parent
+        # (parent, trump) -> features, for every way to reach a table.
         self._features = {}
         todo = [(None, None)]
+        if "overcall" in by_parent:
+            todo.append(("overcall", None))
+        if "general" in by_parent:
+            todo += [("general", trump) for trump in (None, *Suit)]
         while todo:
             if (key := todo.pop()) not in self._features:
-                self._features[key], following = self._build(by_parent[key[0]], key[1])
+                self._features[key], following = self._build(*key)
                 todo += following
 
     @classmethod
@@ -87,48 +101,53 @@ class RuleBook:
         """The engine asks here when partner's last call has no answers of its own."""
         if ps.opening_bid is None:
             return self._choices(ps, (None, None))
-        return PositionCalls(ps)
+        if ps.role is Role.OVERCALLER and ps.role_round == 1:
+            return self._choices(ps, ("overcall", None))
+        return self._choices(ps, ("general", ps.pair_state.trump_suit))
 
     def _choices(self, ps, key):
         return PositionCalls(ps).add_rules(self._features.get(key, []))
 
-    def _answers(self, key):
+    def _answers(self, key, any_auction):
         def choose(ps):
-            # The records assume that the opponents pass.
-            return self._choices(ps, key) if ps.rho.passed else PositionCalls(ps)
+            if any_auction or ps.rho.passed or ps.rho.doubled:
+                return self._choices(ps, key)
+            return self.get_position_calls(ps)
 
         return choose
 
-    def _no_answers(self, ps):
-        return PositionCalls(ps)
-
-    def _build(self, siblings, trump):
+    def _build(self, parent, trump):
         """The engine's features for the records of one parent, and the
         (parent, trump) of what can follow."""
+        siblings = _with_included(self._by_parent, parent, trump)
         about_bid = {}
         for record in siblings:
             # By the bid and not the Id: included records have Ids of their own.
-            about = about_bid.setdefault(_parse_bid(record["Id"], record["Bid"], trump), {})
+            bid = _parse_bid(record["Id"], record["Bid"], trump)
+            about = about_bid.setdefault((bid, case_of(record["Condition"])), {})
             fields = {field: record[field] for field in _ABOUT_BID if field in record}
-            if record["Id"] in self._parents:
+            if record["Id"] in self._by_parent:
                 fields["Answers"] = record["Id"]
-            for field, value in fields.items():
-                if about.setdefault(field, value) != value:
-                    raise ValueError(f"{record['Id']} has two values for {field}")
+            _merge(about, fields, record["Id"])
+        for (bid, case), about in about_bid.items():
+            if case is not None:
+                _merge(about, about_bid.get((bid, None), {}), bid)
         features = []
         following = []
-        for bid, about in about_bid.items():
+        for (bid, case), about in about_bid.items():
             agreed = _SUITS[about["Trump"]] if "Trump" in about else None
-            key = about.get("Answers"), trump if agreed is None else agreed
-            if key[0] is not None:
+            answers = about.get("Answers")
+            key = answers, trump if agreed is None else agreed
+            if answers is not None:
                 following.append(key)
             features.append(properties(
                 bid,
-                self._answers(key) if key[0] is not None else self._no_answers,
+                self._answers(key, any_auction=answers in self._tables),
                 forcing_1_round="Forcing" in about,
                 trump=agreed,
                 convention=about.get("Convention"),
                 announce=about.get("Announce"),
+                only_if=case,
             ))
         for record in siblings:
             try:
@@ -137,6 +156,12 @@ class RuleBook:
                 raise ValueError(f"{record['Id']}: {error}") from None
             features.append(shows(_parse_bid(record["Id"], record["Bid"], trump), *constraints))
         return features, following
+
+
+def _merge(about, fields, name):
+    for field, value in fields.items():
+        if about.setdefault(field, value) != value:
+            raise ValueError(f"{name} has two values for {field}")
 
 
 def _parse_bid(id_, text, trump):
@@ -151,22 +176,24 @@ def _parse_bid(id_, text, trump):
 
 
 def _check_links(by_parent):
+    """The names of the shared tables, if all names lead somewhere."""
     everything = [record for siblings in by_parent.values() for record in siblings]
     records = [record for record in everything if "Include" not in record]
     ids = {record["Id"] for record in records}
     answers = {record["Answers"] for record in records if "Answers" in record}
     included = {record["Include"] for record in everything if "Include" in record}
     tables = answers | included
-    if missing := by_parent.keys() - ids - tables - {None}:
+    if missing := by_parent.keys() - ids - tables - _SPECIAL - {None}:
         raise ValueError(f"No record has the Id of these parents: {sorted(missing)}")
     if missing := tables - by_parent.keys():
         raise ValueError(f"These tables have no records: {sorted(missing)}")
     for record in records:
         if "Answers" in record and record["Id"] in by_parent:
             raise ValueError(f"{record['Id']} has both Answers and records of its own")
+    return tables - ids
 
 
-def _with_included(by_parent, parent, outer=()):
+def _with_included(by_parent, parent, trump, outer=()):
     """The records of a parent by priority, with those of included tables in place."""
     if parent in outer:
         raise ValueError(f"{parent} includes itself")
@@ -179,7 +206,8 @@ def _with_included(by_parent, parent, outer=()):
             )
             raise ValueError(f"{first} and {second} both have priority {record['Priority']}")
         if "Include" in record:
-            result += _with_included(by_parent, record["Include"], (*outer, parent))
+            if trump is not None or "If" not in record:
+                result += _with_included(by_parent, record["Include"], trump, (*outer, parent))
         else:
             result.append(record)
     return result
@@ -189,8 +217,10 @@ def _check(record):
     if not isinstance(record, dict):
         raise ValueError(f"{record!r} is not a record")
     if "Include" in record:
-        if record.keys() != _INCLUDE or type(record["Priority"]) is not int:
+        if record.keys() - {"If"} != _INCLUDE or type(record["Priority"]) is not int:
             raise ValueError(f"{record}: Include needs only a Parent and a whole Priority")
+        if record.get("If", "trumps agreed") != "trumps agreed":
+            raise ValueError(f'{record}: If can only be "trumps agreed"')
         return
     name = record.get("Id")
     if missing := _REQUIRED - record.keys():

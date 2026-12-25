@@ -1,7 +1,5 @@
-# After a 1H or 1S opening, with the opponents passing.
+# After a 1H or 1S opening.
 # Pilot: only the limit raise.
-
-# ---- 1H
 
 - Id: 1H-3H
   Parent: 1H
@@ -9,19 +7,7 @@
   Condition: dummy points 11-13 & hearts 4-5
   Bid: 3H
   Trump: hearts
-
-- Parent: 1H-3H
-  Priority: 10
-  Include: slam try
-
-- Id: 1H-3H-4H
-  Parent: 1H-3H
-  Priority: 20
-  Condition: pair trumps 8+ & pair points 25-31
-  Bid: 4H
-  Answers: general
-
-# ---- 1S
+  Answers: major raise
 
 - Id: 1S-3S
   Parent: 1S
@@ -29,14 +15,17 @@
   Condition: dummy points 11-13 & spades 4-5
   Bid: 3S
   Trump: spades
+  Answers: major raise
 
-- Parent: 1S-3S
+# ---- Opener after the raise: slam, game or pass
+
+- Parent: major raise
   Priority: 10
   Include: slam try
 
-- Id: 1S-3S-4S
-  Parent: 1S-3S
+- Id: major raise-4 trumps
+  Parent: major raise
   Priority: 20
   Condition: pair trumps 8+ & pair points 25-31
-  Bid: 4S
+  Bid: 4 trumps
   Answers: general

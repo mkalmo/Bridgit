@@ -1,0 +1,137 @@
+# Special table "overcall": the first turn of a side whose opponents opened.
+# Pilot: only suit overcalls, without takeout doubles and 1NT.
+# Partner has no answers yet, and passes unless the opponents bid on.
+
+# ---- Weak jumps: a good suit and few points
+
+- Id: overcall-2D
+  Parent: overcall
+  Priority: 10
+  Condition: single jump & not their suit & points 7-11 & diamonds 6 & good diamonds
+  Bid: 2D
+
+- Id: overcall-2H
+  Parent: overcall
+  Priority: 20
+  Condition: single jump & not their suit & points 7-11 & hearts 6 & good hearts
+  Bid: 2H
+
+- Id: overcall-2S
+  Parent: overcall
+  Priority: 30
+  Condition: single jump & not their suit & points 7-11 & spades 6 & good spades
+  Bid: 2S
+
+- Id: overcall-3C
+  Parent: overcall
+  Priority: 40
+  Condition: single jump & not their suit & points 7-11 & clubs 7 & decent clubs
+  Bid: 3C
+
+- Id: overcall-3D
+  Parent: overcall
+  Priority: 50
+  Condition: jump of 1 or 2 & not their suit & points 7-11 & diamonds 7 & decent diamonds
+  Bid: 3D
+
+- Id: overcall-3H
+  Parent: overcall
+  Priority: 60
+  Condition: jump of 1 or 2 & not their suit & points 7-11 & hearts 7 & decent hearts
+  Bid: 3H
+
+- Id: overcall-3S
+  Parent: overcall
+  Priority: 70
+  Condition: jump of 1 or 2 & not their suit & points 7-11 & spades 7 & decent spades
+  Bid: 3S
+
+# ---- Level 1, the highest suit first
+
+- Id: overcall-1S
+  Parent: overcall
+  Priority: 80
+  Condition: points 7-17 & spades 6-10
+  Bid: 1S
+
+- Id: overcall-1H
+  Parent: overcall
+  Priority: 90
+  Condition: points 7-17 & hearts 6-10
+  Bid: 1H
+
+- Id: overcall-1D
+  Parent: overcall
+  Priority: 100
+  Condition: points 7-17 & diamonds 6-10
+  Bid: 1D
+
+- Id: overcall-1S
+  Parent: overcall
+  Priority: 110
+  Condition: points 7-17 & spades 5 & decent spades
+  Bid: 1S
+
+- Id: overcall-1H
+  Parent: overcall
+  Priority: 120
+  Condition: points 7-17 & hearts 5 & decent hearts
+  Bid: 1H
+
+- Id: overcall-1D
+  Parent: overcall
+  Priority: 130
+  Condition: points 7-17 & diamonds 5 & decent diamonds
+  Bid: 1D
+
+- Id: overcall-1S
+  Parent: overcall
+  Priority: 140
+  Condition: points 10-16 & spades 5
+  Bid: 1S
+
+- Id: overcall-1H
+  Parent: overcall
+  Priority: 150
+  Condition: points 10-16 & hearts 5
+  Bid: 1H
+
+- Id: overcall-1D
+  Parent: overcall
+  Priority: 160
+  Condition: points 10-16 & diamonds 5
+  Bid: 1D
+
+# ---- Level 2
+
+- Id: overcall-2S
+  Parent: overcall
+  Priority: 170
+  Condition: not a jump & not their suit & points 13-17 & spades 5-11
+  Bid: 2S
+
+- Id: overcall-2H
+  Parent: overcall
+  Priority: 180
+  Condition: not a jump & not their suit & points 13-17 & hearts 5-11
+  Bid: 2H
+
+- Id: overcall-2D
+  Parent: overcall
+  Priority: 190
+  Condition: not a jump & not their suit & points 13-17 & diamonds 5-11
+  Bid: 2D
+
+- Id: overcall-2C
+  Parent: overcall
+  Priority: 200
+  Condition: not their suit & points 13-17 & clubs 5-11
+  Bid: 2C
+
+# ---- Nothing to say
+
+- Id: overcall-Pass
+  Parent: overcall
+  Priority: 210
+  Condition: points 0-17
+  Bid: Pass
