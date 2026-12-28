@@ -225,7 +225,7 @@ Terms are joined with `&`.
 The pilot is a bidding system of its own, with the 1NT answers and
 `responder_overcalled.yaml` of the normal one:
 
-    python -m bridgit bid --rules yaml --deal "N:KQ4.A53.KQ72.K85 JT9.QT8.AJT.J942 A832.KJ94.64.Q73 765.762.9853.AT6"
+    python -m bridgit bid --system yaml-pilot --deal "N:KQ4.A53.KQ72.K85 JT9.QT8.AJT.J942 A832.KJ94.64.Q73 765.762.9853.AT6"
 
 | File | Contents |
 |---|---|

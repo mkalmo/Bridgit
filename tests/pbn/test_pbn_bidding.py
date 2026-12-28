@@ -24,6 +24,7 @@ def checks(path):
         direction = game.dealer
         replay = Game()
         replay.deal, replay.dealer, replay.vulnerable = game.deal, game.dealer, game.vulnerable
+        replay.bid_system_ns, replay.bid_system_ew = game.bid_system_ns, game.bid_system_ew
         for i, call in enumerate(game.auction.calls, 1):
             if game.deal[direction] is not None:
                 label = f"{path.name}#{n} call {i}"

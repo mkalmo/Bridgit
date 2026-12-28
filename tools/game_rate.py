@@ -3,6 +3,7 @@
     python tools/game_rate.py --points 25-28              # no 8-card major fit
     python tools/game_rate.py --points 23-24 --major-fit
     python tools/game_rate.py --points 25-28 --opponents --misses 20
+    python tools/game_rate.py --points 25-28 --system yaml-pilot
 
 Points are high cards; --length adds a point for each card after the fourth in a suit.
 """
@@ -13,6 +14,7 @@ from collections import Counter
 
 from bridgit.api import bidding_state
 from bridgit.model import PASS, Direction, Game, Pair, Strain, Suit
+from bridgit.systems import DEFAULT, NAMES
 
 
 def _matches(game, args):
@@ -69,6 +71,7 @@ def main():
     parser.add_argument("--major-fit", action="store_true", help="8+ cards in a major")
     parser.add_argument("--length", action="store_true", help="count length points too")
     parser.add_argument("--opponents", action="store_true", help="East-West bid too")
+    parser.add_argument("--system", default=DEFAULT, choices=NAMES)
     parser.add_argument("--count", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--misses", type=int, default=0, help="print this many partscore auctions")
@@ -82,6 +85,7 @@ def main():
         if not _matches(game, args):
             continue
         game.dealer = Direction(rng.randrange(4))
+        game.bid_system_ns = game.bid_system_ew = args.system
         contract, calls = _bid(game, args.opponents)
         result = _result(contract)
         results[result] += 1

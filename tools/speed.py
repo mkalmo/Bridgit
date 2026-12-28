@@ -11,9 +11,12 @@ import time
 import reference_data
 from bridgit.api import bid_deal
 from bridgit.model import Game
+from bridgit.systems import DEFAULT, load_system
 
 
 def main():
+    # Reading the rules must not count against the first deal.
+    load_system(DEFAULT)
     for path in sys.argv[1:]:
         records = reference_data.read(path)
         # Otherwise collections that walk the records count against the bidder.

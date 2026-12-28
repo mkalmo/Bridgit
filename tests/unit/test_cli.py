@@ -64,3 +64,30 @@ def test_batch_reports_errors_and_goes_on(monkeypatch, capsys):
     assert [r["id"] for r in results] == [None, None, "no deal", "bad", "good"]
     assert all("error" in r for r in results[:4])
     assert results[4]["calls"]
+
+
+WEAK_TWO = "N:KQJ985.72.954.62 - - -"
+
+
+@pytest.mark.parametrize("args, call", [
+    ([], "2S"), (["--system", "LC-Basic"], "2S"), (["--system", "yaml-pilot"], "Pass"),
+])
+def test_bid_with_a_system(capsys, args, call):
+    assert main(["bid", "--deal", WEAK_TWO, *args]) == 0
+    assert f"N: {call}\n" in capsys.readouterr().out
+
+
+def test_bid_rejects_an_unknown_system():
+    with pytest.raises(SystemExit):
+        main(["bid", "--deal", DEAL, "--system", "Acol"])
+
+
+def test_batch_with_a_system_for_each_deal(monkeypatch, capsys):
+    status, results = batch(monkeypatch, capsys, *(
+        json.dumps({"deal": WEAK_TWO, "system": system})
+        for system in (None, "LC-Basic", "yaml-pilot", "Acol")
+    ))
+
+    assert status == 1
+    assert [r["calls"][0]["call"] for r in results[:3]] == ["2S", "2S", "Pass"]
+    assert "Unknown bidding system Acol" in results[3]["error"]

@@ -6,8 +6,8 @@
 `bid` prints what the C# bridgit command prints, without the board dump it adds
 whenever no rule fits a hand.
 
-`batch` reads one JSON object per line, {"id": ..., "deal": ..., "vulnerable": ...},
-where only "deal" is required, and writes one line for each:
+`batch` reads one JSON object per line, {"id": ..., "deal": ..., "vulnerable": ...,
+"system": ...}, where only "deal" is required, and writes one line for each:
 {"id", "deal", "vulnerable", "calls": [{"seat", "call", "annotations",
 "descriptions"}]}, or {"id", "error"}.
 """
@@ -18,7 +18,7 @@ import sys
 
 from bridgit.api import bid_calls
 from bridgit.model import PBN_SUIT_ORDER, Auction, Direction, Game, Vulnerable
-from bridgit.systems import two_over_one
+from bridgit.systems import DEFAULT, NAMES
 
 
 def auction_calls(game):
@@ -75,12 +75,12 @@ def heading_lines(game):
     yield from board_lines(game)
 
 
-def bid_report(game, system=two_over_one.SYSTEM):
+def bid_report(game):
     """The lines that `bid` prints, produced as the auction goes."""
     yield f"bid --deal {game.deal.to_pbn(game.dealer)}"
     yield from heading_lines(game)
     auction = Auction()
-    for call in bid_calls(game, system):
+    for call in bid_calls(game):
         yield f"{call.position.direction}: {call.call}"
         notes = [str(a) for a in call.annotations]
         yield from (f"   {note}" for note in notes)
@@ -104,6 +104,7 @@ def bid_record(line):
             raise ValueError('"deal" is missing.')
         vulnerable = record.get("vulnerable", str(Vulnerable.NONE))
         game = Game.from_deal(record["deal"], vulnerable)
+        game.bid_system_ns = game.bid_system_ew = record.get("system")
         calls = list(auction_calls(game))
     # One bad deal must not end the batch.
     except Exception as error:
@@ -117,12 +118,8 @@ def _bid(args):
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
-    system = two_over_one.SYSTEM
-    if args.rules == "yaml":
-        from bridgit.systems import yaml_pilot
-
-        system = yaml_pilot.SYSTEM
-    for line in bid_report(game, system):
+    game.bid_system_ns = game.bid_system_ew = args.system
+    for line in bid_report(game):
         print(line)
     return 0
 
@@ -147,8 +144,8 @@ def main(argv=None):
     bid.add_argument("--deal", required=True, help="full deal in PBN format")
     bid.add_argument("--vulnerable", default=str(Vulnerable.NONE),
                      choices=[str(v) for v in Vulnerable])
-    bid.add_argument("--rules", default="python", choices=["python", "yaml"],
-                     help="yaml is a pilot: 1NT openings, raises of a suit opening, overcalls")
+    bid.add_argument("--system", default=DEFAULT, choices=NAMES,
+                     help="what all four players bid; LC-Basic is 2/1, yaml-pilot has only some rules")
     bid.set_defaults(run=_bid)
 
     batch = commands.add_parser("batch", help="deals as JSON lines in, auctions out")

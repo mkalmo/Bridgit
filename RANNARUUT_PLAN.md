@@ -1,15 +1,16 @@
 # Plan: Rannaruut as a second system
 
-Analysis of how to add the system in [Rannaruut.md](Rannaruut.md) next to 2/1. Nothing is built yet.
+Analysis of how to add the system in [Rannaruut.md](Rannaruut.md) next to 2/1. Step 1 is done; Rannaruut
+itself has no rules yet.
 
-**Scope:** implement Rannaruut. All four players use the same system, 2/1 or Rannaruut. Playing the
-two against each other, to compare them, comes [later](#later-comparing-the-systems).
+**Goal:** Rannaruut as an alternative to the current 2/1. All four players use the same system, one
+or the other. Comparing the two systems is a future step and not part of this plan.
 
 ## Summary
 
 - **It fits.** The engine knows no particular system, and the YAML loader was made for this.
   Write Rannaruut as YAML tables in `systems/rannaruut/`, separate from the 2/1 Python rules.
-- **The first obstacle is small:** the API and the batch command can not choose a system.
+- **The first obstacle was small:** the API and the batch command could not choose a system.
 - **The real work is in three places:** a game force that holds, words the YAML notation lacks,
   and the auctions the document does not describe.
 - **Keep `general.yaml` and `slam.yaml`.** `YAML_RULES.md` plans to delete the pilot, but these
@@ -23,8 +24,7 @@ two against each other, to compare them, comes [later](#later-comparing-the-syst
 2. **Points are high card points only**, everywhere in the system.
 3. **"4 or fewer losers" is left out** of the 1♣ opening for now. These hands open 1♦, 1♥, 1♠ or 2♣
    with 11-15 points, and with less they make a weak opening or pass.
-4. **2/1 is not changed.** That also holds for the later comparison: a defence to the artificial
-   openings may come after it.
+4. **2/1 is not changed.**
 5. **After 1♣ and an overcall** responder passes with 0-4 points, doubles with 5-7, and makes another
    bid with 8+. So the double is about strength, not for takeout or penalty.
    Over an overcall of 3NT or higher, 3NT included, there is too little room: double shows 8+ without
@@ -45,16 +45,17 @@ two against each other, to compare them, comes [later](#later-comparing-the-syst
 
 ## What has to change in the code
 
-### 1. Choosing the system
+### 1. Choosing the system (done)
 
-`BiddingState(game, system)` takes any system already, and so do `bid_calls` and `bid_report`.
+`BiddingState(game, system)` took any system already.
 
-- A registry in `systems/__init__.py`: name -> system. Load a system only when it is asked for.
-- `api.py`: `suggest_call`, `suggest_bid` and `bid_deal` have no way to pass a system. Read the name
-  from the PBN tags `BidSystemNS` and `BidSystemEW`. They are parsed and written already, but any
-  name except `LC-Basic` is an error now. Two different systems stay an error for now.
-- Command line: `--system`; `"system"` in the batch input.
-- `pyproject.toml`: add the new folder to `package-data`, or an installed copy lacks the tables.
+- The registry in `systems/__init__.py`: name -> system, loaded only when it is asked for.
+- `api.py` reads the name from the PBN tags `BidSystemNS` and `BidSystemEW`. A side without a tag
+  plays 2/1, and two different systems are an error.
+- Command line: `--system`, which replaced `--rules`; `"system"` in the batch input.
+
+Left for step 2, when the folder `systems/rannaruut/` exists: add it to the registry, and to
+`package-data` in `pyproject.toml`, or an installed copy lacks the tables.
 
 ### 2. A game force that holds
 
@@ -138,7 +139,7 @@ judgement about the lead.
 
 Each step gives a system that bids whole auctions, with `general.yaml` for what is missing.
 
-1. **Choosing the system.** The registry, API, command line, `game_rate.py`. 2/1 must bid exactly as
+1. **Choosing the system (done).** The registry, API, command line, `game_rate.py`. 2/1 must bid exactly as
    before: all its tests must still pass.
 2. **Openings, and the auctions after 1NT, 1♥ and 1♠.** All opening bids, first and third seat.
    Move `general.yaml` and `slam.yaml` to a shared folder, with its own answers to 4NT. These
@@ -170,20 +171,3 @@ There is no reference program to compare with, so:
 ## Decision needed before step 2
 
 The defaults in the table above.
-
-## Later: comparing the systems
-
-Not part of this plan's steps. It makes sense after step 5, when Rannaruut can compete. It needs:
-
-- **A system for each side.** `BiddingState` gives both pairs the same object, but each `PairState`
-  has its own `system`, and the rest of the engine only uses that one. Then `--system-ns` and
-  `--system-ew`, and different names in the PBN tags.
-- **Counting tricks.** That needs a double-dummy solver, a new dependency for this tool only.
-- **A match tool.** Bid each deal twice, with the systems changing sides, and turn the difference
-  into IMPs. Report the average with its margin of error, also by opening bid, and list the largest
-  losses: they are the best way to find errors in the rules.
-- **Rannaruut's defence to a natural 1♣**, such as a takeout double: 2/1 opens one.
-
-2/1 has no defence to an artificial 1♣ or 1♦, so some of what Rannaruut gains may come from that.
-Over 4,000 random hands its takeout double of 1♣ became rarer (279 against 377 over a natural 1♣),
-and 1NT more common (163 against 144).
