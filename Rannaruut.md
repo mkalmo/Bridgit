@@ -1,0 +1,261 @@
+# System for the Individual Championships: Rannaruut
+
+English translation of `ind_systeem.md`. *Rannaruut*, literally "beach diamond", is kept as the
+name of the system: a strong 1♣ with a limited, catch-all 1♦, close to Precision.
+
+The source has a few errors, probably from text conversion. They are corrected here and marked
+**[n]**; see [Corrections](#corrections). Rules are translated as written, even where they are
+incomplete; [RANNARUUT_PLAN.md](RANNARUUT_PLAN.md) lists what is missing.
+Points are high card points only; length does not count. A hand with a five-card major is not
+"balanced" in this system, also with 5-3-3-2 shape, so with 16 or 17 points it opens 1♣.
+
+**Left out of the program for now:** opening 1♣ on 4 or fewer losers with less than 16 points.
+
+The system played is **Rannaruut**. Given here are the structure of the opening bids and the
+principles of the later bidding, and also overcalls and standard conventions. Carding is standard
+(a high card encourages, low-high shows an odd number of cards in the suit).
+
+Signals: Lavinthal, Italian (a small odd card asks for a lead).
+
+## Opening bids
+
+| Bid | Meaning |
+|---|---|
+| **1♣** | 16+ points (18+ if balanced), or 4 or fewer losers |
+| **1♦** | 11-16 points, no five-card major, no six clubs, and not suitable for 1NT |
+| **1♥/♠** | 11-16 points, at least five cards |
+| **1NT** | 15-17 points, balanced, a 5-card minor is allowed, no 5+ card major |
+| **2♣** | 11-16 points, at least six clubs; with five clubs, the hand has exactly a four-card major |
+| **2♦/♥/♠** | 6-10 (11) points, at least six cards (weak two) |
+| **2NT** | 6-10 (11) points, at least 5-5 in the minors |
+| **3♣/♦/♥/♠** | Preempt with a 7-card (6-card) suit |
+| **3NT** | A minor of AKQxxxx or better, with no outside control in high cards (A or K) |
+
+In third seat, on general principles, openings may be a point or a card weaker (for example a weak
+two with a five-card suit).
+
+## Responses and later bidding
+
+### After 1♣
+
+| Response | Meaning |
+|---|---|
+| 1♦ | 0-7 (8) points |
+| 1♥/♠, 2♣/♦ | 8+ points, 5+ cards |
+| 1NT | Balanced, 8-11 points, or 14 and more |
+| 2♥/♠ | 4-7 points, at least six cards |
+| 2NT | Balanced, 12-13 points |
+| 3♣/♦/♥/♠ | 4-4-4-1, short in the suit bid |
+
+Every response except 1♦ and 2♥/♠ is forcing to game.
+
+After the negative response (1♣-1♦) a jump in a suit is forcing, and other suit bids are not.
+1NT is 18-19 points, 2NT is 20-22 and 3NT is 23-25, with a (semi-)balanced hand.
+
+Stayman over 1♣ applies in these auctions: 1♣-1NT-2♣; 1♣-1♦-1NT-2♣; 1♣-1♦-2NT-3♣.
+
+### After 1♦
+
+| Response | Meaning |
+|---|---|
+| 1♥/♠, 2♣/♦ | 4+ cards, forcing for one round |
+| 1NT | 6-10 points |
+| 2♥/♠, 3♣/♦ | Natural, 5+ cards, forcing to game |
+| 2NT | 11-12 points, balanced |
+
+In 1♦-1♥/1♠-1NT-2♣ and 1♦-1♥-1♠-2♣, the 2♣ bid is checkback. Answers:
+
+| Answer | Meaning |
+|---|---|
+| 2♦ | Minimum, no three-card support |
+| The same major | Minimum with three-card support |
+| The other major | Maximum with three-card support |
+| 2NT | Maximum, no three-card support |
+
+### After 1♥
+
+| Response | Meaning |
+|---|---|
+| 1♠, 2♣, 2♦ | Natural, forcing for one round |
+| 1NT | 6-10 points |
+| 2♥ | 3+ support, not forcing |
+| 2♠, 3♣, 3♦ | 15+ points, 6+ cards |
+| 2NT | At least a game invitation, 3+ support |
+| 3♥ | Preemptive |
+| 3♠, 4♣, 4♦ | Splinter |
+
+- After 1♥-2NT: 3♣/♦ is natural and not a minimum; 3♥ is a minimum; 3♠/4♣/4♦ is an autosplinter.
+- 1♥-1♠-1NT-2♣ is checkback. Answers: 2♦ = minimum, no three-card support; 2♥ = minimum with
+  three-card support; 2♠ = maximum with three-card support; 2NT = maximum, no three-card support.
+
+### After 1♠
+
+| Response | Meaning |
+|---|---|
+| 1NT | 6-10 points |
+| 2♣, 2♦, 2♥ | Natural, forcing for one round |
+| 2♠ | Support, not forcing |
+| 2NT | At least a game invitation, 3+ support |
+| 3♣, 3♦, 3♥ | 15+ points, 6+ cards |
+| 4♣, 4♦, 4♥ | Splinter |
+
+After 1♠-2NT: 3♣/♦/♥ is natural and not a minimum; 3♠ is a minimum; 4♣/♦/♥ is an autosplinter.
+
+### General principles
+
+**Note:** skipping a major that could have been bid at the one level denies four cards in it.
+A reverse or a jump rebid by opener promises maximum strength. In the second round a new suit by
+responder is forcing, but a jump rebid of responder's own first suit, or a jump raise of opener's
+first suit, invites game. A bid in the fourth suit is forcing and may not be natural.
+
+### After 1NT
+
+| Response | Meaning |
+|---|---|
+| 2♣ | Stayman, promises at least invitational strength |
+| 2♦ | Transfer to hearts |
+| 2♥ | Transfer to spades |
+| 2♠ | Transfer to the minors. Opener bids 2NT with a minimum and 3♣ with a maximum, which responder corrects to 3♦ **[1]** with diamonds |
+| 2NT | Invitational |
+| 3♣/♦/♥/♠ | Six-card suit with two of the three top honours, and no more than a queen outside |
+
+| Answer to Stayman | Meaning |
+|---|---|
+| 2♦ | No four-card major |
+| 2♥ | Four hearts, possibly both majors |
+| 2♠ | Four spades, no four hearts |
+| 3♣/♦ | Maximum with a 5-card suit, denies a four-card major |
+
+### After 2♣
+
+| Response | Meaning |
+|---|---|
+| 2♦ | Artificial, at least game-invitational strength |
+| 2♥/♠ | Natural, not forcing |
+| 2NT | Invitational |
+| New suit at the three level | Forcing |
+
+| Answer to 2♦ | Meaning |
+|---|---|
+| 2♥/♠ | Four cards |
+| 2NT | No major, maximum |
+| 3♣ | No major, minimum |
+| 3♦/♥/♠ | Maximum with 6-4 shape |
+
+### After a weak two
+
+A new suit at the two level is not forcing, and at the three level it is forcing for one round.
+2NT asks about strength:
+
+| Answer | Strength | Suit |
+|---|---|---|
+| 3♣ | Minimum | Minimum |
+| 3♦ | Minimum | Maximum |
+| 3♥ | Maximum | Minimum |
+| 3♠ | Maximum | Maximum |
+
+### After a three-level suit opening
+
+A new suit is invitational; opener may pass with a minimum and no fit.
+
+### After 3NT
+
+- 4♣ = pass or correct.
+- 4♦ asks for shortness: 4♥/♠ = shortness in the suit bid, 4NT = 7-2-2-2, and 5♣/♦ shows shortness
+  in the unbid minor.
+
+## Defensive bidding
+
+| Bid | Meaning |
+|---|---|
+| Simple overcall | 8-15 points; at the one level a four-card suit is possible at your own risk |
+| Double | Takeout. (10) 12-15 points with support for the unbid suits, or 16+ with a suit of its own, or a strong balanced hand without a stopper. Over a Rannaruut (artificial) 1♦, double just shows an opening hand that does not suit the other bids |
+| Answers to the double | Natural: 0-8 without a jump, 9-11 with a jump or in no-trump, 12 and more with a double jump in a suit, game, or the opponents' suit |
+| 1NT | 16-18 with a stopper (in 4th seat it may be less) |
+| Jump in a suit | Preemptive |
+| Jump to 2NT or 4NT | At least 5-5 in the minors, preemptive |
+| Against 1♣ | Double = a club suit, 2♣ = majors, other bids natural |
+| Against 1NT | 2♣ = majors, other bids natural |
+| Against a weak two | Overcalls are constructive, double is takeout |
+| Against a preempt | Overcalls are constructive, double is takeout |
+
+## Standard conventions
+
+**Double** is for penalty over a 1NT opening and in game-forcing auctions. Otherwise it is
+takeout as long as there can be at least two unbid suits, and this applies up to 3♣. After a
+takeout double of an opponent's natural bid, bidding the opponents' suit is forcing to game, and a
+jump to the two level is invitational.
+
+**The opponents' suit without a jump** in a competitive auction first of all invites game in
+partner's suit, or asks for a stopper for no-trump. If partner's suit is supported later, it
+showed shortness in the opponents' suit.
+
+**Michaels cue bid**: bidding the opponents' suit over their natural major opening shows 5-5, at
+least one of the suits a major. Answers:
+
+- the other major at the two level: not forcing
+- a jump in the other major: preemptive
+- the opponents' suit: a cue bid, inviting game or slam
+- a new suit: not forcing
+- 2NT: tells partner to bid their minor
+- 3NT: to play
+
+**The opponents' suit with a jump** shows shortness.
+
+**Drury**: after partner's overcall, or a major opening in third seat, 2♣ asks about the quality
+of partner's bid. Answers: 2♦ **[2]** = minimum; repeating the suit = minimum with a 6-card suit;
+another suit or a jump = at least opening strength, natural.
+
+**Lebensohl**: when partner has doubled the opponents' weak two, or partner opened 1NT and an
+opponent overcalled at the two level. 2NT tells partner to bid 3♣. After that:
+
+- pass, or a suit lower than the opponents': to play
+- a suit higher than the opponents': invitational
+- the opponents' suit: four cards in the other major, no stopper in their suit
+- 3NT: four cards in the other major, with a stopper in their suit
+
+**Asking for key cards, RKCB (four aces and the king of trumps)**: 4NT, with answers
+5♣ = 0 or 3, 5♦ **[3]** = 1 or 4, 5♥ = 2 without the queen of trumps, 5♠ **[4]** = 2 with the
+queen of trumps.
+
+**Exclusion RKCB**: a double jump can also ask for key cards, in a suit where the asker is void.
+The answer then does not count the key card in the void suit.
+
+If the answer said nothing about the queen of trumps, the next suit asks for it: the next suit =
+no, the one after it = yes. After that comes the ask for kings, answered 0 or 3, 1, 2.
+
+**Asking for aces**: only 4♣ over 1NT is Gerber, answered 0 or 3, 1, 2.
+
+**Cue bids**: first and second-round controls mixed.
+
+**Quantitative slam invitation**: 1NT-4NT asks opener to bid 6NT with a maximum and to pass with
+a minimum.
+
+**Qualitative slam invitation**: a jump raise of a major to the five level invites partner to slam
+with good trumps.
+
+**Josephine**: a jump to 5NT asks partner to bid a grand slam in the agreed suit with two trump
+honours, and a small slam with one. Instead of bidding the grand slam at once, partner can also
+show extra strength in a side suit, aiming for 7NT.
+
+**DOPI, ROPI**: if the opponents bid a suit over the key card ask, DOPI (double = 0, pass = 1, ...).
+If they double, ROPI (redouble = 0, pass = 1, ...).
+
+**Lightner double**: asks for an unusual lead (typically the first suit that dummy bid naturally).
+
+## Defence
+
+Carding is standard (a high card encourages; for length, low-high shows an odd number).
+Signals: Lavinthal, Italian (a small odd card asks for a lead).
+
+**Opening leads**: first / third / fifth; against no-trump fourth; the top of a sequence or of an
+interior sequence. On partner's lead of a king give length, on an ace give preference.
+
+## Corrections
+
+| | Source | Here | Reason |
+|---|---|---|---|
+| 1 | After 1NT-2♠-3♣, responder with diamonds corrects to "3♣" | 3♦ | 3♣ was already bid |
+| 2 | Drury minimum: "2♣" | 2♦ | 2♣ is the question itself |
+| 3 | RKCB 1 or 4: "5♣" | 5♦ | 5♣ is 0 or 3; the answers go up in steps |
+| 4 | RKCB 2 with the queen: "5♣" | 5♠ | The same |
