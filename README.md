@@ -1,44 +1,74 @@
 # Bridgit
 
-Bridgit is a bot (computer algorithm) for bidding Bridge hands. It has been developed by [Ralph Lipe](https://github.com/RalphLipe) in collaboration with Trickster Cards. Bridgit currently supports a basic 2/1 system, implementing a subset of "[LC Standard](https://www.larryco.com/bridge-articles/lc-standard-overview)". Other systems and configurable conventions are planned for future updates.
+Bridgit is a bot for bidding bridge hands. It has a basic 2/1 system, a subset of
+[LC Standard](https://www.larryco.com/bridge-articles/lc-standard-overview); see the
+[convention card](ConventionCard.md). It needs Python 3.12 or later, and PyYAML.
 
-## Usage
+This is a Python port of the C# library by [Ralph Lipe](https://github.com/RalphLipe), developed
+in collaboration with Trickster Cards. [PLAN.md](PLAN.md) describes the port.
 
-### For Play
+## Command line
 
-Bridgit is available in preview as part of [Trickster Cards](https://www.trickstercards.com/). To use it, go to "More Games / Rules" and set "Bidding" to "2/1" before creating your game. Then all bids by computer opponents/partners as well as suggestions for your own bids will be provided by Bridgit.
+    pip install .
+    python -m bridgit bid --deal "N:T963.QT7.A4.QJT7 J.AK62.KT652.532 AQ842.J4.98.K986 K75.9853.QJ73.A4" --vulnerable NS
+    python -m bridgit batch < deals.jsonl > auctions.jsonl
 
-### As a Library
+`bid` prints the deal and its auction.
 
-Bridgit is available under the MIT license and developed in C# targeting .NET Standard 2.0 to allow broad use. It can be referenced directly by existing .NET projects targeting .NET Framework 4.8, .NET 8, or anything in between.
+`batch` reads one JSON object per line, `{"id": ..., "deal": ..., "vulnerable": ...}`
+(only `deal` is required), and writes one line for each with the `calls`: seat,
+call, annotations and descriptions. A bad line gives `{"id": ..., "error": ...}`,
+the other deals are still bid and the exit status is 1.
 
-### As a REST Service
+## Rules in YAML
 
-Bridgit uses simple string arguments derived from [Portable Bridge Notation (PBN)](https://tistis.nl/pbn/). This facilitates wrapping it in a basic REST endpoint, though currently you must provide your own wrapping implementation.
+The answers to 1NT and 2NT, and responder's first bid after an overcall, are YAML tables, in
+`src/bridgit/systems/two_over_one/tables/`; the other rules are Python. More tables wait in `systems/yaml_pilot/`, which can be tried
+with `bid --rules yaml` but passes wherever it has no rule.
+[YAML_RULES.md](YAML_RULES.md) has the format, the design and the next steps.
 
-## Contributing
+## Development
 
-Contributions from the community are welcome, especially in the form of test cases in [PBN](https://tistis.nl/pbn/) format. When logging an issue, please include what Bridgit currently does, what it should do instead, and why.
+    python3 -m venv .venv
+    .venv/bin/pip install -e '.[dev]'
+    .venv/bin/pytest
 
-If you're playing with Bridgit on Trickster Cards, you can automatically export the deal, bids and plays for the current hand in PBN format. First enable "Review last deal" when setting up your game (also under "More Games / Rules"). Then during the review step after finishing a hand, open the main menu, go to "Current Game" and choose "Export Hand to PBN".
+`tools/game_rate.py` bids random deals with a given strength and counts how many reach game:
 
-### System Requirements
+    .venv/bin/python tools/game_rate.py --points 25-28            # no major fit, high cards
+    .venv/bin/python tools/game_rate.py --points 23-24 --major-fit
 
-Those wishing to contribute code and run tests can do so on any major desktop operating system (Linux, Mac, or Windows). You'll need the following tools installed:
+## Tests
 
-* [.NET 8](https://dotnet.microsoft.com/download)
-* [Visual Studio Code](https://code.visualstudio.com/)
-* [Git](https://git-scm.com/) (or [GitHub Desktop](https://desktop.github.com/))
+The PBN files in `tests/pbn/files/` hold deals with the wanted auctions. To add tests, add
+games to a file in `TwoOverOneGameForce/`, or a new file there; `test_all_active_checks_ran`
+has the total number of checks.
 
-### Getting Started
+The parity tests compare the bidding with reference data recorded from the original C# version.
+Larger reference files go in `data/`, which is not in git:
 
-Create and clone a fork of this repository from which to submit pull requests. If you're not familiar with GitHub's pull request process you can learn about using GitHub Desktop to accomplish this here:
+    .venv/bin/python tools/compare.py data/*.jsonl.gz     # Python against C#
+    .venv/bin/python tools/speed.py data/deals-*.jsonl.gz
+    .venv/bin/python tools/rule_coverage.py data/*.jsonl.gz > unverified_rules.txt
 
-- [Cloning and Forking Repositories](https://docs.github.com/en/desktop/contributing-and-collaborating-using-github-desktop/adding-and-cloning-repositories/cloning-and-forking-repositories-from-github-desktop)
-- [Creating a Pull Request](https://docs.github.com/en/desktop/contributing-and-collaborating-using-github-desktop/working-with-your-remote-repository-on-github-or-github-enterprise/creating-an-issue-or-pull-request#creating-a-pull-request)
+The C# source and the tools that recorded the data were removed after the port; commit 04d2b67
+is the last one that has them.
 
-After installing the requirements and cloning this repository, open the cloned folder in Visual Studio Code. This will open a solution with 2 projects: BridgeBidder and TestBridgeBidder. You should be prompted to install the "C# Dev Kit" extension; do so to enable the integrated test runner. Then look for the "Solution Explorer" below the list of open files. Right-click on the solution or a contained project to choose to build it.
+Each line of a reference file is one deal: the four evaluated hands and, for
+every call, the rules considered with their outcomes, the call's annotations and
+descriptions, the four public hand summaries and both pair states.
 
-### Testing
+Two rules were corrected on purpose: a new suit by responder after an overcall, where
+C# passes with a long lower suit, and 4C, Gerber, after 1NT-2C-2D, where C# passes with
+17+ points. A 2/1 response is also really forcing to game, with natural second bids as in
+Larry Cohen's [Two-Over-One GF](https://www.larryco.com/bridge-articles/two-over-one-gf-part-11-responders-rebid);
+C# passes there. The later bids after 1H or 1S and a semi-forcing 1NT follow
+[this handout](https://www.bridgewebs.com/villages/1NT%20Semi-Forcing.pdf), and opener accepts 2NT
+over a minor with 14 points. After a suit at the one level, responder's second bid follows the
+[SAYC booklet](https://www.bridgewebs.com/withbill/SAYC%20Annotated.pdf) with this system's ranges:
+6-10 points sign off, 11-12 invite, 13+ bid game. The parity test skips all these auctions and `tools/compare.py` reports them.
+For the first two `tools/csharp_rules.py` has the C# version, which the comparisons above use.
 
-Unit testing is done using the TestBridgeBidder project. These are the tests that will run automatically against any pull requests. You can use the Testing tab (with a beaker icon) in Visual Studio Code to run the full suite or individual tests on your own machine. Tests are automatically generated from PBN files under the TestBridgeBidder/TwoOverOneGameForce folder. Simply add new PBN content to an existing `*.pbn` file or add new `*.pbn` files to add new tests. Test names are derived from the file name and `[Event]` tag in the PBN.
+[unverified_rules.txt](unverified_rules.txt) lists the
+rules that no reference deal fires: they are ported, but nothing checks what they
+show.
