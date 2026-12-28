@@ -18,17 +18,22 @@ or the other. Comparing the two systems is a future step and not part of this pl
 
 ## Decided
 
-1. **A five-card major makes a hand not balanced**, also with 5-3-3-2 shape. So 16+ points with a
+1. **A five-card major makes a hand not balanced**, also with 5-3-3-2 shape. So 17+ points with a
    five-card major open 1♣, and the 18+ limit is only for balanced hands without one. In a
    simulation of 200,000 hands every hand with 11+ points then has an opening.
 2. **Points are high card points only**, everywhere in the system.
 3. **"4 or fewer losers" is left out** of the 1♣ opening for now. These hands open 1♦, 1♥, 1♠ or 2♣
-   with 11-15 points, and with less they make a weak opening or pass.
+   with 11-16 points, and with less they make a weak opening or pass.
 4. **2/1 is not changed.**
 5. **After 1♣ and an overcall** responder passes with 0-4 points, doubles with 5-7, and makes another
    bid with 8+. So the double is about strength, not for takeout or penalty.
    Over an overcall of 3NT or higher, 3NT included, there is too little room: double shows 8+ without
    a good suit to bid, and 0-7 passes.
+
+6. **1♣ needs 17+ points**, not 16+ as in the source; balanced hands still need 18+. With 16 points
+   a hand that is not balanced makes a limited opening (11-16), so the ranges no longer overlap.
+7. **16+ points, balanced, no major or fit, after 1♦, 1♥ or 1♠ is a slam try**; 13-15 bids 3NT.
+8. **1♠-3♠ is preemptive**, like 1♥-3♥. The document gives only 1♥-3♥.
 
 ## What can be reused
 
@@ -71,7 +76,7 @@ there and not in the engine, so that 2/1 does not change.
 
 ### 3. What a bid shows, apart from what it requires
 
-A call shows only what all its records have in common. I tried 1♣ as two records, 16+ points, and
+A call shows only what all its records have in common. I tried 1♣ as two records, 16+ points (the limit then), and
 a strong shape with 11-15 points. Partner is then told **11-40** points instead of 16+, and all the
 game decisions after it are wrong.
 
@@ -79,7 +84,7 @@ Add an optional field `Shows:` that replaces what one record tells partner. Open
 need care too: a hand with 12 points fits none of the rebids by points.
 
 The first version does not need this, because it **leaves out "4 or fewer losers"** (decided). In
-the simulation that rule alone accounts for 10% of the 1♣ openings (1,611 of 16,533).
+the simulation that rule alone would account for 16% of the 1♣ openings (2,138 of 13,151 with 11+ points).
 
 ### 4. New words for conditions
 
@@ -93,7 +98,7 @@ the simulation that rule alone accounts for 10% of the 1♣ openings (1,611 of 1
 | Next step, step after | The queen ask, DOPI, ROPI, Exclusion |
 
 `balanced` in the notation allows 5-3-3-2 with a major, so here it needs `& hearts 0-4 & spades 0-4`.
-1♣ is then four records: 18+, and 16-17 with `not balanced`, `hearts 5+` or `spades 5+`.
+1♣ is then four records: 18+, and 17 with `not balanced`, `hearts 5+` or `spades 5+`.
 
 Seat and vulnerability are on the list for 2/1 too. Shortness, 4-4-4-1, 6-4 and checkback can be
 written today with suit lengths.
@@ -111,12 +116,10 @@ The bidder needs an answer for every hand. These need a decision; the default is
 
 | Question | Default |
 |---|---|
-| 16 points, not balanced, fits both 1♣ and a limited opening | 1♣ first |
-| After 1♣-1♦, 16-17 points with 5-3-3-2 and a major | Bid the major; 1NT is 18-19 |
+| After 1♣-1♦, 17 points with 5-3-3-2 and a major | Bid the major; 1NT is 18-19 |
 | 1♥-1♠-1NT-2♣: the raise to 2♠ shows a **maximum**. After 1♦ the same bid is a **minimum** | As written |
 | Strength of 2♣/♦ over 1♦, and of a new suit at the two level over 1♥/♠ | 11+ |
-| 13+ points, balanced, no major or fit, after 1♦, 1♥ or 1♠ | 3NT with 13-15 |
-| 1♠-3♠ (only 1♥-3♥ is given) | Preemptive |
+| How the slam try with 16+ balanced (decision 7) is bid | A natural forcing suit first, then 4NT, not forcing: opener goes on with a maximum |
 | 1♣ and an overcall below 3NT: which bid with 8+ points? All are forcing to game | New suit = 5+ cards; no-trump = balanced with a stopper (cheapest 8-11 or 14+, jump 12-13); their suit = everything else |
 | 1♣ and an overcall below 3NT: 5-7 points and a six-card major | Double, not a weak jump |
 | 1♣ and a double | The same answers as without it |

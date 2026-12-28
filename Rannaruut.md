@@ -7,9 +7,12 @@ The source has a few errors, probably from text conversion. They are corrected h
 **[n]**; see [Corrections](#corrections). Rules are translated as written, even where they are
 incomplete; [RANNARUUT_PLAN.md](RANNARUUT_PLAN.md) lists what is missing.
 Points are high card points only; length does not count. A hand with a five-card major is not
-"balanced" in this system, also with 5-3-3-2 shape, so with 16 or 17 points it opens 1♣.
+"balanced" in this system, also with 5-3-3-2 shape, so with 17 points it opens 1♣.
 
-**Left out of the program for now:** opening 1♣ on 4 or fewer losers with less than 16 points.
+**Left out of the program for now:** opening 1♣ on 4 or fewer losers with less than 17 points.
+
+**Changed from the source:** 1♣ needs 17+ points when not balanced; the source has 16+, which
+overlaps the limited openings of 11-16.
 
 The system played is **Rannaruut**. Given here are the structure of the opening bids and the
 principles of the later bidding, and also overcalls and standard conventions. Carding is standard
@@ -21,7 +24,7 @@ Signals: Lavinthal, Italian (a small odd card asks for a lead).
 
 | Bid | Meaning |
 |---|---|
-| **1♣** | 16+ points (18+ if balanced), or 4 or fewer losers |
+| **1♣** | 17+ points (18+ if balanced), or 4 or fewer losers |
 | **1♦** | 11-16 points, no five-card major, no six clubs, and not suitable for 1NT |
 | **1♥/♠** | 11-16 points, at least five cards |
 | **1NT** | 15-17 points, balanced, a 5-card minor is allowed, no 5+ card major |
