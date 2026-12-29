@@ -26,7 +26,8 @@ Each layer depends only on the ones above it.
 | `systems/__init__.py` | Registry: system name -> module with `SYSTEM` |
 | `systems/two_over_one/` | The 2/1 rules; `opening.py` is a good first example, `compete.py` is the fallback |
 | `systems/rannaruutu/` | The Rannaruutu rules; `partnership.py` has shared helpers, `game_force.py` and `limited.py` go on after 1♣, `slam.py` asks for key cards and aces, `cue_bids.py` shows controls, `defence.py` and `advances.py` bid when they opened, `interference.py` when they overcall us, `compete.py` and `fallback.py` whatever has no rules of its own |
-| `api.py`, `__main__.py` | `suggest_bid`, `bid_deal`; the commands `bid` and `batch` |
+| `notes.py` | What a call means, in words for a player |
+| `api.py`, `__main__.py` | `suggest_bid`, `bid_deal`, `bidding_turn` (for a practice app, see `api.md`); the commands `bid` and `batch` |
 
 ## How rules work
 

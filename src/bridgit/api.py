@@ -1,7 +1,8 @@
 """The library's entry points."""
 
 from bridgit.engine import BiddingState
-from bridgit.model import AuctionError, Game
+from bridgit.model import PASS, AuctionError, Game, parse_call
+from bridgit.notes import call_notes
 from bridgit.systems import DEFAULT, load_system
 
 
@@ -54,3 +55,41 @@ def bid_calls(game):
 def bid_deal(game):
     """Bids the game to the end. The CallDetails of every call."""
     return list(bid_calls(game))
+
+
+def bidding_turn(deal, vulnerable="None", auction=(), system=None):
+    """One turn of an auction for a practice app, as a dict ready for JSON. See api.md.
+
+    `auction` is a list of calls such as "1NT", starting with the dealer.
+    """
+    game = Game.from_deal(deal, vulnerable)
+    game.bid_system_ns = game.bid_system_ew = system
+    state = bidding_state(game)
+    made = []
+    for text in auction:
+        call = parse_call(text)
+        choices = state.choices()
+        made.append({
+            "seat": str(state.next_to_act.direction),
+            "call": str(call),
+            "notes": call_notes(choices[call]) if call in choices else [],
+        })
+        state.make_call(call)
+
+    result = {"auction": made, "turn": None, "finished": True, "options": [], "recommended": None}
+    if state.contract.auction_complete:
+        return result
+    ps = state.next_to_act
+    choices = state.choices()
+    best = choices.best_call
+    # Pass is always an option. If it came only when no rule fits, it would give the hand away.
+    if PASS not in choices:
+        choices.pass_call()
+    if ps.has_hand:
+        result["recommended"] = str(best.call if best else PASS)
+    result["turn"] = str(ps.direction)
+    result["finished"] = False
+    result["options"] = [
+        {"call": str(call), "notes": call_notes(choices[call])} for call in sorted(choices)
+    ]
+    return result
