@@ -1,13 +1,16 @@
 # Practice API
 
-The interface for an app where a person practises bidding: one Python function, whose result can be
-sent as JSON.
+The interface for an app that shows or practises bidding: two Python functions, whose results can be
+sent as JSON. Use only what is described here; everything else may change without notice.
 
-The app sends a deal and the auction so far. Bridgit explains every call made, lists the calls the
+- `bidding_turn` gives one turn of an auction, for practice.
+- `full_auction` bids a whole deal.
+
+For `bidding_turn` the app gives a deal and the auction so far. Bridgit explains every call made, lists the calls the
 system has for the next seat, and says which one it would choose. Bridgit keeps no state between
-requests: to make a call, send the auction with the call added; to undo, send a shorter auction.
+calls: to make a call, send the auction with the call added; to undo, send a shorter auction.
 
-## Request
+## `bidding_turn`: the arguments
 
 ```python
 from bridgit.api import bidding_turn
@@ -29,7 +32,7 @@ bidding_turn(
 
 Calls are written `Pass`, `X`, `XX` and `1C` to `7NT`.
 
-## Response
+## `bidding_turn`: the result
 
 A dict of strings, booleans, lists and `None`, shown here as JSON. Shortened: `options` has more
 calls than shown.
@@ -78,6 +81,18 @@ calls than shown.
 
 A legal call that is not in `options` can still be made. The system has no meaning for it.
 
+## `full_auction`
+
+```python
+from bridgit.api import full_auction
+
+full_auction(deal="N:...", vulnerable="None", system="2-over-1")
+```
+
+The system bids all four hands to the end. The parameters are as above, without `auction`. The result
+is a list like `auction` above: `[{"seat": "N", "call": "1NT", "notes": [...]}, ...]`. An unknown hand
+always passes.
+
 ## Notes
 
 Every call has a `notes` list, which may be empty. The `type` of a note gives its level,
@@ -116,7 +131,7 @@ be long, over 20 entries for some Rannaruutu calls.
 
 ## Errors
 
-The function raises an exception:
+Both functions raise an exception:
 
 | Exception | Cause |
 |---|---|
@@ -125,3 +140,9 @@ The function raises an exception:
 | `ValueError` | An unknown system |
 
 `FormatError` is a `ValueError`, but `AuctionError` is not. Both are in `bridgit.model`.
+
+## Changes
+
+Changes to this interface, newest first. Changes to the bidding rules are not listed.
+
+- 2026-12-29: first version, with `bidding_turn` and `full_auction`.

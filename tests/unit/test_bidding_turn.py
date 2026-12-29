@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from bridgit.api import bid_deal, bidding_turn
+from bridgit.api import bid_deal, bidding_turn, full_auction
 from bridgit.model import AuctionError, FormatError, Game
 from bridgit.notes import summarize
 from bridgit.systems import NAMES
@@ -51,6 +51,7 @@ def test_following_the_recommendation_bids_the_deal(system):
     assert auction == wanted
     assert [made["call"] for made in turn["auction"]] == wanted
     assert (turn["turn"], turn["options"], turn["recommended"]) == (None, [], None)
+    assert full_auction(DEAL, system=system) == turn["auction"]
 
 
 def test_a_call_the_system_does_not_know():

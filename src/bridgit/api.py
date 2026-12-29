@@ -57,6 +57,22 @@ def bid_deal(game):
     return list(bid_calls(game))
 
 
+def full_auction(deal, vulnerable="None", system=None):
+    """The whole auction of a deal, as the list that bidding_turn has under "auction".
+    See api.md."""
+    game = Game.from_deal(deal, vulnerable)
+    game.bid_system_ns = game.bid_system_ew = system
+    return [_made_call(details) for details in bid_calls(game)]
+
+
+def _made_call(details):
+    return {
+        "seat": str(details.position.direction),
+        "call": str(details.call),
+        "notes": call_notes(details),
+    }
+
+
 def bidding_turn(deal, vulnerable="None", auction=(), system=None):
     """One turn of an auction for a practice app, as a dict ready for JSON. See api.md.
 

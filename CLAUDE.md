@@ -27,7 +27,7 @@ Each layer depends only on the ones above it.
 | `systems/two_over_one/` | The 2/1 rules; `opening.py` is a good first example, `compete.py` is the fallback |
 | `systems/rannaruutu/` | The Rannaruutu rules; `partnership.py` has shared helpers, `game_force.py` and `limited.py` go on after 1♣, `slam.py` asks for key cards and aces, `cue_bids.py` shows controls, `defence.py` and `advances.py` bid when they opened, `interference.py` when they overcall us, `compete.py` and `fallback.py` whatever has no rules of its own |
 | `notes.py` | What a call means, in words for a player |
-| `api.py`, `__main__.py` | `suggest_bid`, `bid_deal`, `bidding_turn` (for a practice app, see `api.md`); the commands `bid` and `batch` |
+| `api.py`, `__main__.py` | `suggest_bid`, `bid_deal`, `bidding_turn` and `full_auction` (for the app, see `api.md`); the commands `bid` and `batch` |
 
 ## How rules work
 
@@ -41,6 +41,14 @@ Each layer depends only on the ones above it.
   `pair_points()` counts length or shortness too.
 - `forcing_to_game` is only recorded. The rules themselves must not pass below game.
 - If no rule fits, the hand passes.
+
+## Deploying
+
+The web app dds has a copy of the runtime code in `bidding/`, made by `tools/deploy.py`. It uses only
+what `api.md` describes. When that interface changes, update `api.md` and its "Changes" list, and
+mark what breaks with **Breaking**.
+
+    .venv/bin/python tools/deploy.py ../other/dds
 
 ## Conventions
 
