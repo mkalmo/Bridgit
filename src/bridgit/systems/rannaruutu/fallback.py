@@ -15,6 +15,8 @@ from bridgit.constraints import (
 from bridgit.engine import Role, shows
 from bridgit.model import PASS, SUITS, Bid, Strain, Suit
 
+from .partnership import fit, together
+
 NT = Strain.NOTRUMP
 MINORS = (Suit.CLUBS, Suit.DIAMONDS)
 MAJORS = (Suit.SPADES, Suit.HEARTS)
@@ -30,25 +32,13 @@ SLAM = (33, 40)
 
 
 def natural_bids(ps):
-    rules = _slams(ps)
+    rules = slams(ps)
     if not _in_game(ps):
         rules += _games_and_raises(ps)
         rules += _new_suits_and_notrump(ps)
         rules += _forced_bids(ps)
     rules.append(shows(PASS))
     return rules
-
-
-def _together(ps, range_, own=0):
-    """The points this hand needs for the pair to have at least `range_`, and `own` or more."""
-    partners = (ps.partner.public_summary.high_card_points or (0, 40))[0]
-    low, high = range_
-    return high_card_points(max(low - partners, own), high - partners)
-
-
-def _fit(ps, suit):
-    """The cards this hand needs for an eight-card fit."""
-    return shape(suit, max(8 - ps.partner.public_summary.suits[suit].get_shape()[0], 0), 13)
 
 
 def _in_game(ps):
@@ -68,9 +58,13 @@ def _raised_suit(ps):
     return bid.suit if ps.pair_state.first_to_show(bid.suit) is ps else None
 
 
-def _slams(ps):
-    points = _together(ps, SLAM)
-    rules = [shows(Bid(6, s), points, _fit(ps, s)) for s in MAJORS]
+def slams(ps):
+    """Small slams on points and a known fit alone. Other rule lists use them too."""
+    bid = ps.contract.bid
+    if bid is not None and bid.level >= 6 and not ps.is_opponents_contract:
+        return []
+    points = together(ps, SLAM)
+    rules = [shows(Bid(6, s), points, fit(ps, s)) for s in MAJORS]
     rules.append(shows(Bid(6, NT), points, OPPS_STOPPED))
     return rules
 
@@ -81,14 +75,14 @@ def _games_and_raises(ps):
     minors = [s for s in MINORS if raised in (None, s)]
 
     def raises(level, suits, range_):
-        return [shows(Bid(level, s), _together(ps, range_), _fit(ps, s)) for s in suits]
+        return [shows(Bid(level, s), together(ps, range_), fit(ps, s)) for s in suits]
 
     return [
         *raises(4, majors, GAME),
-        shows(Bid(3, NT), _together(ps, GAME), OPPS_STOPPED),
+        shows(Bid(3, NT), together(ps, GAME), OPPS_STOPPED),
         *raises(5, minors, MINOR_GAME),
         *raises(3, majors, RAISE_TO_3),
-        shows(Bid(2, NT), _together(ps, TWO_NOTRUMP), OPPS_STOPPED),
+        shows(Bid(2, NT), together(ps, TWO_NOTRUMP), OPPS_STOPPED),
         *raises(3, minors, RAISE_TO_3),
         *raises(2, majors + minors, RAISE_TO_2),
     ]
@@ -117,7 +111,7 @@ def _new_suits_and_notrump(ps):
     if ps.role is Role.OPENER:
         return [
             *_new_suits(1, 4, 0),
-            shows(one_notrump, _together(ps, ONE_NOTRUMP), BALANCED, OPPS_STOPPED),
+            shows(one_notrump, together(ps, ONE_NOTRUMP), BALANCED, OPPS_STOPPED),
             *own_suits,
             *_new_suits(2, 4, 0),
         ]
@@ -125,7 +119,7 @@ def _new_suits_and_notrump(ps):
         *_new_suits(1, 4 if ps.role is Role.RESPONDER else 5, 6),
         *own_suits,
         *_new_suits(2, 5, 10),
-        shows(one_notrump, _together(ps, ONE_NOTRUMP, own=6), OPPS_STOPPED),
+        shows(one_notrump, together(ps, ONE_NOTRUMP, own=6), OPPS_STOPPED),
     ]
 
 

@@ -12,10 +12,12 @@ __all__ = [
     "OPPS_STOPPED",
     "ShowsOppsStopped",
     "ShowsQuality",
+    "ShowsTopHonours",
     "bad_suit",
     "decent_plus_suit",
     "excellent_plus_suit",
     "good_plus_suit",
+    "top_honours",
 ]
 
 
@@ -77,6 +79,33 @@ class ShowsOppsStopped(HandConstraint):
         return "opponents suit stopped" if count == 1 else "opponents suits stopped"
 
 
+class ShowsTopHonours(HandConstraint):
+    """How many of the ace, king and queen a suit has. It shows nothing."""
+
+    def __init__(self, suit, low, high):
+        self._suit = suit
+        self._min = low
+        self._max = high
+
+    def conforms(self, call, ps, hs):
+        suit = call_suit(self._suit, call)
+        if suit is None:
+            return False
+        summary = hs.suits[suit]
+        if summary.key_cards is None or summary.have_queen is None:
+            return True
+        return any(
+            self._min <= count + summary.have_queen <= self._max for count in summary.key_cards
+        )
+
+    def describe(self, call, ps):
+        suit = call_suit(self._suit, call)
+        if suit is None:
+            return None
+        count = f"{self._min}+" if self._max == 3 else f"{self._min}–{self._max}"
+        return f"{count} top honours in {suit.symbol}"
+
+
 def bad_suit(suit=None):
     return ShowsQuality(suit, SuitQuality.POOR, SuitQuality.POOR)
 
@@ -91,6 +120,10 @@ def good_plus_suit(suit=None):
 
 def excellent_plus_suit(suit=None):
     return ShowsQuality(suit, SuitQuality.EXCELLENT, SuitQuality.SOLID)
+
+
+def top_honours(low, high=3, suit=None):
+    return ShowsTopHonours(suit, low, high)
 
 
 DECENT_PLUS_SUIT = decent_plus_suit()

@@ -130,19 +130,11 @@ def test_one_diamond_does_not_show_diamonds():
 
 
 @pytest.mark.parametrize("auction, hand, call", [
-    ("1H Pass", "432.K32.KJ32.Q32", "2H"),
-    ("1H Pass", "K2.K432.KJ32.A32", "4H"),
-    ("1H Pass", "K432.32.KJ32.432", "1S"),
-    ("1S Pass", "32.K432.KJ32.432", "1NT"),
-    ("1S Pass", "32.32.AQJ32.K432", "2D"),
-    ("1NT Pass", "K32.432.KQ32.K32", "3NT"),
-    ("1NT Pass", "432.432.K432.432", "Pass"),
-    # Length and shortness do not count.
-    ("1H Pass", "2.J5432.K5432.Q2", "2H"),
-    ("1H Pass 2H Pass", "32.AKJ32.KQ32.32", "Pass"),
-    ("1H Pass 2H Pass", "K2.AKJ32.KQ32.32", "3H"),
-    ("1H Pass 3H Pass", "K2.AKJ32.KQ32.32", "4H"),
     ("1H", "KQ432.32.A432.32", "1S"),
+    # After an overcall by partner, who has 8+ points and five cards.
+    ("1D 1H Pass", "432.K32.KJ32.Q32", "2H"),
+    ("1D 1H Pass", "A2.K432.KJ32.AQ2", "4H"),
+    ("1D 1H Pass", "432.32.KJ32.KQ32", "1NT"),
     # 1C is forcing, but not over an overcall.
     ("1C Pass", "432.5432.432.432", "1H"),
     ("1C Pass", "432.432.432.5432", "1NT"),
@@ -150,6 +142,185 @@ def test_one_diamond_does_not_show_diamonds():
 ])
 def test_fallback(auction, hand, call):
     assert _bid(hand, auction) == call
+
+
+def _uncontested(auction):
+    return " Pass ".join(auction.split()) + " Pass"
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # Responses.
+    ("1NT", "432.432.K432.432", "Pass"),
+    ("1NT", "K432.432.KQ32.32", "2C"),
+    ("1NT", "K432.432.K432.32", "Pass"),
+    ("1NT", "432.J5432.432.32", "2D"),
+    ("1NT", "J5432.K5432.2.32", "2H"),
+    ("1NT", "32.432.32.QJ5432", "2S"),
+    ("1NT", "32.432.QJ5432.K2", "2S"),
+    ("1NT", "K32.432.KQ32.432", "2NT"),
+    ("1NT", "K32.432.KQ32.K32", "3NT"),
+    ("1NT", "KQJ.A32.KQ32.K32", "6NT"),
+    ("1NT", "K32.A32.KQ32.KJ2", "4NT"),
+    ("1NT", "32.432.32.AQ5432", "3C"),
+    ("1NT", "KQ5432.32.Q2.432", "3S"),
+    ("1NT", "KQ5432.32.K2.432", "2H"),
+    # Stayman.
+    ("1NT 2C", "AK2.KQ2.K432.432", "2D"),
+    ("1NT 2C", "AK32.KQ32.K2.432", "2H"),
+    ("1NT 2C", "AK32.KQ2.K32.432", "2S"),
+    ("1NT 2C", "AK2.KQ2.32.KJ432", "3C"),
+    ("1NT 2C", "AK2.KJ2.32.KJ432", "2D"),
+    ("1NT 2C 2H", "K2.K432.Q432.432", "3H"),
+    ("1NT 2C 2H", "K432.K2.Q432.432", "2NT"),
+    ("1NT 2C 2H", "K432.K2.AQ32.432", "3NT"),
+    ("1NT 2C 2H 3NT", "AK32.KQ32.K2.432", "4S"),
+    ("1NT 2C 2D", "K432.K2.AQ32.432", "3NT"),
+    # Transfers.
+    ("1NT 2D", "AK32.K2.K432.Q32", "2H"),
+    ("1NT 2D 2H", "432.J5432.432.32", "Pass"),
+    ("1NT 2D 2H", "432.KQ432.K32.32", "2NT"),
+    ("1NT 2D 2H", "432.KQ5432.K2.32", "3H"),
+    ("1NT 2D 2H", "432.KQ5432.A2.K2", "4H"),
+    ("1NT 2D 2H", "KJ32.KQ432.32.32", "2S"),
+    ("1NT 2D 2H 3NT", "AK32.K32.KQ2.432", "4H"),
+    ("1NT 2D 2H 3NT", "AK32.K2.KQ32.432", "Pass"),
+    ("1NT 2H 2S", "KQ432.K2.AJ32.32", "3D"),
+    ("1NT 2H 2S 3D", "A2.AJ32.K432.K32", "3NT"),
+    # The minors.
+    ("1NT 2S", "AK32.KQ2.K32.432", "2NT"),
+    ("1NT 2S", "AK32.KQ2.K32.J32", "3C"),
+    ("1NT 2S 3C", "32.432.QJ5432.32", "3D"),
+    ("1NT 2S 3C", "32.432.32.QJ5432", "Pass"),
+    ("1NT 2S 2NT", "32.432.32.QJ5432", "3C"),
+    # The rest.
+    ("1NT 2NT", "AK32.KQ2.K32.432", "Pass"),
+    ("1NT 2NT", "AK32.KQ2.K32.J32", "3NT"),
+    ("1NT 3C", "AK32.KQ2.Q432.K2", "3NT"),
+    ("1NT 4NT", "AK32.KQ2.K32.Q32", "6NT"),
+])
+def test_after_one_notrump(auction, hand, call):
+    assert _bid(hand, _uncontested(auction)) == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # Responses to 1H.
+    ("1H", "432.K32.KJ32.Q32", "2H"),
+    ("1H", "K32.K32.KJ32.Q32", "2NT"),
+    ("1H", "2.K432.KJ32.A432", "3S"),
+    ("1H", "K432.K432.AJ32.2", "4C"),
+    ("1H", "32.K5432.J5432.2", "3H"),
+    ("1H", "K432.32.KJ32.432", "1S"),
+    ("1H", "432.32.KJ32.K432", "1NT"),
+    ("1H", "K32.32.KQ32.K432", "2C"),
+    ("1H", "K2.32.AQJ32.K432", "2D"),
+    ("1H", "AKQ432.2.A32.K32", "2S"),
+    ("1H", "A32.2.AKQ432.K32", "3D"),
+    ("1H", "J32.32.J432.Q432", "Pass"),
+    # Responses to 1S.
+    ("1S", "432.K32.KJ32.Q32", "2S"),
+    ("1S", "K432.2.KJ32.A432", "4H"),
+    ("1S", "32.AK432.KJ2.432", "2H"),
+    ("1S", "32.KQ432.K32.432", "1NT"),
+    ("1S", "2.AKQ432.A32.K32", "3H"),
+    # Raises.
+    ("1H 2H", "K2.AKJ32.KQ32.32", "3H"),
+    ("1H 2H", "K2.AKJ32.Q432.32", "Pass"),
+    ("1H 3H", "K2.AKJ32.KQ32.32", "Pass"),
+    ("1H 2NT", "K2.AKJ32.Q432.32", "3H"),
+    ("1H 2NT", "32.AKJ32.KQJ2.32", "3D"),
+    ("1H 2NT", "2.AKJ432.KQ2.Q32", "3S"),
+    ("1H 2NT", "K32.AKJ32.KQ.432", "4H"),
+    ("1S 2NT", "AKJ32.KQJ2.32.32", "3H"),
+    ("1H 2NT 3H", "K32.K32.KJ32.Q32", "Pass"),
+    ("1H 2NT 3H", "K32.K32.KJ32.K32", "4H"),
+    ("1H 2NT 4H 6H", "K32.AKJ32.KQ.432", "Pass"),
+    ("1H 3S", "AK2.QJ432.Q32.32", "4H"),
+    # After 1NT.
+    ("1H 1NT", "K2.AKJ432.Q32.32", "2H"),
+    ("1H 1NT", "K2.AKJ432.K32.32", "3H"),
+    ("1H 1NT", "K2.AKJ32.32.Q432", "2C"),
+    ("1H 1NT", "AK32.AQJ32.32.32", "2S"),
+    ("1H 1NT", "AK2.KQ432.432.32", "Pass"),
+    ("1H 1NT 2C", "432.32.KJ32.K432", "Pass"),
+    ("1H 1NT 2C", "432.32.KJ432.K32", "2H"),
+    # After 1H-1S.
+    ("1H 1S", "K432.AKJ32.32.32", "2S"),
+    ("1H 1S", "KQ32.AKJ32.Q2.32", "3S"),
+    ("1H 1S", "K32.AKJ32.K2.432", "1NT"),
+    ("1H 1S", "K2.AKJ32.32.K432", "2C"),
+    ("1H 1S 1NT", "KQ432.32.K32.K32", "2C"),
+    ("1H 1S 1NT", "KQJ432.32.32.432", "2S"),
+    ("1H 1S 1NT 2C", "K2.AKJ32.432.432", "2D"),
+    ("1H 1S 1NT 2C", "K32.AKJ32.432.32", "2H"),
+    ("1H 1S 1NT 2C", "K32.AKJ32.K32.32", "2S"),
+    ("1H 1S 1NT 2C", "K2.AKJ32.K32.432", "2NT"),
+    ("1H 1S 1NT 2C 2H", "KQ432.32.K32.K32", "2S"),
+    ("1H 1S 1NT 2C 2H", "AQ432.32.K32.K32", "2S"),
+    ("1H 1S 1NT 2C 2H", "AQ432.32.K32.KQ2", "4S"),
+    ("1H 1S 2C", "KQ432.2.K432.432", "Pass"),
+    ("1H 1S 2C", "KQ432.32.A432.32", "2H"),
+    # After a new suit at the two level.
+    ("1H 2C", "K2.AKJ432.432.32", "2H"),
+    ("1H 2C", "K2.AKJ432.K32.32", "3H"),
+    ("1H 2C", "AK32.AQJ32.32.32", "2S"),
+    ("1H 2C", "A432.AQJ32.32.32", "2H"),
+    ("1H 2C", "K32.AKJ32.432.32", "2NT"),
+    ("1S 2H", "AKJ32.K32.432.32", "3H"),
+    ("1S 2H", "AKJ32.K32.KQ2.32", "4H"),
+    ("1S 2D 2H", "32.K432.AQJ2.K32", "4H"),
+    ("1H 2C 2H", "K32.2.AQ32.KJ432", "3NT"),
+    ("1S 2D 2H 3D", "AKJ32.KQ32.32.Q2", "3NT"),
+    ("1S 2D 2H 3D", "AKJ32.Q432.32.Q2", "Pass"),
+    # After a strong jump.
+    ("1H 2S", "32.AKJ32.K32.432", "4S"),
+    ("1H 3D", "K2.AKJ432.32.432", "3H"),
+])
+def test_after_one_of_a_major(auction, hand, call):
+    assert _bid(hand, _uncontested(auction)) == call
+
+
+def _is_game(bid):
+    if bid.suit is None:
+        return bid.level >= 3
+    return bid.level >= (4 if bid.suit.is_major else 5)
+
+
+def test_forcing_bids_are_not_passed():
+    """After 1NT, 1H and 1S with silent opponents."""
+    count = 0
+    for game in _random_games(6000):
+        state = bidding_state(game)
+        opener = None
+        ours = []
+        while not state.contract.auction_complete:
+            ps = state.next_to_act
+            choices = state.choices()
+            details = choices.best_call or choices.pass_call()
+            if opener is None:
+                if details.call != PASS:
+                    if str(details.call) not in ("1NT", "1H", "1S"):
+                        break
+                    opener = ps
+            elif ps not in (opener, opener.partner):
+                state.make_call(PASS)
+                continue
+            if ps.forced_to_bid:
+                count += 1
+                assert details.call != PASS, (game.deal.to_pbn(game.dealer), ours)
+            ours.append(str(details.call))
+            state.make_choice(details)
+            for suit, cards in game.deal[ps.direction].counts_by_suit().items():
+                low, high = ps.public_summary.suits[suit].get_shape()
+                assert low <= cards <= high, (game.deal.to_pbn(game.dealer), ours)
+            low, high = ps.public_summary.high_card_points or (0, 40)
+            points = game.deal[ps.direction].high_card_points()
+            assert low <= points <= high, (game.deal.to_pbn(game.dealer), ours)
+        else:
+            if opener is not None:
+                bid = state.contract.bid
+                if opener.pair_state.forced_to_game:
+                    assert _is_game(bid), (game.deal.to_pbn(game.dealer), ours)
+    assert count > 500
 
 
 def test_whole_auctions():

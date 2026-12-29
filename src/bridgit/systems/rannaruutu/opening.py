@@ -10,8 +10,10 @@ from bridgit.constraints import (
     longest_major,
     shape,
 )
-from bridgit.engine import PositionCalls, properties, shows
+from bridgit.engine import PositionCalls, partner_bids, properties, shows
 from bridgit.model import SUITS, Bid, Strain
+
+from . import major_responses, notrump
 
 CLUBS, DIAMONDS, HEARTS, SPADES = SUITS
 NT = Strain.NOTRUMP
@@ -28,6 +30,9 @@ def position_calls(ps):
 
 def _opening_bids(ps):
     rules = _strong_club() + [
+        partner_bids(Bid(1, NT), notrump.responses),
+        partner_bids(Bid(1, HEARTS), major_responses.one_heart),
+        partner_bids(Bid(1, SPADES), major_responses.one_spade),
         # The minimum of 2 is what a balanced hand has anyway: showing 0 would widen it.
         shows(Bid(1, NT), high_card_points(15, 17), BALANCED,
               shape(HEARTS, 2, 4), shape(SPADES, 2, 4)),
