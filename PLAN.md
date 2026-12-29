@@ -14,10 +14,10 @@ status table, and add decisions and open questions as they come up. Commit this 
 | 2. After 1NT, 1♥ and 1♠ | Done |
 | 3. After 1♣ | Done |
 | 4. After the other openings | Done |
-| 5. Competitive bidding | Not started |
+| 5. Competitive bidding | Done |
 | 6. Slam conventions | Not started |
 
-**Next:** step 5.
+**Next:** step 6.
 
 ## Steps
 
@@ -58,11 +58,11 @@ The engine only records a game force, so the rules must not pass below game.
 
 ### 5. Competitive bidding
 
-- [ ] Overcalls and takeout doubles, with their answers
-- [ ] Defence to the artificial 1♣ and 1♦, to 1NT, weak twos and preempts
-- [ ] Michaels, Drury, Lebensohl
-- [ ] Our own openings after the opponents come in
-- [ ] Tests
+- [x] Overcalls and takeout doubles, with their answers
+- [x] Defence to the artificial 1♣ and 1♦, to 1NT, weak twos and preempts
+- [x] Michaels, Drury, Lebensohl
+- [x] Our own openings after the opponents come in
+- [x] Tests
 
 ### 6. Slam conventions
 
@@ -77,8 +77,8 @@ The engine only records a game force, so the rules must not pass below game.
 - A five-card major is opened even with a longer minor, because the answers to 2♣ and 1♦ cannot
   show it. A hand that fits both 2♣ and 1♦ opens 2♣.
 - With 11 points a hand opens at the one level (or 2♣), so weak openings are 6-10.
-- The fallback (`fallback.py`) is natural and nothing in it is forcing. It also bids
-  whatever comes after the opponents enter the auction, until step 5.
+- The fallback (`fallback.py`) is natural and nothing in it is forcing. Once the opponents have
+  come in, `compete.py` is used instead for calls without rules of their own.
 - Three-level preempts are 6-10 points, with six cards only in clubs and with a good suit. A
   five-card weak two in third seat also needs a good suit.
 - Weak openings in fourth seat are the same as elsewhere. It is rare, and can be looked at later.
@@ -124,6 +124,36 @@ The engine only records a game force, so the rules must not pass below game.
 - After 2NT: three of a minor is to play, five of a minor is 13+ with four cards, three of a major is
   16+ with six cards and forcing, 3NT is 17+.
 - After a three-level preempt a new suit at the three level is 14-17 with six cards.
+- An opponent's opening is artificial if it did not show its suit.
+- Overcalls: 8-15 points and five cards at the one level; four-card overcalls are left out. At the
+  two level 11-15 with five cards and a decent suit, or 8+ with six. At the three level 12-15.
+  Over weak openings two-level overcalls are also 11-15. With 16+ a hand doubles first.
+- Weak jump overcalls and the jump to 2NT are 6-10 points and are answered like our own weak
+  openings. Over a weak two 2NT is natural, 16-18, and 4NT is both minors.
+- 1NT overcall: 16-18, answered like the opening. In the pass-out seat 12-15.
+- Takeout double: 12-15 with three cards in every unbid suit (four if there are two) and no
+  five-card major, or 16+. With 10-11 it needs a singleton in their suit, or a doubleton in the
+  pass-out seat. Four-level bids are doubled with 14+, not forcing.
+- Over 1NT a double is 16+. Over an artificial 1C it is 8-15 with five clubs. 2C for the majors is
+  at least 5-4 and 8-15. Michaels is 8+ and is only used directly over the opening.
+- Drury needs three cards. After an overcall it is 11+ points and the good answers are 12+. After a
+  third-seat opening it is 9-10, because a passed hand has no more, and the good answers are 14+
+  instead of just an opening hand. The good answers are forcing to game. If they bid clubs, 2C is
+  their suit with the same meaning.
+- Lebensohl is used over 2D, 2H and 2S. Over 1NT a double is for penalty with four cards, a new
+  major at the three level is forcing with 10+, and 8-9 points without a long suit pass.
+  Over a doubled weak two the three-level bids are 9-11.
+- After our 1C and an overcall: 8+ with a five-card suit or a stopper is forcing to game; a double
+  is 5+ points without those.
+- After our other openings and an overcall: a double is for takeout up to 3C, with 6+ points at the
+  one level and 8+ at the two level. A double of an overcalled 1H promises four spades, so 1S is
+  five. New suits are 11+ at the two level, and 13+ and forcing to game at the three level. Their
+  suit is 11+ with support for a major, and otherwise 13+ and forcing to game. A double by the
+  opponents changes nothing, and there is no redouble.
+- In a game-forcing auction a pass over their bid is forcing, and a double is for penalty.
+- Vulnerability is not looked at.
+- The last answers set up for a call in a rule list replace the earlier ones. A call with two
+  meanings must get only the answers for the meaning it has.
 - `partnership.py` has the shared helpers. `forcing()` marks a bid that partner must not pass.
 - Slams are bid on points alone (33+) until step 6.
 - Decisions about the system itself, such as 17+ points for 1♣, are in `Rannaruutu.md`.

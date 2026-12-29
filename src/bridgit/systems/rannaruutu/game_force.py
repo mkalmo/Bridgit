@@ -5,7 +5,7 @@ extra. Slams are bid on points. No bid here is above 3NT unless it is game, so 3
 there for a hand with nothing else to say.
 """
 
-from bridgit.constraints import NOT_BALANCED, high_card_points, shape
+from bridgit.constraints import NOT_BALANCED, OPPS_STOPPED, high_card_points, shape
 from bridgit.engine import partner_bids, shows
 from bridgit.model import PASS, SUITS, Bid, Strain
 
@@ -28,8 +28,8 @@ def game_force(ps):
           for level in (1, 2, 3) for strain in (*SUITS, NT)
           if (level, strain) != (3, NT)),
         *major_fits(ps),
-        *_new_suits(ps),
-        *notrump(ps),
+        *new_suits(ps),
+        *_notrump_or_ask(ps),
     ]
 
 
@@ -41,7 +41,7 @@ def _points(ps):
     return ps.public_summary.high_card_points or (0, 40)
 
 
-def _cheapest(ps, strain):
+def cheapest(ps, strain):
     """The lowest legal bid in the strain below 3NT, or None."""
     for level in (1, 2, 3):
         bid = Bid(level, strain)
@@ -70,7 +70,7 @@ def major_fits(ps, forced=True):
         if _cards(ps.partner, major)[0] < 2:
             continue
         support = fit(ps, major)
-        slow, game = _cheapest(ps, major), Bid(4, major)
+        slow, game = cheapest(ps, major), Bid(4, major)
         if not forced:
             rules += [
                 shows(game, together(ps, (24, 40)), support),
@@ -90,13 +90,15 @@ def major_fits(ps, forced=True):
     return rules
 
 
-def _new_suits(ps):
+def new_suits(ps):
     """Suits not shown yet, a sixth card, and a raise of partner's minor."""
     new, rebids = [], []
     for suit in reversed(SUITS):
-        bid = _cheapest(ps, suit)
+        bid = cheapest(ps, suit)
         # Partner's own suit, or one where partner is short, is not worth showing.
         if bid is None or _cards(ps.partner, suit)[1] < 2:
+            continue
+        if ps.opps_pair_state.have_shown_suit(suit):
             continue
         shown = _cards(ps, suit)[0]
         if shown >= 4:
@@ -116,11 +118,21 @@ def _new_suits(ps):
     rules += [shows(bid, shape(4)) for suit, bid in fours if suit.is_major]
     rules += rebids
     for minor in MINORS:
-        if _cards(ps.partner, minor)[0] >= 4 and (bid := _cheapest(ps, minor)) is not None:
+        if _cards(ps.partner, minor)[0] >= 4 and (bid := cheapest(ps, minor)) is not None:
             rules.append(shows(bid, NOT_BALANCED, fit(ps, minor)))
     return rules + [
         shows(bid, NOT_BALANCED, shape(4)) for suit, bid in fours if not suit.is_major
     ]
+
+
+def _notrump_or_ask(ps):
+    """After the opponents came in, a hand without a stopper bids their suit."""
+    rules = notrump(ps)
+    theirs = [s for s in ps.opps_pair_state.shown_suits if not ps.pair_state.have_shown_suit(s)]
+    ask = cheapest(ps, theirs[-1]) if theirs else None
+    if ask is None:
+        return rules
+    return [*(shows(rule.call, *rule.constraints, OPPS_STOPPED) for rule in rules), shows(ask)]
 
 
 def _slams_without_major(ps):
@@ -144,15 +156,15 @@ def notrump(ps):
     """There is a bid here for every hand."""
     rules = [*_slams_without_major(ps), *slam_invite(ps)]
     minimum, extra = _minimum_and_extra(ps)
-    cheapest, two, three = _cheapest(ps, NT), Bid(2, NT), Bid(3, NT)
-    if cheapest is None:
+    slow, two, three = cheapest(ps, NT), Bid(2, NT), Bid(3, NT)
+    if slow is None:
         return [*rules, shows(three)]
     if minimum is None:
-        return [*rules, shows(cheapest)]
+        return [*rules, shows(slow)]
     return [
         *rules,
         shows(two, extra),
-        shows(three if cheapest == two else cheapest, minimum),
+        shows(three if slow == two else slow, minimum),
     ]
 
 

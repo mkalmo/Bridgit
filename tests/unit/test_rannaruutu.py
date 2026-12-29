@@ -135,7 +135,7 @@ def test_one_diamond_does_not_show_diamonds():
     ("1H", "KQ432.32.A432.32", "1S"),
     # After an overcall by partner, who has 8+ points and five cards.
     ("1D 1H Pass", "432.K32.KJ32.Q32", "2H"),
-    ("1D 1H Pass", "A2.K432.KJ32.AQ2", "4H"),
+    ("1D 1H Pass", "A2.K432.KJ32.AQ2", "2C"),
     ("1D 1H Pass", "432.32.KJ32.KQ32", "1NT"),
     # 1C is forcing, but not over an overcall.
     ("1C 1S", "432.5432.432.432", "Pass"),
@@ -572,3 +572,193 @@ def test_whole_auctions():
             strong += 1
             assert calls[opening + 1] != PASS or calls[opening + 2] != PASS
     assert strong > 50
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # Overcalls and jumps.
+    ("1H", "KQJ32.32.K32.432", "1S"),
+    ("1H", "KQJ432.32.K32.32", "2S"),
+    ("1H", "KQJ432.32.AK2.32", "1S"),
+    ("1S", "32.K2.KQJ32.A432", "2D"),
+    ("1S", "432.2.J8743.AKQ2", "Pass"),
+    ("1S", "32.2.432.KQJ5432", "3C"),
+    ("1H", "K2.AQ2.KQ32.K432", "1NT"),
+    ("1H Pass Pass", "K2.AQ2.K432.J432", "1NT"),
+    ("1H", "32.2.KQ432.KJ432", "2NT"),
+    ("2H", "2.2.AQ5432.KQJ32", "4NT"),
+    # Over a weak two 2NT is natural.
+    ("2H", "K2.AQ2.KQ32.K432", "2NT"),
+    # Takeout doubles.
+    ("1H", "KQ32.2.A432.K432", "X"),
+    ("1H", "K432.2.A432.Q432", "Pass"),
+    ("1H", "KQ32.2.A432.J432", "X"),
+    ("1H", "AKQ32.32.AK2.432", "X"),
+    ("1H", "K32.K432.A432.K2", "Pass"),
+    ("1H Pass 1NT", "AQ32.K86.AQ53.QJ", "X"),
+    ("1H Pass 1S", "32.2.AQ432.KQJ32", "X"),
+    # Michaels.
+    ("1H", "KQ432.2.32.AJ432", "2H"),
+    ("1S", "2.KQ432.AJ432.32", "2S"),
+    # The artificial 1C and 1D.
+    ("1C", "32.32.Q32.AKJ432", "X"),
+    ("1C", "KQ432.KJ32.32.32", "2C"),
+    ("1C", "KQ432.K32.432.32", "1S"),
+    ("1D", "KQ32.2.AJ32.K432", "X"),
+    ("1D", "32.K32.AQJ32.K32", "2D"),
+    # 1NT.
+    ("1NT", "AK32.KQ2.K32.Q32", "X"),
+    ("1NT", "KQ432.KJ32.32.32", "2C"),
+    ("1NT", "KQJ32.K2.K32.432", "2S"),
+    # Preempts.
+    ("3H", "KQ32.2.A432.KQ32", "X"),
+    ("3H", "KQJ432.2.A32.K32", "3S"),
+    ("3H", "K32.AQ2.AK32.Q32", "3NT"),
+])
+def test_defence(auction, hand, call):
+    assert _bid(hand, auction) == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # After an overcall.
+    ("1H 1S Pass", "K32.432.KQ32.432", "2S"),
+    ("1H 1S Pass", "K432.2.Q5432.432", "3S"),
+    ("1H 1S Pass", "K32.432.AK32.Q32", "2C"),
+    ("1H 1S Pass 2C Pass", "AQ432.32.K32.432", "2D"),
+    ("1H 1S Pass 2C Pass", "AQ5432.32.K2.432", "2S"),
+    ("1H 1S Pass 2C Pass", "AQ432.32.KQ32.K2", "3D"),
+    ("1H 1S Pass 2C Pass 2D Pass", "K32.432.AK32.Q32", "3S"),
+    ("1H 1S Pass 2C Pass 3D Pass", "K32.432.AK32.Q32", "4S"),
+    ("2C 2H Pass", "32.K32.AK32.K432", "4H"),
+    # A jump overcall is answered like a weak two.
+    ("1D 2H Pass", "AK32.K2.AQ32.432", "2NT"),
+    ("1D 2H Pass 2NT Pass", "K2.KJ5432.432.32", "3C"),
+    # After a takeout double.
+    ("1H X Pass", "Q432.432.J32.432", "1S"),
+    ("1H X Pass", "KQ32.432.K32.432", "1S"),
+    ("1H X Pass", "KQ32.432.K32.J32", "2S"),
+    ("1H X Pass", "K32.KQ2.J432.J32", "1NT"),
+    ("1H X Pass", "K32.AQ2.K432.J32", "3NT"),
+    ("1H X Pass", "AQ432.432.K32.K2", "4S"),
+    ("1H X Pass", "AQ32.432.K32.K32", "2H"),
+    ("1H X Pass 1S Pass", "KJ32.2.A432.KQ32", "Pass"),
+    ("1H X Pass 1S Pass", "KQJ2.2.AK32.K432", "2S"),
+    ("1H X Pass 2S Pass", "KQ32.2.AK32.J432", "Pass"),
+    ("1H X Pass 2S Pass", "KQ32.2.AK32.Q432", "4S"),
+    ("3H X Pass", "KQ32.432.K32.Q32", "4S"),
+    # Michaels and both minors.
+    ("1H 2H Pass", "K32.432.Q432.432", "2S"),
+    ("1H 2H Pass", "K432.432.Q5432.2", "3S"),
+    ("1H 2H Pass", "K32.432.AQ32.K32", "3H"),
+    ("1H 2H Pass", "2.Q432.K432.Q432", "2NT"),
+    ("1H 2H Pass 2NT Pass", "KQ432.2.32.AJ432", "3C"),
+    ("1H 2NT Pass", "K432.K432.432.32", "3D"),
+    # Against 1C and 1NT.
+    ("1NT 2C Pass", "K32.432.Q432.432", "2H"),
+    ("1NT 2C Pass", "K432.32.Q432.432", "2S"),
+    ("1NT X Pass", "32.J65432.432.32", "2H"),
+    ("1C X Pass", "432.32.Q432.K432", "2C"),
+])
+def test_advances(auction, hand, call):
+    assert _bid(hand, auction) == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # Over a weak two that partner doubled.
+    ("2H X Pass", "Q432.432.J32.432", "2S"),
+    ("2H X Pass", "32.432.J5432.432", "2NT"),
+    ("2H X Pass", "32.432.KQ432.Q32", "2NT"),
+    ("2H X Pass", "32.432.KQ432.K32", "2NT"),
+    ("2H X Pass", "32.432.KQ432.KJ2", "3D"),
+    ("2H X Pass", "KQ32.432.K32.J32", "2NT"),
+    ("2H X Pass", "KQ432.432.K32.J2", "3S"),
+    ("2H X Pass", "KQ32.432.K32.AQ2", "2NT"),
+    ("2H X Pass", "K32.432.KQ32.AQ2", "3H"),
+    ("2H X Pass", "K32.AQ2.KQ32.432", "3NT"),
+    ("2H X Pass 2NT Pass", "KQ32.2.A432.K432", "3C"),
+    ("2H X Pass 2NT Pass 3C Pass", "32.432.J5432.432", "3D"),
+    ("2H X Pass 2NT Pass 3C Pass", "32.432.432.J5432", "Pass"),
+    ("2H X Pass 2NT Pass 3C Pass", "KQ32.432.K32.J32", "3S"),
+    ("2H X Pass 2NT Pass 3C Pass", "KQ32.432.K32.AQ2", "3H"),
+    ("2H X Pass 2NT Pass 3C Pass", "KQ32.KJ2.K32.Q32", "3NT"),
+    ("2H X Pass 2NT Pass 3C Pass 3H Pass", "AJ54.2.A654.K654", "4S"),
+    # Over an overcall of partner's 1NT.
+    ("1NT 2H", "Q5432.32.432.432", "2S"),
+    ("1NT 2H", "KQ432.32.K32.432", "2NT"),
+    ("1NT 2H", "KQ432.32.K32.K32", "3S"),
+    ("1NT 2H", "32.432.KJ5432.32", "2NT"),
+    ("1NT 2H", "K32.KJ32.K32.432", "X"),
+    ("1NT 2H", "K32.K32.KQ32.432", "3NT"),
+    ("1NT 2H", "K432.32.K32.5432", "Pass"),
+    ("1NT 2C", "K32.K32.KQ32.432", "3NT"),
+])
+def test_lebensohl(auction, hand, call):
+    assert _bid(hand, auction) == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # 1C.
+    ("1C 1S", "32.KQ432.K32.432", "2H"),
+    ("1C 1S", "KQ2.432.K432.432", "1NT"),
+    ("1C 1S", "432.K32.Q432.J32", "X"),
+    ("1C 1S", "432.5432.432.432", "Pass"),
+    ("1C 1S 2H Pass", "A2.KJ2.AK432.K32", "4H"),
+    ("1C 1S X Pass", "32.AKQ32.AK2.K32", "2H"),
+    ("1C 1S X Pass", "32.AKQ32.AK2.KJ2", "3H"),
+    # Raises and their suit.
+    ("1H 1S", "432.K32.KQ32.432", "2H"),
+    ("1H 1S", "432.K32.AQ32.K32", "2S"),
+    ("1H 1S", "2.K5432.Q5432.32", "3H"),
+    ("1H 1S 2S Pass", "K2.AQ432.K432.32", "3H"),
+    ("1H 1S 2S Pass", "K2.AQ432.AQ32.32", "4H"),
+    # New suits and doubles.
+    ("1D 1H", "K432.432.K432.32", "X"),
+    ("1D 1H", "KQ432.432.K32.32", "1S"),
+    ("1S 2C", "32.KQ32.K432.432", "X"),
+    ("1S 2C", "32.KQ432.A432.K2", "2H"),
+    ("1S 2C X Pass", "AQ432.K432.K32.2", "2H"),
+    ("1S 2C X Pass", "AQ432.32.Q2.AQ32", "Pass"),
+    ("1D 1S", "KQ2.432.K432.432", "1NT"),
+    ("1D 1S", "KQ2.432.AK32.K32", "3NT"),
+    ("1H 1NT", "KQ2.32.AQ32.5432", "X"),
+    ("2C 2H", "K32.432.K432.K32", "3C"),
+    # Drury after a third-seat opening.
+    ("Pass Pass 1S Pass", "K32.432.AQ32.432", "2C"),
+    ("Pass Pass 1S Pass", "K32.432.KQ32.432", "2S"),
+    ("Pass Pass 1S Pass 2C Pass", "AQ432.K2.K32.432", "2D"),
+    ("Pass Pass 1S Pass 2C Pass 2D Pass", "K32.432.AQ32.432", "2S"),
+    ("Pass Pass 1S Pass 2C Pass", "AQ432.K2.KQ32.K2", "3D"),
+    ("Pass Pass 1S Pass 2C Pass 3D Pass", "K32.432.AQ32.432", "4S"),
+])
+def test_opponents_come_in(auction, hand, call):
+    assert _bid(hand, auction) == call
+
+
+def test_contested_auctions():
+    """All four hands bid. What a call shows is true, every hand has a call, and after a game
+    force the pair does not play below game."""
+    contested = 0
+    for game in _random_games(4000):
+        state = bidding_state(game)
+        calls = []
+        while not state.contract.auction_complete:
+            ps = state.next_to_act
+            details = state.choices().best_call
+            assert details is not None, (game.deal.to_pbn(game.dealer), calls)
+            calls.append(str(details.call))
+            state.make_choice(details)
+            hand = game.deal[ps.direction]
+            low, high = ps.public_summary.high_card_points or (0, 40)
+            assert low <= hand.high_card_points() <= high, (hand, calls)
+            for suit, count in hand.counts_by_suit().items():
+                low, high = ps.public_summary.suits[suit].get_shape()
+                assert low <= count <= high, (hand, calls)
+        contract = state.contract
+        if contract.bid is None:
+            continue
+        contested += all(any(details.call != PASS for ps in pair for details in ps.calls)
+                         for pair in ((state.opener, state.opener.partner),
+                                      (state.opener.lho, state.opener.rho)))
+        for ps in (state.opener, state.opener.lho):
+            if ps.pair_state.forced_to_game and contract.is_ours(ps.direction):
+                assert _is_game(contract.bid), (game.deal.to_pbn(game.dealer), calls)
+    assert contested > 1500

@@ -1,4 +1,4 @@
-"""Simple natural bidding, for everything that has no rules of its own yet.
+"""Simple natural bidding, for everything that has no rules of its own.
 
 It counts high card points only. What partner has shown is read when the rules are made, so
 that a call keeps its meaning when partner shows more later.
@@ -34,11 +34,13 @@ SLAM = (33, 40)
 def natural_bids(ps):
     rules = slams(ps)
     if not in_game(ps):
-        rules += _games_and_raises(ps)
-        rules += _new_suits_and_notrump(ps)
-        rules += _forced_bids(ps)
+        rules += below_game(ps)
     rules.append(shows(PASS))
     return rules
+
+
+def below_game(ps):
+    return games_and_raises(ps) + _new_suits_and_notrump(ps) + _forced_bids(ps)
 
 
 def in_game(ps):
@@ -69,7 +71,7 @@ def slams(ps):
     return rules
 
 
-def _games_and_raises(ps):
+def games_and_raises(ps):
     raised = _raised_suit(ps)
     majors = [s for s in MAJORS if raised in (None, s)]
     minors = [s for s in MINORS if raised in (None, s)]
@@ -91,14 +93,6 @@ def _games_and_raises(ps):
 def _new_suits_and_notrump(ps):
     """Up to the two level, while the pair is still looking for a strain."""
     one_notrump = Bid(1, NT)
-    if ps.role is Role.OVERCALLER:
-        if ps.bid is not None or ps.partner.bid is not None:
-            return []
-        return [
-            shows(one_notrump, high_card_points(16, 18), BALANCED, OPPS_STOPPED),
-            *_new_suits(1, 5, 8),
-            *_new_suits(2, 5, 11),
-        ]
     if ps.partner.bid is None or _raised_suit(ps) is not None:
         return []
     own_suits = [
@@ -106,7 +100,7 @@ def _new_suits_and_notrump(ps):
         for s in SUITS
         if ps.pair_state.first_to_show(s) is ps
     ]
-    if ps.partner.bid.suit is None:
+    if ps.partner.bid.suit is None or ps.role is Role.OVERCALLER:
         return own_suits
     if ps.role is Role.OPENER:
         return [

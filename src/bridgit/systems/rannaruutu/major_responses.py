@@ -9,7 +9,7 @@ from bridgit.constraints import NOT_BALANCED, high_card_points, shape
 from bridgit.engine import partner_bids, shows
 from bridgit.model import PASS, SUITS, Bid, Strain
 
-from . import major_rebids
+from . import drury, major_rebids
 from .fallback import slams
 from .partnership import accepts, forcing, to_play
 
@@ -29,12 +29,12 @@ INVITE_OR_BETTER = high_card_points(11, 40)
 def one_heart(ps):
     one_spade = Bid(1, SPADES)
     return [
-        *_raises(HEARTS),
+        *_raises(ps, HEARTS),
         *_strong_jumps(HEARTS),
         forcing(one_spade, major_rebids.after_one_spade),
         # Any other bid without support denies four spades.
         shows(one_spade, high_card_points(6, 40), shape(4, 13)),
-        *_two_level(HEARTS, (CLUBS, DIAMONDS)),
+        *_two_level(HEARTS, _natural_minors(ps)),
         *_one_notrump(HEARTS),
     ]
 
@@ -42,13 +42,18 @@ def one_heart(ps):
 def one_spade(ps):
     two_hearts = Bid(2, HEARTS)
     return [
-        *_raises(SPADES),
+        *_raises(ps, SPADES),
         *_strong_jumps(SPADES),
         forcing(two_hearts, partial(major_rebids.after_two_level, SPADES, HEARTS)),
         shows(two_hearts, INVITE_OR_BETTER, shape(5, 13)),
-        *_two_level(SPADES, (CLUBS, DIAMONDS)),
+        *_two_level(SPADES, _natural_minors(ps)),
         *_one_notrump(SPADES),
     ]
+
+
+def _natural_minors(ps):
+    """Opposite a third-seat opening 2C is Drury."""
+    return (DIAMONDS,) if ps.partner.seat == 3 else (CLUBS, DIAMONDS)
 
 
 def _others(major):
@@ -64,7 +69,7 @@ def _splinter(major, suit):
     return Bid(3 if suit > major else 4, suit)
 
 
-def _raises(major):
+def _raises(ps, major):
     two, three, two_notrump = Bid(2, major), Bid(3, major), Bid(2, NT)
     rules = [
         partner_bids(two, partial(_after_raise, major)),
@@ -78,6 +83,9 @@ def _raises(major):
                        to_game=True, trump=major, convention="Splinter"),
             shows(bid, high_card_points(11, 15), shape(major, 4, 13), shape(0, 1)),
         ]
+    if ps.partner.seat == 3:
+        # A passed hand has at most 10 points.
+        rules += drury.ask(major, high_card_points(9, 10), good=14)
     return rules + [
         shows(two_notrump, INVITE_OR_BETTER, shape(major, 3, 13)),
         shows(three, high_card_points(3, 6), shape(4, 13), NOT_BALANCED),

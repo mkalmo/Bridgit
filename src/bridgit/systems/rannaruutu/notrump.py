@@ -1,4 +1,7 @@
-"""The bidding after our 1NT opening: 15-17 points, balanced, no five-card major."""
+"""The bidding after our 1NT opening: 15-17 points, balanced, no five-card major.
+
+It is also used after a 1NT overcall, which can have 18 points.
+"""
 
 from functools import partial
 
@@ -23,9 +26,9 @@ NT = Strain.NOTRUMP
 
 # Opener.
 MINIMUM = high_card_points(15, 15)
-MAXIMUM = high_card_points(16, 17)
+MAXIMUM = high_card_points(16, 18)
 ACCEPT = 16
-ACCEPT_SLAM = high_card_points(17, 17)
+ACCEPT_SLAM = high_card_points(17, 18)
 
 # Responder.
 WEAK = high_card_points(0, 7)
@@ -108,7 +111,7 @@ def _after_good_suit(suit, ps):
         game = Bid(4, suit)
         return [
             shows(game, shape(3, 5)),
-            shows(game, high_card_points(17, 17)),
+            shows(game, high_card_points(17, 18)),
             shows(PASS),
         ]
     # With an honour opposite, the suit should run.
