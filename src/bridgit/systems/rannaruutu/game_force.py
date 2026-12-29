@@ -1,0 +1,175 @@
+"""Natural bidding in a game-forcing auction, for either partner and any round.
+
+A fit or no-trump is bid to game at once with a minimum, and slowly with three or more points
+extra. Slams are bid on points. No bid here is above 3NT unless it is game, so 3NT is always
+there for a hand with nothing else to say.
+"""
+
+from bridgit.constraints import NOT_BALANCED, high_card_points, shape
+from bridgit.engine import partner_bids, shows
+from bridgit.model import PASS, SUITS, Bid, Strain
+
+from .fallback import MAJORS, MINORS, SLAM, in_game
+from .partnership import fit, forcing, together
+
+NT = Strain.NOTRUMP
+
+EXTRA = 3
+NEGATIVE = 7
+SLAM_INVITE = 31
+
+
+def game_force(ps):
+    if in_game(ps):
+        return _above_game(ps)
+    return [
+        partner_bids(game_force),
+        *(forcing(Bid(level, strain), game_force, to_game=True)
+          for level in (1, 2, 3) for strain in (*SUITS, NT)
+          if (level, strain) != (3, NT)),
+        *major_fits(ps),
+        *_new_suits(ps),
+        *notrump(ps),
+    ]
+
+
+def _cards(ps, suit):
+    return ps.public_summary.suits[suit].get_shape()
+
+
+def _points(ps):
+    return ps.public_summary.high_card_points or (0, 40)
+
+
+def _cheapest(ps, strain):
+    """The lowest legal bid in the strain below 3NT, or None."""
+    for level in (1, 2, 3):
+        bid = Bid(level, strain)
+        if ps.is_valid_next_call(bid):
+            return None if bid == Bid(3, NT) else bid
+    return None
+
+
+def _minimum_and_extra(ps):
+    """What is a minimum and what is more, given what this hand has shown. The minimum is None
+    for a negative hand, which has nothing to tell apart."""
+    low, high = _points(ps)
+    if high <= NEGATIVE:
+        return None, high_card_points(0, 40)
+    return high_card_points(low, low + EXTRA - 1), high_card_points(low + EXTRA, 40)
+
+
+def _slam(ps, strain, *constraints):
+    return shows(Bid(6, strain), together(ps, SLAM), *constraints)
+
+
+def major_fits(ps, forced=True):
+    """Raises, and long suits opposite known length. Without a game force by points alone."""
+    rules = []
+    for major in MAJORS:
+        if _cards(ps.partner, major)[0] < 2:
+            continue
+        support = fit(ps, major)
+        slow, game = _cheapest(ps, major), Bid(4, major)
+        if not forced:
+            rules += [
+                shows(game, together(ps, (24, 40)), support),
+                shows(Bid(3, major), together(ps, (22, 23)), support),
+            ]
+            if ps.contract.bid.suit is not major or ps.contract.bid.level == 1:
+                rules.append(shows(Bid(2, major), together(ps, (19, 21)), support))
+            continue
+        rules.append(_slam(ps, major, support))
+        minimum, extra = _minimum_and_extra(ps)
+        if slow is None:
+            rules.append(shows(game, support))
+        else:
+            rules.append(shows(slow, extra, support))
+            if minimum is not None:
+                rules.append(shows(game, minimum, support))
+    return rules
+
+
+def _new_suits(ps):
+    """Suits not shown yet, a sixth card, and a raise of partner's minor."""
+    new, rebids = [], []
+    for suit in reversed(SUITS):
+        bid = _cheapest(ps, suit)
+        # Partner's own suit, or one where partner is short, is not worth showing.
+        if bid is None or _cards(ps.partner, suit)[1] < 2:
+            continue
+        shown = _cards(ps, suit)[0]
+        if shown >= 4:
+            if shown < 6:
+                rebids.append(shows(bid, shape(6, 13)))
+        elif not ps.pair_state.have_shown_suit(suit):
+            new.append((suit, bid))
+    rules = []
+    for length in range(13, 4, -1):
+        for suit, bid in new:
+            unbalanced = [] if suit.is_major else [NOT_BALANCED]
+            rules.append(shows(bid, shape(length), *unbalanced))
+    # A negative hand waits with no-trump instead of showing four cards.
+    fours = [] if _points(ps)[1] <= NEGATIVE else [
+        (suit, bid) for suit, bid in reversed(new) if _cards(ps.partner, suit)[1] >= 4
+    ]
+    rules += [shows(bid, shape(4)) for suit, bid in fours if suit.is_major]
+    rules += rebids
+    for minor in MINORS:
+        if _cards(ps.partner, minor)[0] >= 4 and (bid := _cheapest(ps, minor)) is not None:
+            rules.append(shows(bid, NOT_BALANCED, fit(ps, minor)))
+    return rules + [
+        shows(bid, NOT_BALANCED, shape(4)) for suit, bid in fours if not suit.is_major
+    ]
+
+
+def _slams_without_major(ps):
+    rules = [
+        _slam(ps, minor, NOT_BALANCED, fit(ps, minor))
+        for minor in MINORS if _cards(ps.partner, minor)[0] >= 4
+    ]
+    return [*rules, _slam(ps, NT)]
+
+
+def _slam_invite(ps):
+    """4NT, if partner has limited the hand and can have enough for a slam."""
+    low, high = _points(ps.partner)
+    least, most = max(SLAM_INVITE - low, SLAM[0] - high), SLAM[0] - 1 - low
+    if high == 40 or least > most:
+        return []
+    return [shows(Bid(4, NT), high_card_points(least, most))]
+
+
+def notrump(ps):
+    """There is a bid here for every hand."""
+    rules = [*_slams_without_major(ps), *_slam_invite(ps)]
+    minimum, extra = _minimum_and_extra(ps)
+    cheapest, two, three = _cheapest(ps, NT), Bid(2, NT), Bid(3, NT)
+    if cheapest is None:
+        return [*rules, shows(three)]
+    if minimum is None:
+        return [*rules, shows(cheapest)]
+    return [
+        *rules,
+        shows(two, extra),
+        shows(three if cheapest == two else cheapest, minimum),
+    ]
+
+
+def _above_game(ps):
+    if ps.contract.bid.level >= 6:
+        return [shows(PASS)]
+    rules = [partner_bids(game_force)]
+    rules += [
+        _slam(ps, major, fit(ps, major))
+        for major in MAJORS if _cards(ps.partner, major)[0] >= 2
+    ]
+    rules += _slams_without_major(ps)
+    if ps.contract.bid == Bid(3, NT):
+        for major in MAJORS:
+            if _cards(ps.partner, major)[0] >= 2:
+                rules.append(shows(Bid(4, major), fit(ps, major)))
+            if _cards(ps, major)[0] < 6 and _cards(ps.partner, major)[1] >= 2:
+                rules.append(shows(Bid(4, major), shape(6, 13)))
+        rules += _slam_invite(ps)
+    return [*rules, shows(PASS)]

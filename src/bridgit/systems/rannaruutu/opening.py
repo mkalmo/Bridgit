@@ -10,10 +10,11 @@ from bridgit.constraints import (
     longest_major,
     shape,
 )
-from bridgit.engine import PositionCalls, partner_bids, properties, shows
+from bridgit.engine import PositionCalls, partner_bids, shows
 from bridgit.model import SUITS, Bid, Strain
 
-from . import major_responses, notrump
+from . import major_responses, notrump, strong_club
+from .partnership import forcing
 
 CLUBS, DIAMONDS, HEARTS, SPADES = SUITS
 NT = Strain.NOTRUMP
@@ -55,7 +56,7 @@ def _strong_club():
     one_club = Bid(1, CLUBS)
     seventeen = high_card_points(17, 17)
     return [
-        properties(one_club, forcing_1_round=True),
+        forcing(one_club, strong_club.responses),
         shows(one_club, high_card_points(18, 40)),
         shows(one_club, seventeen, NOT_BALANCED),
         # A hand with a five-card major does not count as balanced.

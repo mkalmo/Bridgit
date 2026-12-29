@@ -12,12 +12,12 @@ status table, and add decisions and open questions as they come up. Commit this 
 |---|---|
 | 1. Openings and fallback | Done |
 | 2. After 1NT, 1♥ and 1♠ | Done |
-| 3. After 1♣ | Not started |
+| 3. After 1♣ | Done |
 | 4. After the other openings | Not started |
 | 5. Competitive bidding | Not started |
 | 6. Slam conventions | Not started |
 
-**Next:** step 3.
+**Next:** step 4.
 
 ## Steps
 
@@ -43,10 +43,10 @@ and all tests pass, including those of 2/1.
 
 The engine only records a game force, so the rules must not pass below game.
 
-- [ ] Responses
-- [ ] Rebids after 1♦, with Stayman
-- [ ] Bidding on to game after the game-forcing responses, with Stayman after 1NT
-- [ ] Tests: hands for each table, and random deals that never stop below game after a game force
+- [x] Responses
+- [x] Rebids after 1♦, with Stayman
+- [x] Bidding on to game after the game-forcing responses, with Stayman after 1NT
+- [x] Tests: hands for each table, and random deals that never stop below game after a game force
 
 ### 4. After the other openings
 
@@ -77,8 +77,8 @@ The engine only records a game force, so the rules must not pass below game.
 - A five-card major is opened even with a longer minor, because the answers to 2♣ and 1♦ cannot
   show it. A hand that fits both 2♣ and 1♦ opens 2♣.
 - With 11 points a hand opens at the one level (or 2♣), so weak openings are 6-10.
-- The fallback (`fallback.py`) is natural and nothing in it is forcing. Until step 3 it also
-  answers 1♣, which is forcing for one round, so 1♣-1♦ is still natural.
+- The fallback (`fallback.py`) is natural and nothing in it is forcing. It also bids
+  whatever comes after the opponents enter the auction, until step 5.
 - Three-level preempts are 6-10 points, with six cards only in clubs and with a good suit. A
   five-card weak two in third seat also needs a good suit.
 - Weak openings in fourth seat are the same as elsewhere. It is rare, and can be looked at later.
@@ -92,6 +92,19 @@ The engine only records a game force, so the rules must not pass below game.
 - 1♥-1♠-1NT is 11-15 balanced, and 2NT is 16. Checkback needs 11+ points and five spades.
 - In 1♥-1♠-2♣/♦ the fourth suit is forcing to game, with five spades. Responder has no other
   forcing new suit in the second round yet: with game values it bids game.
+- After 1♣: 1♦ is 0-7 points. With 8+ the longest suit is bid, the higher of two, but a balanced
+  hand with a five-card minor bids no-trump.
+- After 1♣-1♦: 1NT, 2NT and 3NT are also bid with 5-4-2-2 and a five-card minor; 26+ bids 4NT.
+  Majors promise five cards. A 4-4-4-1 hand bids a four-card minor, clubs if it can.
+- After 1♣-1♦ a suit without a jump is 17-21 points, and a jump is 22+ and forcing to game.
+- After 1♣-1♦-1♥/♠/2♣/♦ a new suit by responder is forcing for one round. Game needs 24 points
+  with a major fit and 25 without. These auctions are bid by `limited.py`.
+- After 1♣-1♦-1NT responder needs 6 points to invite and 7 for game; after 2NT, 4 for game. Two of
+  a suit is to play, and three of a major is five cards and forcing to game.
+- After 1♣-2♥/♠ opener needs 18 points to invite and 20 for game with two cards in the suit. A new
+  suit is 21+, five cards, and forcing to game.
+- After a game force `game_force.py` bids for both: a fit or no-trump is bid to game at once with a
+  minimum, and slowly with three or more points extra. 4NT without a fit invites a slam.
 - `partnership.py` has the shared helpers. `forcing()` marks a bid that partner must not pass.
 - Slams are bid on points alone (33+) until step 6.
 - Decisions about the system itself, such as 17+ points for 1♣, are in `Rannaruutu.md`.

@@ -33,7 +33,7 @@ SLAM = (33, 40)
 
 def natural_bids(ps):
     rules = slams(ps)
-    if not _in_game(ps):
+    if not in_game(ps):
         rules += _games_and_raises(ps)
         rules += _new_suits_and_notrump(ps)
         rules += _forced_bids(ps)
@@ -41,7 +41,7 @@ def natural_bids(ps):
     return rules
 
 
-def _in_game(ps):
+def in_game(ps):
     bid = ps.contract.bid
     if bid is None or ps.is_opponents_contract:
         return False

@@ -13,6 +13,7 @@ __all__ = [
     "ShowsOppsStopped",
     "ShowsQuality",
     "ShowsTopHonours",
+    "ace_and_king",
     "bad_suit",
     "decent_plus_suit",
     "excellent_plus_suit",
@@ -79,6 +80,20 @@ class ShowsOppsStopped(HandConstraint):
         return "opponents suit stopped" if count == 1 else "opponents suits stopped"
 
 
+def ace_and_king(hs, suit):
+    """How many of the ace and king of the suit a hand has, or None if that is not known.
+
+    Key cards count all four aces, so the suit's own ace is read from its first-round control.
+    """
+    summary = hs.suits[suit]
+    if None in (summary.key_cards, hs.count_aces, summary.first_round_control, summary.shape):
+        return None
+    if len(summary.key_cards) != 1 or len(hs.count_aces) != 1:
+        return None
+    ace = summary.first_round_control and summary.shape[0] > 0
+    return ace + min(summary.key_cards) - min(hs.count_aces)
+
+
 class ShowsTopHonours(HandConstraint):
     """How many of the ace, king and queen a suit has. It shows nothing."""
 
@@ -91,12 +106,10 @@ class ShowsTopHonours(HandConstraint):
         suit = call_suit(self._suit, call)
         if suit is None:
             return False
-        summary = hs.suits[suit]
-        if summary.key_cards is None or summary.have_queen is None:
+        count, have_queen = ace_and_king(hs, suit), hs.suits[suit].have_queen
+        if count is None or have_queen is None:
             return True
-        return any(
-            self._min <= count + summary.have_queen <= self._max for count in summary.key_cards
-        )
+        return self._min <= count + have_queen <= self._max
 
     def describe(self, call, ps):
         suit = call_suit(self._suit, call)

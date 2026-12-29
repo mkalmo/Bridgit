@@ -136,8 +136,6 @@ def test_one_diamond_does_not_show_diamonds():
     ("1D 1H Pass", "A2.K432.KJ32.AQ2", "4H"),
     ("1D 1H Pass", "432.32.KJ32.KQ32", "1NT"),
     # 1C is forcing, but not over an overcall.
-    ("1C Pass", "432.5432.432.432", "1H"),
-    ("1C Pass", "432.432.432.5432", "1NT"),
     ("1C 1S", "432.5432.432.432", "Pass"),
 ])
 def test_fallback(auction, hand, call):
@@ -163,6 +161,9 @@ def _uncontested(auction):
     ("1NT", "K32.A32.KQ32.KJ2", "4NT"),
     ("1NT", "32.432.32.AQ5432", "3C"),
     ("1NT", "KQ5432.32.Q2.432", "3S"),
+    # An ace outside is no honour in the suit, and too much besides.
+    ("1NT", "32.A32.32.QJ5432", "2S"),
+    ("1NT", "A2.32.432.KQ5432", "2S"),
     ("1NT", "KQ5432.32.K2.432", "2H"),
     # Stayman.
     ("1NT 2C", "AK2.KQ2.K432.432", "2D"),
@@ -279,6 +280,105 @@ def test_after_one_of_a_major(auction, hand, call):
     assert _bid(hand, _uncontested(auction)) == call
 
 
+@pytest.mark.parametrize("auction, hand, call", [
+    # Responses.
+    ("1C", "432.432.432.5432", "1D"),
+    ("1C", "KQ432.Q2.432.432", "1D"),
+    ("1C", "KQ432.K2.432.432", "1S"),
+    ("1C", "KQ432.KQ432.2.32", "1S"),
+    ("1C", "K2.AQ432.432.432", "1H"),
+    ("1C", "K2.2.432.AQ65432", "2C"),
+    ("1C", "K2.32.AQ432.5432", "2D"),
+    ("1C", "K32.32.AQ432.432", "1NT"),
+    ("1C", "K432.K32.A32.432", "1NT"),
+    ("1C", "K432.K32.A32.Q32", "2NT"),
+    ("1C", "K432.K32.A32.A32", "1NT"),
+    ("1C", "KQ5432.32.432.32", "2S"),
+    ("1C", "QJ5432.32.432.32", "1D"),
+    ("1C", "32.KQ5432.Q32.32", "2H"),
+    ("1C", "K432.Q432.A432.2", "3C"),
+    ("1C", "2.Q432.A432.K432", "3S"),
+    # Rebids after 1D.
+    ("1C 1D", "AK32.KQ2.K32.A32", "1NT"),
+    ("1C 1D", "AK32.AQ2.K32.A32", "2NT"),
+    ("1C 1D", "AK32.AQ2.AK2.AJ2", "3NT"),
+    ("1C 1D", "AK32.K2.KQ432.A2", "1NT"),
+    ("1C 1D", "AQ432.KQ2.K32.A2", "1S"),
+    ("1C 1D", "AKQ32.AK2.AQ2.32", "2S"),
+    ("1C 1D", "A2.32.AQ2.AKQ432", "2C"),
+    ("1C 1D", "2.AK2.AQ2.AKQ432", "3C"),
+    ("1C 1D", "2.AK32.AQ32.KJ32", "2C"),
+    ("1C 1D", "AK32.KQ32.AQ32.2", "2D"),
+    # Stayman, and the rest over no-trump.
+    ("1C 1D 1NT", "K432.K32.432.432", "2C"),
+    ("1C 1D 1NT", "K432.Q32.432.432", "Pass"),
+    ("1C 1D 1NT", "KJ432.K2.432.432", "3S"),
+    ("1C 1D 1NT", "Q5432.432.432.32", "2S"),
+    ("1C 1D 1NT", "K32.K32.5432.432", "2NT"),
+    ("1C 1D 1NT 2C", "AK32.KQ2.K32.A32", "2S"),
+    ("1C 1D 1NT 2C 2S", "K432.K32.432.432", "3S"),
+    ("1C 1D 1NT 2C 2S", "K432.K32.J32.432", "4S"),
+    ("1C 1D 1NT 2C 2H", "K432.K32.J32.432", "3NT"),
+    ("1C 1D 1NT 2C 2H 3NT", "AK32.KQ32.K2.A32", "4S"),
+    ("1C 1D 1NT 2NT", "AK32.KQ2.K32.A32", "3NT"),
+    ("1C 1D 2NT", "K432.J32.432.432", "3C"),
+    ("1C 1D 2NT", "Q432.J32.432.432", "Pass"),
+    ("1C 1D 2NT", "J65432.432.32.32", "4S"),
+    ("1C 1D 2NT 3C", "AK2.AQ2.K432.A32", "3D"),
+    ("1C 1D 2NT 3C 3D", "K432.J32.432.432", "3NT"),
+    # Limited hands after 1D.
+    ("1C 1D 1S", "32.5432.5432.432", "Pass"),
+    ("1C 1D 1S", "K32.5432.5432.32", "2S"),
+    ("1C 1D 1S", "K32.K432.5432.32", "3S"),
+    ("1C 1D 1S", "32.KQ432.432.432", "2H"),
+    ("1C 1D 1S", "32.K432.Q432.432", "1NT"),
+    ("1C 1D 1S 1NT", "AKQ32.AQ2.A32.32", "2NT"),
+    ("1C 1D 1S 1NT", "AKQ32.AK2.A32.32", "2NT"),
+    ("1C 1D 1S 1NT", "AKQ32.AK2.AJ2.32", "3NT"),
+    ("1C 1D 1S 1NT", "AKQ32.AQ32.K2.32", "2H"),
+    ("1C 1D 1S 2S", "AKQ32.AK2.A32.32", "3S"),
+    ("1C 1D 1H 1S", "AK32.AKQ32.A2.32", "4S"),
+    ("1C 1D 2C 2S", "7.4.AKJ72.AKQT85", "3D"),
+    # A jump is forcing to game.
+    ("1C 1D 2S", "2.5432.5432.5432", "2NT"),
+    ("1C 1D 2S", "432.432.5432.432", "3S"),
+    # Weak twos.
+    ("1C 2H", "AK32.32.AK32.Q32", "Pass"),
+    ("1C 2H", "AK32.K2.AK32.Q32", "3H"),
+    ("1C 2H", "AK32.A2.AK32.Q32", "4H"),
+    ("1C 2H 3H", "32.KQ5432.J32.32", "4H"),
+    ("1C 2H 3H", "32.KQ5432.432.32", "Pass"),
+    # Game-forcing auctions.
+    ("1C 1S", "K32.AKJ2.KQ32.J2", "4S"),
+    ("1C 1S", "K32.AKJ2.AKQ2.J2", "2S"),
+    ("1C 1S 2S", "AQJ32.K32.K32.32", "6S"),
+    ("1C 1S 2S", "KQ432.K2.432.432", "4S"),
+    ("1C 1S", "K2.AKJ2.KQ2.QJ32", "2H"),
+    ("1C 1S", "K2.AK2.KQ32.K432", "1NT"),
+    ("1C 1S 1NT", "KQJ432.K2.432.32", "2S"),
+    ("1C 1NT", "AK32.KQ2.K32.A32", "2C"),
+    ("1C 1NT", "AK432.KQ2.K32.A2", "2S"),
+    ("1C 1NT 2C", "K432.K32.A32.432", "2S"),
+    ("1C 1NT 2C 2S", "AK32.KQ2.K32.A32", "4S"),
+    ("1C 1NT 2C 2S 4S", "QJ32.A32.AQ4.KJ2", "6S"),
+    ("1C 1NT 2C 2D", "AK32.KQ2.K32.A32", "3NT"),
+    ("1C 2NT", "AK2.KQ2.K432.AK2", "6NT"),
+    ("1C 2NT", "AK2.KQ2.K432.A32", "3NT"),
+    ("1C 2NT", "AK2.KQ2.K432.AJ2", "4NT"),
+    ("1C 2NT", "AK2.KQ2.KQ32.A32", "6NT"),
+    ("1C 3C", "AK32.KQ2.K2.A432", "4S"),
+    ("1C 3H", "A2.432.AKQJ2.K32", "5D"),
+    ("1C 3H", "A2.K32.AKQ32.432", "3NT"),
+])
+def test_after_one_club(auction, hand, call):
+    assert _bid(hand, _uncontested(auction)) == call
+
+
+def test_after_one_club_doubled():
+    assert _bid("KQ432.K2.432.432", "1C X") == "1S"
+    assert _bid("432.432.432.5432", "1C X") == "1D"
+
+
 def _is_game(bid):
     if bid.suit is None:
         return bid.level >= 3
@@ -286,7 +386,7 @@ def _is_game(bid):
 
 
 def test_forcing_bids_are_not_passed():
-    """After 1NT, 1H and 1S with silent opponents."""
+    """After 1C, 1NT, 1H and 1S with silent opponents."""
     count = 0
     for game in _random_games(6000):
         state = bidding_state(game)
@@ -298,7 +398,7 @@ def test_forcing_bids_are_not_passed():
             details = choices.best_call or choices.pass_call()
             if opener is None:
                 if details.call != PASS:
-                    if str(details.call) not in ("1NT", "1H", "1S"):
+                    if str(details.call) not in ("1C", "1NT", "1H", "1S"):
                         break
                     opener = ps
             elif ps not in (opener, opener.partner):

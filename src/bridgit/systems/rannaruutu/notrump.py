@@ -5,6 +5,7 @@ from functools import partial
 from bridgit.constraints import (
     NOT_BALANCED,
     HandConstraint,
+    ace_and_king,
     call_suit,
     high_card_points,
     longer,
@@ -43,16 +44,15 @@ class _LittleOutside(HandConstraint):
     """
 
     def conforms(self, call, ps, hs):
-        suit = hs.suits[call_suit(None, call)]
-        known = (hs.high_card_points, hs.count_aces, hs.count_kings, suit.key_cards,
-                 suit.have_queen)
-        if None in known:
+        suit = call_suit(None, call)
+        inside, have_queen = ace_and_king(hs, suit), hs.suits[suit].have_queen
+        if None in (hs.high_card_points, hs.count_kings, inside, have_queen):
             return True
         aces, kings = min(hs.count_aces), min(hs.count_kings)
-        if aces + kings > max(suit.key_cards):
+        if aces + kings > inside:
             return False
         queens_and_jacks = hs.high_card_points[0] - 4 * aces - 3 * kings
-        return queens_and_jacks - 2 * suit.have_queen <= 3
+        return queens_and_jacks - 2 * have_queen <= 3
 
     def describe(self, call, ps):
         return "at most a queen outside"
