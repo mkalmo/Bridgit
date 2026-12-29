@@ -2,7 +2,7 @@
 
 Bridgit is a bot for bidding bridge hands. It has a basic 2/1 system, a subset of
 [LC Standard](https://www.larryco.com/bridge-articles/lc-standard-overview); see the
-[convention card](ConventionCard.md). It needs Python 3.12 or later, and PyYAML.
+[convention card](ConventionCard.md). It needs Python 3.12 or later.
 
 This is a Python port of the C# library by [Ralph Lipe](https://github.com/RalphLipe), developed
 in collaboration with Trickster Cards. [PLAN.md](PLAN.md) describes the port.
@@ -21,15 +21,8 @@ call, annotations and descriptions. A bad line gives `{"id": ..., "error": ...}`
 the other deals are still bid and the exit status is 1.
 
 All four players use the same system. `bid --system` and `"system"` in the batch input name it,
-and in a PBN file the tags `BidSystemNS` and `BidSystemEW`. The default, `LC-Basic`, is 2/1; the
+and in a PBN file the tags `BidSystemNS` and `BidSystemEW`. The default is `2-over-1`; the
 other names are in `src/bridgit/systems/__init__.py`.
-
-## Rules in YAML
-
-The answers to 1NT and 2NT, and responder's first bid after an overcall, are YAML tables, in
-`src/bridgit/systems/two_over_one/tables/`; the other rules are Python. More tables wait in `systems/yaml_pilot/`, which can be tried
-with `bid --system yaml-pilot` but passes wherever it has no rule.
-[YAML_RULES.md](YAML_RULES.md) has the format, the design and the next steps.
 
 ## Development
 

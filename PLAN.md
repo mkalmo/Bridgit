@@ -66,14 +66,14 @@ engine classes.
 
 | Topic | Decision |
 |---|---|
-| Python | 3.12+, only PyYAML at runtime; pytest for development |
-| Rules | Declarative Python objects. Some have moved to YAML tables since, see [YAML_RULES.md](YAML_RULES.md). Runtime-dependent rules (Blackwood suit, bids over an overcall) are ordinary functions |
+| Python | 3.12+, standard library only at runtime; pytest for development |
+| Rules | Declarative Python objects, not YAML/JSON: YAML tables were tried in December 2026 and dropped as too complicated. Runtime-dependent rules (Blackwood suit, bids over an overcall) are ordinary functions |
 | Rule names | Stay close to C# (`shows`, `partner_bids`, `properties`) so files can be compared side by side |
 | Constraints | One class per type with `conforms(...)` and, if it reveals something, `show(...)` |
 | Values | Calls, cards and ranges are immutable; calls are shared constants |
 | Auction state | Mutable at first, updated in the same order as C#. Immutable state would be cleaner, but some results depend on update order, so that change waits for phase 6 |
 | Rule log | Off by default, on for parity tests. C# always builds it and so checks constraints twice |
-| 1NT variants | One set of names each for opening, overcall and balancing, in `tables/1NT.yaml` |
+| 1NT variants | One `NoTrumpRanges` object each for opening, overcall and balancing |
 
 ## C# behaviour to preserve
 
@@ -180,6 +180,16 @@ passes and failures as C#.
 ### 6. Improvements (separate, after parity)
 Fix the quirks above one at a time, reviewing which auctions change. Then
 consider immutable auction state and new bidding rules.
+
+Open questions about the bidding:
+
+- **Responder with 13+ points, no fit and no new suit of 4 cards** passes after an overcall, also
+  with their suit stopped: there is no 3NT bid. With 5 hearts and 11 or 12 points after 1C-(1S)
+  there may be no bid either.
+- **1S over a 1H overcall** is not forcing, as in C#, while 1H and 1S over 1D are.
+- **3D after 1C-(1D)** is a weak jump in the opponents' suit.
+- **Slams after a 1NT opening:** Gerber comes before the natural 4NT and 6NT, so in 3,000 deals with
+  16+ points opposite 1NT those two were never bid.
 
 ## Risks
 

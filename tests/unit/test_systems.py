@@ -1,17 +1,32 @@
 """Choosing the bidding system by name."""
 
-import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
+from bridgit import systems
 from bridgit.api import bid_deal, bidding_state, suggest_bid
+from bridgit.engine import PositionCalls
 from bridgit.model import Game
-from bridgit.systems import NAMES, load_system, two_over_one, yaml_pilot
+from bridgit.systems import NAMES, load_system, two_over_one
 
-# The pilot has no rule for a weak two, so there North passes.
 DEAL = "N:872.KQJ95.AK.952 - - -"
 WEAK_TWO = "N:KQJ985.72.954.62 - - -"
+
+
+class _AlwaysPass:
+    def get_position_calls(self, ps):
+        return PositionCalls(ps)
+
+
+@pytest.fixture
+def silent(monkeypatch):
+    """A second system, named Silent."""
+    system = _AlwaysPass()
+    monkeypatch.setitem(systems._MODULES, "Silent", "silent")
+    monkeypatch.setitem(sys.modules, "bridgit.systems.silent", SimpleNamespace(SYSTEM=system))
+    return system
 
 
 def _game(ns=None, ew=None):
@@ -31,20 +46,20 @@ def test_every_name_loads(name):
 
 
 @pytest.mark.parametrize("ns, ew", [
-    (None, None), ("", ""), ("LC-Basic", "LC-Basic"), ("LC-Basic", None), (None, "LC-Basic"),
+    (None, None), ("", ""), ("2-over-1", "2-over-1"), ("2-over-1", None), (None, "2-over-1"),
 ])
 def test_the_default_is_two_over_one(ns, ew):
     assert _system(_game(ns, ew)) is two_over_one.SYSTEM
 
 
-def test_the_tags_choose_the_system():
-    assert _system(_game("yaml-pilot", "yaml-pilot")) is yaml_pilot.SYSTEM
+def test_the_tags_choose_the_system(silent):
+    assert _system(_game("Silent", "Silent")) is silent
 
 
 @pytest.mark.parametrize("ns, ew", [
-    ("yaml-pilot", "LC-Basic"), ("yaml-pilot", None), (None, "yaml-pilot"),
+    ("Silent", "2-over-1"), ("Silent", None), (None, "Silent"),
 ])
-def test_two_different_systems_are_an_error(ns, ew):
+def test_two_different_systems_are_an_error(silent, ns, ew):
     with pytest.raises(ValueError, match="same system"):
         bid_deal(_game(ns, ew))
 
@@ -55,14 +70,6 @@ def test_an_unknown_system_is_an_error(ns, ew):
         bidding_state(_game(ns, ew))
 
 
-def test_suggest_bid_takes_a_name():
+def test_suggest_bid_takes_a_name(silent):
     assert suggest_bid(WEAK_TWO, "None") == "2S"
-    assert suggest_bid(WEAK_TWO, "None", system="yaml-pilot") == "Pass"
-
-
-def test_a_system_is_loaded_only_when_asked_for():
-    code = ("import sys, bridgit.api; from bridgit.model import Game;"
-            "bridgit.api.bidding_state(Game()).choices();"
-            "sys.exit('bridgit.systems.yaml_pilot' in sys.modules)")
-    assert subprocess.run([sys.executable, "-c", code], env={"PYTHONPATH": ":".join(sys.path)},
-                          check=False).returncode == 0
+    assert suggest_bid(WEAK_TWO, "None", system="Silent") == "Pass"

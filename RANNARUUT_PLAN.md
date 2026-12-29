@@ -1,5 +1,9 @@
 # Plan: Rannaruut as a second system
 
+> **Out of date.** This plan was written for rules in YAML, which were dropped in December 2026. The
+> decisions about the bidding and the open questions still hold. The parts about YAML tables, the
+> loader and the pilot do not: they have to be planned again for rules in Python.
+
 Analysis of how to add the system in [Rannaruut.md](Rannaruut.md) next to 2/1. Step 1 is done; Rannaruut
 itself has no rules yet.
 

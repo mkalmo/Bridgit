@@ -1,6 +1,5 @@
-"""The YAML tables still give what the Python rules gave that they replaced. The data has
-two deals for each record and each name in the tables, that change when it is broken; the
-start of the auction is forced, to reach the rare ones."""
+"""Answers to 1NT and 2NT, and responder after an overcall, in recorded auctions. They reach every
+rule and point range; the start of the auction is forced, to reach the rare ones."""
 
 import gzip
 import json
@@ -8,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from bridgit.api import bidding_state
+from bridgit.api import bidding_state, suggest_bid
 from bridgit.model import PASS, Direction, Game, Suit, parse_call
 from bridgit.systems.two_over_one import rebids
 from csharp_rules import csharp_rules
@@ -77,7 +76,7 @@ MAJOR, MINOR = rebids.responder_raised_major, rebids.responder_raised_minor
     ("Pass Pass 1S 2H", "3C", False, None, NEW_SUIT),
     ("1C 1H", "X", False, None, None),
     ("1C 1H", "2S", False, None, None),
-    ("1C 1H", "1NT", False, None, None),
+    ("1C 1H", "1NT", False, None, rebids.responder_bid_notrump),
     ("1C 1H", "Pass", False, None, rebids.responder_passed_in_competition),
     ("1D 1H", "2D", False, Suit.DIAMONDS, MINOR),
     ("1D 1H", "3D", False, Suit.DIAMONDS, MINOR),
@@ -93,19 +92,35 @@ def test_what_responder_sets_up_over_an_overcall(auction, call, forcing, trump, 
     details = bidding_state(game).choices()[parse_call(call)]
     properties = details.properties
     assert details.partner_bids() is answers
-    assert (properties.forcing_1_round, properties.trump_suit) == (forcing, trump)
+    shown = properties and (properties.forcing_1_round, properties.trump_suit)
+    assert (shown or (False, None)) == (forcing, trump)
 
 
-@pytest.mark.parametrize("auction, table", [
-    ("1C 1H", "responder overcalled"),
-    ("1C 7S", "responder overcalled"),
-    ("1C 2C", None),
-    ("1C 1NT", None),
+@pytest.mark.parametrize("auction, general", [
+    ("1C 1H", False),
+    ("1C 5D", False),
+    ("1C 6H", False),
+    ("1C 7S", False),
+    ("1C 2C", True),
+    ("1C 1NT", True),
 ])
-def test_table_over_an_overcall(auction, table):
+def test_general_bidding_over_some_overcalls(auction, general):
     game = Game()
     game.auction.parse(auction)
-    assert bidding_state(game).choices().table == table
+    answers = bidding_state(game).choices()[parse_call("Pass")].partner_bids()
+    assert (answers is not rebids.responder_passed_in_competition) == general
+
+
+@pytest.mark.parametrize("hand, call", [
+    ("Q4.K73.AQJ85.J92", "2D"),  # The longer; C# passes.
+    ("Q4.AQJ85.K732.J9", "2H"),
+    ("Q4.KQ73.AQJ85.92", "2D"),
+    ("4.KQ732.AQJ85.92", "2H"),
+    ("Q4.KQ73.AQJ8.J92", "2D"),
+    ("Q4.KQ73.AQJ.J952", "2H"),
+])
+def test_new_suit_after_an_overcall(hand, call):
+    assert suggest_bid(f"N:- - {hand} -", "None", "1S 2C") == call
 
 
 @pytest.mark.parametrize("south, calls", [

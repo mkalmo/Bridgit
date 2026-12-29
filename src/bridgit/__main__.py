@@ -145,7 +145,7 @@ def main(argv=None):
     bid.add_argument("--vulnerable", default=str(Vulnerable.NONE),
                      choices=[str(v) for v in Vulnerable])
     bid.add_argument("--system", default=DEFAULT, choices=NAMES,
-                     help="what all four players bid; LC-Basic is 2/1, yaml-pilot has only some rules")
+                     help="the bidding system of all four players")
     bid.set_defaults(run=_bid)
 
     batch = commands.add_parser("batch", help="deals as JSON lines in, auctions out")

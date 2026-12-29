@@ -70,7 +70,7 @@ WEAK_TWO = "N:KQJ985.72.954.62 - - -"
 
 
 @pytest.mark.parametrize("args, call", [
-    ([], "2S"), (["--system", "LC-Basic"], "2S"), (["--system", "yaml-pilot"], "Pass"),
+    ([], "2S"), (["--system", "2-over-1"], "2S"),
 ])
 def test_bid_with_a_system(capsys, args, call):
     assert main(["bid", "--deal", WEAK_TWO, *args]) == 0
@@ -85,9 +85,9 @@ def test_bid_rejects_an_unknown_system():
 def test_batch_with_a_system_for_each_deal(monkeypatch, capsys):
     status, results = batch(monkeypatch, capsys, *(
         json.dumps({"deal": WEAK_TWO, "system": system})
-        for system in (None, "LC-Basic", "yaml-pilot", "Acol")
+        for system in (None, "2-over-1", "Acol")
     ))
 
     assert status == 1
-    assert [r["calls"][0]["call"] for r in results[:3]] == ["2S", "2S", "Pass"]
-    assert "Unknown bidding system Acol" in results[3]["error"]
+    assert [r["calls"][0]["call"] for r in results[:2]] == ["2S", "2S"]
+    assert "Unknown bidding system Acol" in results[2]["error"]

@@ -2,12 +2,11 @@
 
 from importlib import import_module
 
-DEFAULT = "LC-Basic"
+DEFAULT = "2-over-1"
 
 # Name -> the module that has it as SYSTEM.
 _MODULES = {
     DEFAULT: "two_over_one",
-    "yaml-pilot": "yaml_pilot",
 }
 
 NAMES = tuple(_MODULES)

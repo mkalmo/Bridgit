@@ -3,7 +3,7 @@
     python tools/game_rate.py --points 25-28              # no 8-card major fit
     python tools/game_rate.py --points 23-24 --major-fit
     python tools/game_rate.py --points 25-28 --opponents --misses 20
-    python tools/game_rate.py --points 25-28 --system yaml-pilot
+    python tools/game_rate.py --points 25-28 --system 2-over-1
 
 Points are high cards; --length adds a point for each card after the fourth in a suit.
 """
