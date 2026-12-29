@@ -1,0 +1,53 @@
+# Bridgit
+
+A rule-based bridge bidder in pure Python (3.12+, no runtime dependencies).
+
+**Current goal:** add a second system, Rannaruutu, in `src/bridgit/systems/rannaruutu/`.
+`Rannaruutu.md` defines it. 2/1 must not change. `PLAN.md` has the steps and the progress: read it
+first, and update it when a task is done.
+
+## Saving context
+
+- Do not read the whole repo. Use the map below and open only what the task needs.
+- Search before reading, and read parts of the long files (`rebids.py`, `responses.py`, `notrump.py`).
+- Do not print `data/`, `tests/**/data/` or the PBN files in `tests/pbn/files/`.
+- Do not read deleted files from git history.
+
+## Map of `src/bridgit/`
+
+Each layer depends only on the ones above it.
+
+| Path | Contents |
+|---|---|
+| `model/` | Cards, calls, hands, contract legality, deals, PBN |
+| `inference/` | `HandSummary`: what is known about a hand, as ranges. `evaluate(hand)` fills one exactly |
+| `constraints/` | Words for rules: `points.py`, `shape.py`, `quality.py`, `pair.py` (fit, pair points), `key_cards.py`, `auction_facts.py` (seat, jumps, vulnerability, new suit) |
+| `engine/` | `rules.py` (`shows`, `properties`), `choices.py` (`PositionCalls`, `partner_bids`), `position.py` (a seat), `pair.py`, `bidding_state.py` |
+| `systems/__init__.py` | Registry: system name -> module with `SYSTEM` |
+| `systems/two_over_one/` | The 2/1 rules; `opening.py` is a good first example, `compete.py` is the fallback |
+| `api.py`, `__main__.py` | `suggest_bid`, `bid_deal`; the commands `bid` and `batch` |
+
+## How rules work
+
+- A system has `get_position_calls(ps)`, used when partner's last call set up nothing special.
+- `shows(call, *constraints)` is one rule. Order is priority: the first rule the hand fits wins.
+- A call defined in one rule list is closed to later lists. Properties hold only for their own list.
+- What a call shows is only what all its rules have in common.
+- `partner_bids(call, factory)`: the factory returns rules, used if the next opponent passes or
+  doubles. `partner_choices(call, factory)`: it returns `PositionCalls` and is always used.
+- `points()` counts length, `dummy_points()` counts shortness, `high_card_points()` neither.
+  `pair_points()` counts length or shortness too.
+- `forcing_to_game` is only recorded. The rules themselves must not pass below game.
+- If no rule fits, the hand passes.
+
+## Conventions
+
+- Rules are written in Python, not YAML.
+- Commit on `main`, without branches.
+- Rannaruutu counts high card points only, and a hand with a five-card major is not balanced.
+
+## Tests
+
+    .venv/bin/pytest -q                                   # everything, about 30 s
+    .venv/bin/pytest -q tests/unit/test_two_over_one.py   # one file
+    .venv/bin/python -m bridgit bid --deal "N:... ... ... ..." --system 2-over-1

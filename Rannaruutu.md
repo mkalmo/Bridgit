@@ -5,7 +5,7 @@ name of the system: a strong 1♣ with a limited, catch-all 1♦, close to Preci
 
 The source has a few errors, probably from text conversion. They are corrected here and marked
 **[n]**; see [Corrections](#corrections). Rules are translated as written, even where they are
-incomplete; [RANNARUUTU_PLAN.md](RANNARUUT_PLAN.md) lists what is missing.
+incomplete.
 Points are high card points only; length does not count. A hand with a five-card major is not
 "balanced" in this system, also with 5-3-3-2 shape, so with 17 points it opens 1♣.
 
@@ -159,12 +159,6 @@ A new suit at the two level is not forcing, and at the three level it is forcing
 ### After a three-level suit opening
 
 A new suit is invitational; opener may pass with a minimum and no fit.
-
-### After 3NT
-
-- 4♣ = pass or correct.
-- 4♦ asks for shortness: 4♥/♠ = shortness in the suit bid, 4NT = 7-2-2-2, and 5♣/♦ shows shortness
-  in the unbid minor.
 
 ## Defensive bidding
 

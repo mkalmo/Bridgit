@@ -5,7 +5,7 @@ Bridgit is a bot for bidding bridge hands. It has a basic 2/1 system, a subset o
 [convention card](ConventionCard.md). It needs Python 3.12 or later.
 
 This is a Python port of the C# library by [Ralph Lipe](https://github.com/RalphLipe), developed
-in collaboration with Trickster Cards. [PLAN.md](PLAN.md) describes the port.
+in collaboration with Trickster Cards.
 
 ## Command line
 
