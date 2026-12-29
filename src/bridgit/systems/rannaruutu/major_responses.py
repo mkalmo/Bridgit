@@ -10,6 +10,7 @@ from bridgit.engine import partner_bids, shows
 from bridgit.model import PASS, SUITS, Bid, Strain
 
 from . import drury, major_rebids
+from .cue_bids import interest, slam_tries
 from .fallback import slams
 from .partnership import accepts, forcing, to_play
 
@@ -136,7 +137,6 @@ def _after_raise(major, ps):
 
 def _after_2nt(major, ps):
     three, four = Bid(3, major), Bid(4, major)
-    forward = partial(_after_maximum, major)
     rules = [
         partner_bids(three, partial(_after_minimum, major)),
         shows(three, MINIMUM),
@@ -144,7 +144,8 @@ def _after_2nt(major, ps):
     for suit in _others(major):
         bid = _splinter(major, suit)
         rules += [
-            forcing(bid, forward, to_game=True, convention="Autosplinter"),
+            forcing(bid, partial(_after_maximum, major, (suit,)), to_game=True,
+                    convention="Autosplinter"),
             shows(bid, MAXIMUM, shape(major, 6, 13), shape(0, 1)),
         ]
     # Over 1H, 3S is the autosplinter, so opener can not show spades.
@@ -152,17 +153,22 @@ def _after_2nt(major, ps):
         if suit < major:
             bid = Bid(3, suit)
             rules += [
-                forcing(bid, forward, to_game=True), shows(bid, MAXIMUM, shape(4, 8)),
+                forcing(bid, partial(_after_maximum, major, ()), to_game=True),
+                shows(bid, MAXIMUM, shape(4, 8)),
             ]
     return [*rules, shows(four, MAXIMUM)]
 
 
 def _after_minimum(major, ps):
-    return [*slams(ps), shows(Bid(4, major), high_card_points(13, 40)), shows(PASS)]
+    return [
+        *slam_tries(ps, major, interest(ps)),
+        shows(Bid(4, major), high_card_points(13, 40)),
+        shows(PASS),
+    ]
 
 
-def _after_maximum(major, ps):
-    return [*slams(ps), shows(Bid(4, major))]
+def _after_maximum(major, controls, ps):
+    return [*slam_tries(ps, major, interest(ps), controls), shows(Bid(4, major))]
 
 
 def _after_strong_jump(major, suit, ps):

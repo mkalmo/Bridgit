@@ -353,7 +353,7 @@ def test_after_one_of_a_major(auction, hand, call):
     # Game-forcing auctions.
     ("1C 1S", "K32.AKJ2.KQ32.J2", "4S"),
     ("1C 1S", "K32.AKJ2.AKQ2.J2", "2S"),
-    ("1C 1S 2S", "AQJ32.K32.K32.32", "4NT"),
+    ("1C 1S 2S", "AQJ32.K32.K32.32", "3D"),
     ("1C 1S 2S", "KQ432.K2.432.432", "4S"),
     ("1C 1S", "K2.AKJ2.KQ2.QJ32", "2H"),
     ("1C 1S", "K2.AK2.KQ32.K432", "1NT"),
@@ -788,7 +788,7 @@ def test_contested_auctions():
 @pytest.mark.parametrize("auction, hand, call", [
     # The ask: from 31 points together, with a major that both have shown or partner just bid.
     ("1S Pass 2NT Pass 3S Pass", "KQ32.AK2.AK32.K2", "4NT"),
-    ("1S Pass 2NT Pass 3S Pass", "KQ32.AK2.A432.K2", "4S"),
+    ("1S Pass 2NT Pass 3S Pass", "KQ32.AK2.A432.K2", "4C"),
     ("1C Pass 1S Pass", "KQ2.AKQ2.AK2.K32", "4NT"),
     # The answers.
     ("1S Pass 2NT Pass 3S Pass 4NT Pass", "QJ432.KQ2.KQ3.32", "5C"),
@@ -858,4 +858,34 @@ def test_key_cards(auction, hand, call):
     ("1NT 4C 4S 4NT", "A432.A32.KQ2.K32", "Pass"),
 ])
 def test_gerber(auction, hand, call):
+    assert _bid(hand, _uncontested(auction)) == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # The first one needs a possible slam, and shows the cheapest control.
+    ("1S 2NT 3S", "KQ32.K32.K432.K2", "4S"),
+    ("1S 2NT 3S", "KQ32.AK2.AQ32.32", "4D"),
+    ("1S 2NT 3S", "AKQ2.AQ32.QJ32.2", "4C"),
+    ("1H 2NT 3H", "K2.KQ32.AK32.K32", "3S"),
+    ("1S 2NT 3C", "KQ32.K32.A432.32", "4S"),
+    ("1S 2NT 3C", "KQ32.K32.A432.K2", "3D"),
+    # 4NT needs a control in every suit.
+    ("1S 2NT 3S", "AKQ2.AKQ.J32.K32", "4C"),
+    # Partner shows a control too, or bids game if there is none or a suit is open.
+    ("1S 2NT 3S 4C", "AJ432.K32.K32.32", "4D"),
+    ("1S 2NT 3S 4C", "AJ432.K32.QJ2.32", "4H"),
+    ("1S 2NT 3S 4C", "AKJ32.Q32.Q32.32", "4S"),
+    ("1S 2NT 3S 4D", "AKJ32.K32.32.432", "4S"),
+    ("1S 2NT 3S 4D", "AJ432.KQ2.432.K2", "4NT"),
+    # With 31 points and every suit controlled either of them asks.
+    ("1S 2NT 3S 4C 4H", "KQ32.AK2.32.AKQ2", "4S"),
+    ("1S 2NT 3S 4C 4D", "KQ32.AK2.32.AKQ2", "4NT"),
+    ("1S 2NT 3S 4C 4S", "AKQ2.AKQ.J32.K32", "Pass"),
+    # Spades could not be shown below game.
+    ("1H 2NT 4C 4D", "AK93.KJ9652.Q4.J", "4H"),
+    ("1H 2NT 4C 4D 4H", "86.A84.AKJ87.AK8", "4NT"),
+    # After 1C.
+    ("1C 1S 2S", "KQ432.A32.K32.32", "3D"),
+])
+def test_cue_bids(auction, hand, call):
     assert _bid(hand, _uncontested(auction)) == call

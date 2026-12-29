@@ -68,6 +68,7 @@ The engine only records a game force, so the rules must not pass below game.
 
 - [x] RKCB with this system's answers, and Gerber over 1NT
 - [x] The queen ask, DOPI and ROPI. The user does not want the king ask, Exclusion or Josephine
+- [x] Cue bids after 1M-2NT, and in a game force once a major is agreed
 
 ## Decisions
 
@@ -170,6 +171,16 @@ The engine only records a game force, so the rules must not pass below game.
   is a minor. Without such a suit 1NT-4NT and 1NT-6NT are on points.
 - Slams in no-trump and the minors, after Stayman or a transfer, and where 4NT would not be RKCB,
   are still bid on points alone (33+).
+- Cue bids (`cue_bids.py`) show the ace, king, a singleton or a void, the cheapest first, so a
+  skipped suit has no control. They are used below game after 1M-2NT and opener's answer, and in a
+  game force after 1C when partner has just agreed a major. An autosplinter shows a control, a
+  natural suit does not.
+- The first cue bid needs 31 points opposite partner's maximum: 18+ after 1M-2NT-3M and 15+ after
+  opener's other answers. After 1C it also needs three points extra. Partner then always shows a
+  control below game, without extra points.
+- In these auctions 4NT needs a control in every side suit, by either hand, and 31 points. A hand
+  that can not control a suit partner skipped bids game. A suit there was no room to show is not
+  held to be open. There are no cue bids above game, or after splinters.
 - DOPI and ROPI: double or redouble = 0 or 3, pass = 1 or 4, and the next two steps are 2 without
   and with the queen. There is no queen ask after them. Without a slam the asker doubles their bid
   or leaves partner's double in. Over 5NT and higher DOPI is not used.

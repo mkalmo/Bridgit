@@ -1,7 +1,7 @@
 """Natural bidding in a game-forcing auction, for either partner and any round.
 
 A fit or no-trump is bid to game at once with a minimum, and slowly with three or more points
-extra. A slam in a major is bid with the key card ask, others on points. No bid here is above 3NT unless it is game, so 3NT is always
+extra. Once a major is agreed new suits are cue bids. A slam in a major is bid with the key card ask, others on points. No bid here is above 3NT unless it is game, so 3NT is always
 there for a hand with nothing else to say.
 """
 
@@ -9,6 +9,7 @@ from bridgit.constraints import NOT_BALANCED, OPPS_STOPPED, high_card_points, sh
 from bridgit.engine import partner_bids, shows
 from bridgit.model import PASS, SUITS, Bid, Strain
 
+from .cue_bids import interest, slam_tries
 from .fallback import MAJORS, MINORS, SLAM, in_game
 from .partnership import accepts, fit, forcing, together
 from .slam import key_card_suit, major_slam
@@ -23,6 +24,14 @@ SLAM_INVITE = 31
 def game_force(ps):
     if in_game(ps):
         return _above_game(ps)
+    major = _agreed_major(ps)
+    low, high = _points(ps)
+    if major is not None and high > NEGATIVE:
+        return [
+            partner_bids(game_force),
+            *slam_tries(ps, major, interest(ps, low + EXTRA)),
+            shows(Bid(4, major)),
+        ]
     return [
         partner_bids(game_force),
         *(forcing(Bid(level, strain), game_force, to_game=True)
@@ -32,6 +41,15 @@ def game_force(ps):
         *new_suits(ps),
         *_notrump_or_ask(ps),
     ]
+
+
+def _agreed_major(ps):
+    """The major that partner has just raised, or bid with a known fit."""
+    bid = ps.partner.bid
+    if bid is None or bid != ps.contract.bid or bid.suit not in MAJORS:
+        return None
+    known = _cards(ps, bid.suit)[0] + _cards(ps.partner, bid.suit)[0]
+    return bid.suit if known >= 8 else None
 
 
 def _cards(ps, suit):
