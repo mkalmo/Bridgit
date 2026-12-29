@@ -796,8 +796,29 @@ def test_contested_auctions():
     ("1S Pass 2NT Pass 3S Pass 4NT Pass", "KJ432.KQ2.KQ3.32", "5D"),
     ("1S Pass 2NT Pass 3S Pass 4NT Pass", "AJ432.A32.Q32.J2", "5H"),
     ("1S Pass 2NT Pass 3S Pass 4NT Pass", "AQ432.A32.J32.J2", "5S"),
-    # A double changes nothing.
-    ("1S Pass 2NT Pass 3S Pass 4NT X", "AQ432.A32.J32.J2", "5S"),
+    # ROPI and DOPI.
+    ("1S Pass 2NT Pass 3S Pass 4NT X", "QJ432.KQ2.KQ3.32", "XX"),
+    ("1S Pass 2NT Pass 3S Pass 4NT X", "KJ432.KQ2.KQ3.32", "Pass"),
+    ("1S Pass 2NT Pass 3S Pass 4NT X", "AJ432.A32.Q32.J2", "5C"),
+    ("1S Pass 2NT Pass 3S Pass 4NT X", "AQ432.A32.J32.J2", "5D"),
+    ("1S Pass 2NT Pass 3S Pass 4NT X Pass Pass", "KQ92.AKQ.KQJ.Q32", "5S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT X Pass Pass", "AQ32.AK2.AQ32.Q2", "6S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT 5D", "QJ432.KQ2.KQ3.32", "X"),
+    ("1S Pass 2NT Pass 3S Pass 4NT 5D", "KJ432.KQ2.KQ3.32", "Pass"),
+    ("1S Pass 2NT Pass 3S Pass 4NT 5D", "AJ432.A32.Q32.J2", "5H"),
+    ("1S Pass 2NT Pass 3S Pass 4NT 5D", "AQ432.A32.J32.J2", "5S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT 5D Pass Pass", "KQ92.AKQ.KQJ.Q32", "X"),
+    ("1S Pass 2NT Pass 3S Pass 4NT 5D Pass Pass", "AQ32.AK2.AQ32.Q2", "6S"),
+    # The queen ask, with four key cards.
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "AJ32.AK2.AQ32.Q2", "5H"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass 5H Pass", "KJ432.KQ2.KJ3.32", "5S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass 5H Pass", "KQ432.KQ2.K43.32", "5NT"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass 5H Pass 5S Pass", "AJ32.AK2.AQ32.Q2", "Pass"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass 5H Pass 5NT Pass", "AJ32.AK2.AQ32.Q2", "6S"),
+    ("1H Pass 2NT Pass 3H Pass 4NT Pass 5C Pass", "AK2.AK32.AKJ.432", "5D"),
+    ("1H Pass 2NT Pass 3H Pass 4NT Pass 5C Pass 5D Pass 5H Pass", "AK2.AK32.AKJ.432", "Pass"),
+    # Over 5D there is no room to ask below five hearts.
+    ("1H Pass 2NT Pass 3H Pass 4NT Pass 5D Pass", "AK2.AJ32.AQ32.Q2", "6H"),
     # Two key cards missing, or one and the queen.
     ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "KQ92.AKQ.KQJ.Q32", "5S"),
     ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "AQ32.AK2.AQ32.Q2", "6S"),
@@ -808,7 +829,8 @@ def test_contested_auctions():
     ("1H Pass 2NT Pass 3H Pass 4NT Pass 5H Pass", "AK2.J932.KQJ.KQ2", "Pass"),
     # All five and the queen, with 37 points.
     ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "AQ32.AKQ.AKQ2.A2", "7S"),
-    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "AJ32.AKQ.AKQ2.A2", "6S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "AJ32.AKQ.AKQ2.A2", "5H"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass 5H Pass 5NT Pass", "AJ32.AKQ.AKQ2.A2", "7S"),
     ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass 5S Pass", "KJ432.KQ2.KQ3.32", "Pass"),
     ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass 6S Pass", "KJ432.KQ2.KQ3.32", "Pass"),
 ])

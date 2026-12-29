@@ -8,8 +8,8 @@ always knows which of the two numbers an answer means.
 from functools import partial
 
 from bridgit.constraints import KeyCards, aces, high_card_points, pair_aces, pair_key_cards, shape
-from bridgit.engine import partner_bids, shows
-from bridgit.model import PASS, SUITS, Bid, Strain
+from bridgit.engine import PositionCalls, partner_bids, properties, shows
+from bridgit.model import DOUBLE, PASS, REDOUBLE, SUITS, Bid, Strain
 
 from .partnership import fit, forcing, to_play, together
 
@@ -45,38 +45,84 @@ def major_slam(ps, major):
     ask, support = Bid(4, NT), fit(ps, major)
     if major is key_card_suit(ps) and ps.is_valid_next_call(ask):
         return [
-            forcing(ask, partial(_key_card_answers, major), trump=major, convention="RKCB"),
+            properties(ask, partial(_answer_key_cards, major), forcing_1_round=True, trump=major,
+                       convention="RKCB"),
             shows(ask, together(ps, ASK), support),
         ]
     return [shows(Bid(6, major), together(ps, SLAM), support)]
 
 
-def _key_card_answers(trumps, ps):
-    answers = [Bid(5, suit) for suit in SUITS]
-    clubs, diamonds, hearts, spades = answers
-    return [
-        *(partner_bids(bid, partial(_after_key_cards, trumps)) for bid in answers),
-        shows(clubs, KeyCards(trumps, None, 0, 3)),
-        shows(diamonds, KeyCards(trumps, None, 1, 4)),
-        shows(hearts, KeyCards(trumps, False, 2, 5)),
-        shows(spades, KeyCards(trumps, True, 2, 5)),
-    ]
+def _answer_key_cards(trumps, ps):
+    """If they bid or double, the first two answers are DOPI or ROPI. Over 5NT and higher there is
+    no room for the others."""
+    theirs = ps.rho.bid
+    if theirs is not None and theirs > Bid(5, SPADES):
+        return ps.pair_state.system.get_position_calls(ps)
+    if theirs is not None:
+        answers = [DOUBLE, PASS, *_steps(theirs, 2)]
+    elif ps.rho.doubled:
+        answers = [REDOUBLE, PASS, *_steps(Bid(4, NT), 2)]
+    else:
+        answers = _steps(Bid(4, NT), 4)
+    asks = theirs is None and not ps.rho.doubled
+    after = partial(_after_key_cards, trumps, asks)
+    zero, one, two, two_and_queen = answers
+    return PositionCalls(ps).add_rules([
+        *(partner_bids(call, after) for call in answers),
+        shows(zero, KeyCards(trumps, None, 0, 3)),
+        shows(one, KeyCards(trumps, None, 1, 4)),
+        shows(two, KeyCards(trumps, False, 2, 5)),
+        shows(two_and_queen, KeyCards(trumps, True, 2, 5)),
+    ])
 
 
-def _after_key_cards(trumps, ps):
-    """A small slam needs four key cards and the queen, or all five. After 5C and 5D the queen
-    can be missing without the asker knowing it."""
+def _steps(bid, count):
+    """The next bids above this one."""
+    strains = (*SUITS, NT)
+    first = (bid.level - 1) * 5 + strains.index(bid.strain) + 1
+    return [Bid(n // 5 + 1, strains[n % 5]) for n in range(first, first + count)]
+
+
+def _after_key_cards(trumps, asks, ps):
+    """A small slam needs four key cards and the queen, or all five. If the queen can be missing
+    and there is no room to ask, it is hoped for. `asks` is whether there is a queen ask."""
     five, six, seven = (Bid(level, trumps) for level in (5, 6, 7))
-    queen = []
-    if not ps.partner.public_summary.suits[trumps].have_queen:
-        queen = [KeyCards(trumps, True, *range(6))]
-    return [
-        *to_play(five, six, seven),
-        shows(seven, together(ps, GRAND_SLAM), pair_key_cards(trumps, None, 5), *queen),
-        shows(six, pair_key_cards(trumps, True, 4, 5)),
-        shows(six, pair_key_cards(trumps, None, 5)),
-        *_stop(ps, five, six),
+    all_five, grand = pair_key_cards(trumps, None, 5), together(ps, GRAND_SLAM)
+    have_queen, no_queen = (KeyCards(trumps, have, *range(6)) for have in (True, False))
+    partners_queen = ps.partner.public_summary.suits[trumps].have_queen
+    rules = [
+        *to_play(DOUBLE, five, six, seven),
+        shows(seven, grand, all_five, *([] if partners_queen else [have_queen])),
     ]
+    if asks and partners_queen is None:
+        ask = next(bid for bid in _steps(ps.contract.bid, 2) if bid.suit is not trumps)
+        rules += [
+            forcing(ask, partial(_queen_answers, trumps), convention="Queen ask"),
+            shows(ask, no_queen, all_five, grand),
+        ]
+        # The answer that denies the queen must leave room to stop.
+        if _steps(ask, 1)[0] <= five:
+            rules.append(shows(ask, no_queen, pair_key_cards(trumps, None, 4)))
+    return [
+        *rules,
+        shows(six, pair_key_cards(trumps, True, 4, 5)),
+        shows(six, all_five),
+        *(_defend(ps) if ps.is_opponents_contract else _stop(ps, five, six)),
+    ]
+
+
+def _queen_answers(trumps, ps):
+    no, yes = _steps(ps.contract.bid, 2)
+    return [
+        *(partner_bids(bid, partial(_after_key_cards, trumps, False)) for bid in (no, yes)),
+        shows(no, KeyCards(trumps, False, *range(6))),
+        shows(yes, KeyCards(trumps, True, *range(6))),
+    ]
+
+
+def _defend(ps):
+    """They bid over 4NT, and there is no slam."""
+    return [shows(DOUBLE if ps.is_valid_next_call(DOUBLE) else PASS)]
 
 
 def _stop(ps, *bids):

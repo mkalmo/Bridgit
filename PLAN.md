@@ -15,9 +15,9 @@ status table, and add decisions and open questions as they come up. Commit this 
 | 3. After 1♣ | Done |
 | 4. After the other openings | Done |
 | 5. Competitive bidding | Done |
-| 6. Slam conventions | RKCB and Gerber done |
+| 6. Slam conventions | Done |
 
-**Next:** the rest of step 6. Ask the user which of those conventions are wanted.
+**Next:** nothing is planned.
 
 ## Steps
 
@@ -67,7 +67,7 @@ The engine only records a game force, so the rules must not pass below game.
 ### 6. Slam conventions
 
 - [x] RKCB with this system's answers, and Gerber over 1NT
-- [ ] The rest of the list, as wanted: the queen ask, kings, Exclusion, DOPI and ROPI, Josephine
+- [x] The queen ask, DOPI and ROPI. The user does not want the king ask, Exclusion or Josephine
 
 ## Decisions
 
@@ -162,14 +162,19 @@ The engine only records a game force, so the rules must not pass below game.
 - `partnership.py` has the shared helpers. `forcing()` marks a bid that partner must not pass.
 - 4NT is RKCB for a major that both have shown (eight cards together), or that partner's last bid
   showed with five cards. Otherwise it is an invitation as before. Rules are in `slam.py`.
-- RKCB asks from 31 points together with a fit. Six needs four key cards and the queen, or all five;
-  if the queen is not known to be missing it is bid. Seven needs all five, the queen and 37 points.
+- RKCB asks from 31 points together with a fit. Six needs four key cards and the queen, or all five.
+  If the queen can be missing the next suit that is not trumps asks for it. With hearts there is no
+  room for that over 5D, and six is bid. Seven needs all five, the queen and 37 points.
 - An answer with five key cards is the same as with two, and Gerber's with four aces as with one.
 - Gerber is 16+ points and a six-card suit. It stops in game with two aces missing, in 4NT if the suit
   is a minor. Without such a suit 1NT-4NT and 1NT-6NT are on points.
 - Slams in no-trump and the minors, after Stayman or a transfer, and where 4NT would not be RKCB,
   are still bid on points alone (33+).
-- If the opponents bid over 4NT there are no special answers yet (DOPI). A double changes nothing.
+- DOPI and ROPI: double or redouble = 0 or 3, pass = 1 or 4, and the next two steps are 2 without
+  and with the queen. There is no queen ask after them. Without a slam the asker doubles their bid
+  or leaves partner's double in. Over 5NT and higher DOPI is not used.
+  When an answer goes past five of the trump suit the pair must bid six, even with two key cards
+  missing. This is rare and left as it is.
 - Decisions about the system itself, such as 17+ points for 1♣, are in `Rannaruutu.md`.
 
 ## Open questions
