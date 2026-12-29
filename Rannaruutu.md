@@ -32,7 +32,6 @@ Signals: Lavinthal, Italian (a small odd card asks for a lead).
 | **2♦/♥/♠** | 6-10 (11) points, at least six cards (weak two) |
 | **2NT** | 6-10 (11) points, at least 5-5 in the minors |
 | **3♣/♦/♥/♠** | Preempt with a 7-card (6-card) suit |
-| **3NT** | A minor of AKQxxxx or better, with no outside control in high cards (A or K) |
 
 In third seat, on general principles, openings may be a point or a card weaker (for example a weak
 two with a five-card suit).
