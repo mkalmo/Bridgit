@@ -38,7 +38,9 @@ ACCEPTS = high_card_points(ACCEPT, 16)
 # Responder.
 WEAK = high_card_points(6, 10)
 INVITE = high_card_points(11, 12)
+INVITE_OR_BETTER = high_card_points(11, 40)
 GAME = high_card_points(13, 40)
+JUMP = high_card_points(17, 40)
 SUIT_WEAK = high_card_points(6, 9)
 SUIT_INVITE = high_card_points(10, 12)
 # Opposite a maximum.
@@ -59,8 +61,8 @@ def responses(ps):
         partner_bids(one_notrump, _after_1nt),
         partner_bids(two_notrump, _after_2nt),
         *to_play(three_notrump),
-        shows(Bid(2, SPADES), GAME, shape(5, 13), longer_or_equal_to(HEARTS)),
-        shows(Bid(2, HEARTS), GAME, shape(5, 13), longer_than(SPADES)),
+        shows(Bid(2, SPADES), JUMP, shape(5, 13), longer_or_equal_to(HEARTS)),
+        shows(Bid(2, HEARTS), JUMP, shape(5, 13), longer_than(SPADES)),
         shows(spades, high_card_points(6, 40), shape(5, 13), longer_or_equal_to(HEARTS)),
         shows(hearts, high_card_points(6, 40), shape(4, 13)),
         shows(spades, high_card_points(6, 40), shape(4, 13)),
@@ -69,17 +71,17 @@ def responses(ps):
     no_major = longest_major(3)
     for length in range(13, 4, -1):
         rules += [
-            shows(bid, GAME, shape(length), NOT_BALANCED, no_major) for bid in minor_jumps
+            shows(bid, JUMP, shape(length), NOT_BALANCED, no_major) for bid in minor_jumps
         ]
     rules += [
         shows(three_notrump, high_card_points(13, 15), BALANCED, no_major),
         shows(two_notrump, INVITE, BALANCED, no_major),
     ]
-    # What is left: 11-12 points not balanced, or 16+ balanced.
+    # What is left: 11-16 points not balanced, or 16+ balanced.
     for length in range(13, 3, -1):
         minors = (CLUBS, DIAMONDS) if length == 4 else (DIAMONDS, CLUBS)
         rules += [
-            shows(Bid(2, minor), high_card_points(11, 40), shape(length), no_major)
+            shows(Bid(2, minor), INVITE_OR_BETTER, shape(length), no_major)
             for minor in minors
         ]
     return [
@@ -146,11 +148,12 @@ def _after_raise(major, ps):
 
 
 def _own_suit(major):
-    """Responder's six cards. With the points for game the suit was bid with a jump."""
-    two, three = Bid(2, major), Bid(3, major)
+    """Responder's six cards."""
+    two, three, four = (Bid(level, major) for level in (2, 3, 4))
     return [
         *to_play(two),
-        partner_bids(three, accepts(Bid(4, major), ACCEPT)),
+        partner_bids(three, accepts(four, ACCEPT)),
+        shows(four, GAME, shape(6, 13)),
         shows(three, SUIT_INVITE, shape(6, 13)),
         shows(two, SUIT_WEAK, shape(6, 13)),
     ]
@@ -195,20 +198,22 @@ def _checkback(major):
     bid = Bid(2, CLUBS)
     return [
         forcing(bid, partial(_checkback_answers, major), convention="Checkback"),
-        shows(bid, INVITE, shape(major, 5)),
+        shows(bid, INVITE_OR_BETTER, shape(major, 5)),
     ]
 
 
 def _checkback_answers(major, ps):
-    """Responder has 11-12 points and five cards, so a maximum is enough for game."""
+    """Responder has 11-16 points and five cards, so a maximum is enough for game."""
     three, fewer = shape(major, 3), shape(major, 0, 2)
     other = SPADES if major is HEARTS else HEARTS
     no_support, same, maximum, notrump = (
         Bid(2, strain) for strain in (DIAMONDS, major, other, NT)
     )
     return [
-        forcing(no_support, lambda ps: [*to_play(Bid(2, NT)), shows(Bid(2, NT))]),
-        *to_play(same),
+        forcing(no_support, lambda ps: [
+            *to_play(Bid(2, NT)), shows(Bid(3, NT), GAME), shows(Bid(2, NT), INVITE),
+        ]),
+        partner_bids(same, accepts(Bid(4, major), 13)),
         forcing(maximum, lambda ps: [*to_play(Bid(4, major)), shows(Bid(4, major))]),
         forcing(notrump, lambda ps: [*to_play(Bid(3, NT)), shows(Bid(3, NT))]),
         shows(no_support, REFUSES, fewer),
@@ -245,7 +250,7 @@ def _after_diamond_jump(major, ps):
 
 
 def _after_minor_rebid(major, minor, ps):
-    """Opener bid 2C or 2D. The other major is artificial: 11-12 points and five cards in
+    """Opener bid 2C or 2D. The other major is artificial: 11-16 points and five cards in
     responder's own."""
     artificial = Bid(2, SPADES if major is HEARTS else HEARTS)
     two, raise_ = Bid(2, major), Bid(3, minor)
@@ -254,7 +259,7 @@ def _after_minor_rebid(major, minor, ps):
         forcing(artificial, partial(_after_artificial_major, major)),
         partner_bids(raise_, accepts(Bid(3, NT), 14)),
         *_own_suit(major),
-        shows(artificial, INVITE, shape(major, 5)),
+        shows(artificial, INVITE_OR_BETTER, shape(major, 5)),
         shows(raise_, SUIT_INVITE, NOT_BALANCED, shape(4, 13)),
         *choose_notrump(ps, INVITE, GAME, ACCEPT),
     ]
@@ -277,7 +282,9 @@ def _after_artificial_major(major, ps):
     support = shape(major, 3)
     cheapest = next(bid for level in (2, 3) if ps.is_valid_next_call(bid := Bid(level, major)))
     return [
-        *to_play(cheapest, Bid(4, major), Bid(2, NT), Bid(3, NT)),
+        *to_play(Bid(4, major), Bid(3, NT)),
+        partner_bids(cheapest, accepts(Bid(4, major), 13)),
+        partner_bids(Bid(2, NT), accepts(Bid(3, NT), 13)),
         shows(Bid(4, major), ACCEPTS, support),
         shows(cheapest, REFUSES, support),
         shows(Bid(3, NT), ACCEPTS),
@@ -320,7 +327,7 @@ def _after_2nt(ps):
     ]
 
 
-# 1D-2C and 1D-2D: 11-12 points and five cards, or 16+ and balanced.
+# 1D-2C and 1D-2D: 11-16 points and five cards, or 16+ and balanced.
 
 
 def _after_minor(minor, ps):

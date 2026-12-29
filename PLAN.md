@@ -106,11 +106,12 @@ The engine only records a game force, so the rules must not pass below game.
 - After a game force `game_force.py` bids for both: a fit or no-trump is bid to game at once with a
   minimum, and slowly with three or more points extra. 4NT without a fit invites a slam.
 - Third seat: a 10-point hand with five clubs passes, because it would often have no rebid after 1♦.
-- After 1♦: a four-card major comes before a minor. The strong jumps are 13+ points, so 1♦-1M with
-  13+ is exactly four cards. 2♣/♦ is 11-12 not balanced, or 16+ balanced. 3NT is 13-15 balanced.
+- After 1♦: a four-card major comes before a minor. The strong jumps are 17+ points, so 1♦-1M with
+  17+ is exactly four cards. 2♣/♦ is 11-16 not balanced, or 16+ balanced. 3NT is 13-15 balanced.
   With 0-5 points responder passes, whatever the diamonds.
 - After 1♦-1M: a raise has four cards. 1NT is 10-14 balanced; 2♣ has four diamonds too.
-- Checkback after 1♦ is 11-12 points and five cards, and opener's maximum is 13+, enough for game.
+- Checkback after 1♦ is 11-16 points and five cards. Opener's maximum is 13+, enough for game, and
+  over a minimum responder bids game with 13+.
   After 1♦-1M-2♣/♦, two of the other major says the same, and is artificial.
 - After 2♣: 2♥/♠ is 6-10 with five cards. 3♥/♠ is 13+ with five or 11+ with six, and forcing to
   game. 2NT is 11-12 balanced without a four-card major. 3♣ is 8-10 with three clubs. Every other
