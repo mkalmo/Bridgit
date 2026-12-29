@@ -16,6 +16,7 @@ from bridgit.engine import Role, shows
 from bridgit.model import PASS, SUITS, Bid, Strain, Suit
 
 from .partnership import fit, together
+from .slam import SLAM, key_card_suit, major_slam
 
 NT = Strain.NOTRUMP
 MINORS = (Suit.CLUBS, Suit.DIAMONDS)
@@ -28,7 +29,6 @@ RAISE_TO_3 = (21, 24)
 TWO_NOTRUMP = (23, 24)
 GAME = (25, 32)
 MINOR_GAME = (28, 32)
-SLAM = (33, 40)
 
 
 def natural_bids(ps):
@@ -61,14 +61,14 @@ def _raised_suit(ps):
 
 
 def slams(ps):
-    """Small slams on points and a known fit alone. Other rule lists use them too."""
+    """The key card ask, and small slams on points alone. Other rule lists use them too."""
     bid = ps.contract.bid
     if bid is not None and bid.level >= 6 and not ps.is_opponents_contract:
         return []
-    points = together(ps, SLAM)
-    rules = [shows(Bid(6, s), points, fit(ps, s)) for s in MAJORS]
-    rules.append(shows(Bid(6, NT), points, OPPS_STOPPED))
-    return rules
+    asked = key_card_suit(ps)
+    majors = sorted(MAJORS, key=lambda s: s is not asked)
+    rules = [rule for major in majors for rule in major_slam(ps, major)]
+    return [*rules, shows(Bid(6, NT), together(ps, SLAM), OPPS_STOPPED)]
 
 
 def games_and_raises(ps):

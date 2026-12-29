@@ -1,7 +1,7 @@
 """Natural bidding in a game-forcing auction, for either partner and any round.
 
 A fit or no-trump is bid to game at once with a minimum, and slowly with three or more points
-extra. Slams are bid on points. No bid here is above 3NT unless it is game, so 3NT is always
+extra. A slam in a major is bid with the key card ask, others on points. No bid here is above 3NT unless it is game, so 3NT is always
 there for a hand with nothing else to say.
 """
 
@@ -11,6 +11,7 @@ from bridgit.model import PASS, SUITS, Bid, Strain
 
 from .fallback import MAJORS, MINORS, SLAM, in_game
 from .partnership import accepts, fit, forcing, together
+from .slam import key_card_suit, major_slam
 
 NT = Strain.NOTRUMP
 
@@ -79,7 +80,7 @@ def major_fits(ps, forced=True):
             if ps.contract.bid.suit is not major or ps.contract.bid.level == 1:
                 rules.append(shows(Bid(2, major), together(ps, (19, 21)), support))
             continue
-        rules.append(_slam(ps, major, support))
+        rules += major_slam(ps, major)
         minimum, extra = _minimum_and_extra(ps)
         if slow is None:
             rules.append(shows(game, support))
@@ -144,10 +145,11 @@ def _slams_without_major(ps):
 
 
 def slam_invite(ps):
-    """4NT, if partner has limited the hand and can have enough for a slam."""
+    """4NT, if partner has limited the hand and can have enough for a slam, and it does not ask
+    for key cards."""
     low, high = _points(ps.partner)
     least, most = max(SLAM_INVITE - low, SLAM[0] - high), SLAM[0] - 1 - low
-    if high == 40 or least > most:
+    if high == 40 or least > most or key_card_suit(ps) is not None:
         return []
     return [shows(Bid(4, NT), high_card_points(least, most))]
 
@@ -172,7 +174,9 @@ def choose_notrump(ps, invite, game, accept):
     """2NT and 3NT by a hand that has no fit, without a game force. Opener goes on over 2NT
     with `accept` points. Without `invite` there is no 2NT."""
     two, three, four = (Bid(level, NT) for level in (2, 3, 4))
-    rules = [partner_bids(four, game_force), *slam_invite(ps), shows(three, game)]
+    rules = [shows(three, game)]
+    if slam := slam_invite(ps):
+        rules = [partner_bids(four, game_force), *slam, *rules]
     if invite is not None:
         rules += [partner_bids(two, accepts(three, accept)), shows(two, invite)]
     return rules
@@ -182,10 +186,9 @@ def _above_game(ps):
     if ps.contract.bid.level >= 6:
         return [shows(PASS)]
     rules = [partner_bids(game_force)]
-    rules += [
-        _slam(ps, major, fit(ps, major))
-        for major in MAJORS if _cards(ps.partner, major)[0] >= 2
-    ]
+    for major in MAJORS:
+        if _cards(ps.partner, major)[0] >= 2:
+            rules += major_slam(ps, major)
     rules += _slams_without_major(ps)
     if ps.contract.bid == Bid(3, NT):
         for major in MAJORS:

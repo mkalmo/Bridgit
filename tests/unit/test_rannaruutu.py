@@ -353,7 +353,7 @@ def test_after_one_of_a_major(auction, hand, call):
     # Game-forcing auctions.
     ("1C 1S", "K32.AKJ2.KQ32.J2", "4S"),
     ("1C 1S", "K32.AKJ2.AKQ2.J2", "2S"),
-    ("1C 1S 2S", "AQJ32.K32.K32.32", "6S"),
+    ("1C 1S 2S", "AQJ32.K32.K32.32", "4NT"),
     ("1C 1S 2S", "KQ432.K2.432.432", "4S"),
     ("1C 1S", "K2.AKJ2.KQ2.QJ32", "2H"),
     ("1C 1S", "K2.AK2.KQ32.K432", "1NT"),
@@ -362,7 +362,7 @@ def test_after_one_of_a_major(auction, hand, call):
     ("1C 1NT", "AK432.KQ2.K32.A2", "2S"),
     ("1C 1NT 2C", "K432.K32.A32.432", "2S"),
     ("1C 1NT 2C 2S", "AK32.KQ2.K32.A32", "4S"),
-    ("1C 1NT 2C 2S 4S", "QJ32.A32.AQ4.KJ2", "6S"),
+    ("1C 1NT 2C 2S 4S", "QJ32.A32.AQ4.KJ2", "4NT"),
     ("1C 1NT 2C 2D", "AK32.KQ2.K32.A32", "3NT"),
     ("1C 2NT", "AK2.KQ2.K432.AK2", "6NT"),
     ("1C 2NT", "AK2.KQ2.K432.A32", "3NT"),
@@ -783,3 +783,57 @@ def test_contested_auctions():
             if ps.pair_state.forced_to_game and contract.is_ours(ps.direction):
                 assert _is_game(contract.bid), (game.deal.to_pbn(game.dealer), calls)
     assert contested > 1500
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # The ask: from 31 points together, with a major that both have shown or partner just bid.
+    ("1S Pass 2NT Pass 3S Pass", "KQ32.AK2.AK32.K2", "4NT"),
+    ("1S Pass 2NT Pass 3S Pass", "KQ32.AK2.A432.K2", "4S"),
+    ("1C Pass 1S Pass", "KQ2.AKQ2.AK2.K32", "4NT"),
+    # The answers.
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass", "QJ432.KQ2.KQ3.32", "5C"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass", "AK432.A32.432.J2", "5C"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass", "KJ432.KQ2.KQ3.32", "5D"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass", "AJ432.A32.Q32.J2", "5H"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass", "AQ432.A32.J32.J2", "5S"),
+    # A double changes nothing.
+    ("1S Pass 2NT Pass 3S Pass 4NT X", "AQ432.A32.J32.J2", "5S"),
+    # Two key cards missing, or one and the queen.
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "KQ92.AKQ.KQJ.Q32", "5S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "AQ32.AK2.AQ32.Q2", "6S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5H Pass", "K932.AK2.KQJ2.K2", "5S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5H Pass", "KQ32.AK2.KQ32.K2", "6S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5S Pass", "J932.AKQ.KQJ.KQ2", "Pass"),
+    ("1H Pass 2NT Pass 3H Pass 4NT Pass 5H Pass", "K932.AKQ.KQJ.K32", "6H"),
+    ("1H Pass 2NT Pass 3H Pass 4NT Pass 5H Pass", "AK2.J932.KQJ.KQ2", "Pass"),
+    # All five and the queen, with 37 points.
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "AQ32.AKQ.AKQ2.A2", "7S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass", "AJ32.AKQ.AKQ2.A2", "6S"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass 5S Pass", "KJ432.KQ2.KQ3.32", "Pass"),
+    ("1S Pass 2NT Pass 3S Pass 4NT Pass 5D Pass 6S Pass", "KJ432.KQ2.KQ3.32", "Pass"),
+])
+def test_key_cards(auction, hand, call):
+    assert _bid(hand, auction) == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    ("1NT", "KQJ432.KQ2.KQ.32", "4C"),
+    ("1NT", "KQ5432.A2.K2.Q32", "2H"),
+    ("1NT", "K32.A32.KQ32.KJ2", "4NT"),
+    ("1NT 4C", "KQ32.KQ2.KQ2.Q32", "4D"),
+    ("1NT 4C", "A432.A32.A32.K32", "4D"),
+    ("1NT 4C", "A432.KQ2.KQ2.Q32", "4H"),
+    ("1NT 4C", "A432.A32.A32.A32", "4H"),
+    ("1NT 4C", "A432.A32.KQ2.K32", "4S"),
+    # To play with two aces missing.
+    ("1NT 4C 4S", "KQJ432.KQ2.KQ.32", "Pass"),
+    ("1NT 4C 4H", "AQJ432.KQ2.KQ.32", "4S"),
+    ("1NT 4C 4S", "KQ2.KQJ432.KQ.32", "5H"),
+    ("1NT 4C 4S", "KQ2.KQ.KQJ432.32", "4NT"),
+    ("1NT 4C 4S", "KQ2.KQ.AQJ432.32", "6D"),
+    ("1NT 4C 4D", "KQJ432.KQ2.KQ.32", "6S"),
+    ("1NT 4C 4S 5H", "A432.A32.KQ2.K32", "Pass"),
+    ("1NT 4C 4S 4NT", "A432.A32.KQ2.K32", "Pass"),
+])
+def test_gerber(auction, hand, call):
+    assert _bid(hand, _uncontested(auction)) == call

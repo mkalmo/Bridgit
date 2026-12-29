@@ -15,9 +15,9 @@ status table, and add decisions and open questions as they come up. Commit this 
 | 3. After 1♣ | Done |
 | 4. After the other openings | Done |
 | 5. Competitive bidding | Done |
-| 6. Slam conventions | Not started |
+| 6. Slam conventions | RKCB and Gerber done |
 
-**Next:** step 6.
+**Next:** the rest of step 6. Ask the user which of those conventions are wanted.
 
 ## Steps
 
@@ -66,7 +66,7 @@ The engine only records a game force, so the rules must not pass below game.
 
 ### 6. Slam conventions
 
-- [ ] RKCB with this system's answers, and Gerber over 1NT
+- [x] RKCB with this system's answers, and Gerber over 1NT
 - [ ] The rest of the list, as wanted: the queen ask, kings, Exclusion, DOPI and ROPI, Josephine
 
 ## Decisions
@@ -160,7 +160,16 @@ The engine only records a game force, so the rules must not pass below game.
 - The last answers set up for a call in a rule list replace the earlier ones. A call with two
   meanings must get only the answers for the meaning it has.
 - `partnership.py` has the shared helpers. `forcing()` marks a bid that partner must not pass.
-- Slams are bid on points alone (33+) until step 6.
+- 4NT is RKCB for a major that both have shown (eight cards together), or that partner's last bid
+  showed with five cards. Otherwise it is an invitation as before. Rules are in `slam.py`.
+- RKCB asks from 31 points together with a fit. Six needs four key cards and the queen, or all five;
+  if the queen is not known to be missing it is bid. Seven needs all five, the queen and 37 points.
+- An answer with five key cards is the same as with two, and Gerber's with four aces as with one.
+- Gerber is 16+ points and a six-card suit. It stops in game with two aces missing, in 4NT if the suit
+  is a minor. Without such a suit 1NT-4NT and 1NT-6NT are on points.
+- Slams in no-trump and the minors, after Stayman or a transfer, and where 4NT would not be RKCB,
+  are still bid on points alone (33+).
+- If the opponents bid over 4NT there are no special answers yet (DOPI). A double changes nothing.
 - Decisions about the system itself, such as 17+ points for 1♣, are in `Rannaruutu.md`.
 
 ## Open questions
