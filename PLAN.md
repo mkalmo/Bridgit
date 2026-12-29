@@ -113,6 +113,8 @@ The engine only records a game force, so the rules must not pass below game.
 - Checkback after 1♦ is 11-16 points and five cards. Opener's maximum is 13+, enough for game, and
   over a minimum responder bids game with 13+.
   After 1♦-1M-2♣/♦, two of the other major says the same, and is artificial.
+  After 1♦-1♠-2♣/♦-2♥ opener does not raise hearts, so a 4-4 heart fit can be lost. This is left
+  as it is unless it turns out to matter.
 - After 2♣: 2♥/♠ is 6-10 with five cards. 3♥/♠ is 13+ with five or 11+ with six, and forcing to
   game. 2NT is 11-12 balanced without a four-card major. 3♣ is 8-10 with three clubs. Every other
   hand with 11+ bids 2♦.
