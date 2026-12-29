@@ -1,5 +1,7 @@
 """The opening bids."""
 
+from functools import partial
+
 from bridgit.constraints import (
     BALANCED,
     GOOD_PLUS_SUIT,
@@ -13,7 +15,7 @@ from bridgit.constraints import (
 from bridgit.engine import PositionCalls, partner_bids, shows
 from bridgit.model import SUITS, Bid, Strain
 
-from . import major_responses, notrump, strong_club
+from . import major_responses, notrump, one_diamond, strong_club, two_clubs, weak_openings
 from .partnership import forcing
 
 CLUBS, DIAMONDS, HEARTS, SPADES = SUITS
@@ -34,6 +36,12 @@ def _opening_bids(ps):
         partner_bids(Bid(1, NT), notrump.responses),
         partner_bids(Bid(1, HEARTS), major_responses.one_heart),
         partner_bids(Bid(1, SPADES), major_responses.one_spade),
+        partner_bids(Bid(1, DIAMONDS), one_diamond.responses),
+        partner_bids(Bid(2, CLUBS), two_clubs.responses),
+        partner_bids(Bid(2, NT), weak_openings.two_notrump),
+        *(partner_bids(Bid(2, suit), partial(weak_openings.weak_two, suit))
+          for suit in SUITS[1:]),
+        *(partner_bids(Bid(3, suit), partial(weak_openings.preempt, suit)) for suit in SUITS),
         # The minimum of 2 is what a balanced hand has anyway: showing 0 would widen it.
         shows(Bid(1, NT), high_card_points(15, 17), BALANCED,
               shape(HEARTS, 2, 4), shape(SPADES, 2, 4)),
@@ -72,9 +80,9 @@ def _one_major(range_):
     ]
 
 
-def _one_diamond(range_):
+def _one_diamond(range_, clubs=5):
     """Whatever is left. It says nothing about diamonds."""
-    return [shows(Bid(1, DIAMONDS), range_, longest_major(4), shape(CLUBS, 0, 5))]
+    return [shows(Bid(1, DIAMONDS), range_, longest_major(4), shape(CLUBS, 0, clubs))]
 
 
 def _weak_openings():
@@ -88,7 +96,8 @@ def _weak_openings():
 
 def _light_openings():
     """Third seat: a point or a card weaker, but not both."""
-    return _one_major(LIGHT) + _one_diamond(LIGHT) + _weak_twos(5, 5, GOOD_PLUS_SUIT)
+    # Five clubs and a four-card major are too light for 2C, and 1D would have no good rebid.
+    return _one_major(LIGHT) + _one_diamond(LIGHT, clubs=4) + _weak_twos(5, 5, GOOD_PLUS_SUIT)
 
 
 def _weak_twos(low, high, *constraints):

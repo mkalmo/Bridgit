@@ -13,11 +13,11 @@ status table, and add decisions and open questions as they come up. Commit this 
 | 1. Openings and fallback | Done |
 | 2. After 1NT, 1♥ and 1♠ | Done |
 | 3. After 1♣ | Done |
-| 4. After the other openings | Not started |
+| 4. After the other openings | Done |
 | 5. Competitive bidding | Not started |
 | 6. Slam conventions | Not started |
 
-**Next:** step 4.
+**Next:** step 5.
 
 ## Steps
 
@@ -50,11 +50,11 @@ The engine only records a game force, so the rules must not pass below game.
 
 ### 4. After the other openings
 
-- [ ] 1♦, with checkback
-- [ ] 2♣, with the 2♦ relay
-- [ ] Weak twos, with the 2NT ask
-- [ ] 2NT and the three-level preempts
-- [ ] Tests: hands for each table, and random deals where nobody passes a forcing bid
+- [x] 1♦, with checkback
+- [x] 2♣, with the 2♦ relay
+- [x] Weak twos, with the 2NT ask
+- [x] 2NT and the three-level preempts
+- [x] Tests: hands for each table, and random deals where nobody passes a forcing bid
 
 ### 5. Competitive bidding
 
@@ -105,6 +105,22 @@ The engine only records a game force, so the rules must not pass below game.
   suit is 21+, five cards, and forcing to game.
 - After a game force `game_force.py` bids for both: a fit or no-trump is bid to game at once with a
   minimum, and slowly with three or more points extra. 4NT without a fit invites a slam.
+- Third seat: a 10-point hand with five clubs passes, because it would often have no rebid after 1♦.
+- After 1♦: a four-card major comes before a minor. The strong jumps are 13+ points, so 1♦-1M with
+  13+ is exactly four cards. 2♣/♦ is 11-12 not balanced, or 16+ balanced. 3NT is 13-15 balanced.
+  With 0-5 points responder passes, whatever the diamonds.
+- After 1♦-1M: a raise has four cards. 1NT is 10-14 balanced; 2♣ has four diamonds too.
+- Checkback after 1♦ is 11-12 points and five cards, and opener's maximum is 13+, enough for game.
+  After 1♦-1M-2♣/♦, two of the other major says the same, and is artificial.
+- After 2♣: 2♥/♠ is 6-10 with five cards. 3♥/♠ is 13+ with five or 11+ with six, and forcing to
+  game. 2NT is 11-12 balanced without a four-card major. 3♣ is 8-10 with three clubs. Every other
+  hand with 11+ bids 2♦.
+- Weak twos: opener's minimum is 6-8 and maximum 9-10; a good suit has two of the ace, king and
+  queen. 2NT is 15+, and game needs 15-17 by the answer. A new suit is 10-14 at the two level and
+  15+ at the three level, also with a jump. Raises are to play.
+- After 2NT: three of a minor is to play, five of a minor is 13+ with four cards, three of a major is
+  16+ with six cards and forcing, 3NT is 17+.
+- After a three-level preempt a new suit at the three level is 14-17 with six cards.
 - `partnership.py` has the shared helpers. `forcing()` marks a bid that partner must not pass.
 - Slams are bid on points alone (33+) until step 6.
 - Decisions about the system itself, such as 17+ points for 1♣, are in `Rannaruutu.md`.

@@ -70,6 +70,8 @@ def test_opening(hand, call):
     ("KQ432.K32.Q32.32", "1S"),
     ("K32.KQ432.Q32.32", "1H"),
     ("K432.Q32.A32.J32", "1D"),
+    # No good rebid after 1D.
+    ("3.KJ94.K84.QJ974", "Pass"),
     # A normal weak two comes before a light opening.
     ("KQJ432.32.K32.32", "2S"),
     # A five-card weak two needs a good suit and the full six points.
@@ -379,6 +381,135 @@ def test_after_one_club_doubled():
     assert _bid("432.432.432.5432", "1C X") == "1D"
 
 
+@pytest.mark.parametrize("auction, hand, call", [
+    # Responses.
+    ("1D", "J32.J32.J432.Q32", "Pass"),
+    ("1D", "K432.K432.432.32", "1H"),
+    ("1D", "KQ432.K432.32.32", "1S"),
+    ("1D", "K432.32.2.AQ5432", "1S"),
+    ("1D", "K432.A32.KQ2.A32", "1S"),
+    ("1D", "KQ432.A2.K32.K32", "2S"),
+    ("1D", "K2.32.K32.AQJ432", "3C"),
+    ("1D", "432.32.32.AKJ432", "1NT"),
+    ("1D", "K32.32.32.AKJ432", "2C"),
+    ("1D", "K32.A32.Q32.Q432", "2NT"),
+    ("1D", "K32.A32.K32.K432", "3NT"),
+    ("1D", "AK2.A32.K32.K432", "2C"),
+    # After 1D-1H and 1D-1S.
+    ("1D 1H", "K32.KQ32.A432.32", "2H"),
+    ("1D 1H", "K2.KQ32.AK432.32", "3H"),
+    ("1D 1H", "KQ32.32.A432.K32", "1S"),
+    ("1D 1H", "KQ2.32.A432.K432", "1NT"),
+    ("1D 1H", "K2.32.AK32.Q5432", "2C"),
+    ("1D 1H", "K2.32.AKJ432.K32", "3D"),
+    ("1D 1S", "2.KQ32.AK432.K32", "2H"),
+    ("1D 1S", "32.KQ32.A5432.K2", "2D"),
+    ("1D 1H 1S", "KQ32.A432.K32.32", "3S"),
+    ("1D 1H 1S", "32.K432.Q432.K32", "1NT"),
+    ("1D 1H 1S 1NT", "KQ32.2.AK432.432", "2D"),
+    ("1D 1H 1NT", "K2.KQ432.432.K32", "2C"),
+    ("1D 1H 1NT", "32.KQJ432.432.32", "2H"),
+    ("1D 1H 2C", "KQ2.KJ432.432.Q2", "2S"),
+    ("1D 1H 2C 2S", "K2.Q32.AK32.J432", "4H"),
+    ("1D 1H 2C", "432.K5432.K432.2", "2D"),
+    ("1D 1H 3H", "432.KQ32.K432.32", "Pass"),
+    ("1D 1H 3H", "432.KQ32.A432.32", "4H"),
+    # Checkback. The same major is a minimum, and the other a maximum.
+    ("1D 1H 1NT 2C", "KQ2.32.A432.K432", "2D"),
+    ("1D 1H 1NT 2C", "KQ2.432.A432.K32", "2H"),
+    ("1D 1H 1NT 2C", "KQ2.K32.A432.Q32", "2S"),
+    ("1D 1H 1NT 2C", "KQ2.K2.A432.Q432", "2NT"),
+    ("1D 1S 1NT 2C", "432.KQ2.A432.K32", "2S"),
+    ("1D 1S 1NT 2C", "K32.KQ2.A432.Q32", "2H"),
+    ("1D 1H 1S 2C", "KQ32.Q32.A5432.2", "2H"),
+    ("1D 1H 1NT 2C 2S", "K2.KQ432.432.K32", "4H"),
+    ("1D 1H 1NT 2C 2D", "K2.KQ432.432.K32", "2NT"),
+    # The rest.
+    ("1D 1NT", "K2.32.AK32.Q5432", "2C"),
+    ("1D 1NT", "KQ2.432.A432.K32", "Pass"),
+    ("1D 2NT", "KQ2.432.A432.K32", "Pass"),
+    ("1D 2NT", "KQ2.432.A432.KJ2", "3NT"),
+    ("1D 2S", "K32.K2.AJ432.Q32", "4S"),
+    ("1D 2C", "K2.32.AK432.5432", "3C"),
+    ("1D 2C 3NT", "AK2.AJ2.K32.K432", "4NT"),
+])
+def test_after_one_diamond(auction, hand, call):
+    assert _bid(hand, _uncontested(auction)) == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    ("2C", "KQ432.32.Q432.32", "2S"),
+    ("2C", "K32.A32.Q5432.K2", "2NT"),
+    ("2C", "K432.A32.Q432.K2", "2D"),
+    ("2C", "K32.A32.KQ432.K2", "2D"),
+    ("2C", "KQ432.A32.K32.K2", "3S"),
+    ("2C", "K32.32.K432.Q432", "3C"),
+    ("2C", "K32.32.K5432.432", "Pass"),
+    ("2C 2D", "K432.K2.32.AQ432", "2S"),
+    ("2C 2D", "K432.KQ32..AQ432", "2H"),
+    ("2C 2D", "K2.K32.32.AQ5432", "3C"),
+    ("2C 2D", "K2.KQ2.32.AQ5432", "2NT"),
+    ("2C 2D", "2.KQ32.K2.AQ5432", "3H"),
+    ("2C 2D", "2.32.KQ32.AK5432", "3C"),
+    ("2C 2D", "2.K2.KQ32.AK5432", "3D"),
+    ("2C 2D 2S", "K432.A32.Q432.K2", "3S"),
+    ("2C 2D 2S", "K432.A32.KQ32.K2", "4S"),
+    ("2C 2D 2S", "K32.A432.KQ32.K2", "3NT"),
+    ("2C 2D 3C", "K432.A32.Q432.K2", "Pass"),
+    ("2C 2D 3H", "K32.A432.Q432.K2", "4H"),
+    ("2C 2S", "K32.K2.K2.AQ5432", "3S"),
+    ("2C 2S", "2.K32.K32.AQ5432", "3C"),
+    ("2C 3S", "2.K32.K32.AQ5432", "3NT"),
+])
+def test_after_two_clubs(auction, hand, call):
+    assert _bid(hand, _uncontested(auction)) == call
+
+
+@pytest.mark.parametrize("auction, hand, call", [
+    # Weak twos.
+    ("2H", "AK32.K32.AQ32.32", "2NT"),
+    ("2H", "AQJ32.2.K432.Q32", "2S"),
+    ("2H", "AQJ32.2.AK32.Q32", "3S"),
+    ("2H", "K32.K32.KJ32.432", "3H"),
+    ("2H", "2.K432.KJ432.432", "4H"),
+    ("2H", "AQ32.2.KJ32.K432", "Pass"),
+    ("2H 2NT", "K2.KJ5432.432.32", "3C"),
+    ("2H 2NT", "32.KQ5432.432.Q2", "3D"),
+    ("2H 2NT", "K2.KJ5432.432.Q2", "3H"),
+    ("2H 2NT", "K2.KQ5432.432.J2", "3S"),
+    ("2H 2NT 3C", "AK32.K32.AQ32.32", "3H"),
+    ("2H 2NT 3C", "AK32.K32.AKJ2.32", "4H"),
+    ("2H 2NT 3H", "AK32.K32.AQ32.32", "4H"),
+    ("2H 2NT 3H", "AKQ2.2.AQ32.K432", "3NT"),
+    ("2D 2NT 3D", "AK32.K32.K32.A32", "3NT"),
+    ("2D 2NT 3D", "AK32.K32.Q32.A32", "3NT"),
+    ("2D 2NT 3D", "AK32.K32.J32.A32", "Pass"),
+    ("2H 2S", "K32.KJ5432.K2.32", "3S"),
+    ("2H 3C", "K2.KJ5432.432.32", "3H"),
+    ("2H 3C", "K2.KJ5432.Q32.32", "3NT"),
+    ("2S 3H", "KJ5432.Q32.32.32", "4H"),
+    # Both minors.
+    ("2NT", "K432.K432.432.32", "3D"),
+    ("2NT", "K432.K432.32.432", "3C"),
+    ("2NT", "KQ32.KQ32.32.432", "3C"),
+    ("2NT", "A432.A32.2.KQ432", "5C"),
+    ("2NT", "AKQ2.AKJ2.K32.32", "3NT"),
+    ("2NT", "AKQ432.AK2.32.32", "3S"),
+    ("2NT 3S", "2.2.KJ5432.QJ432", "4S"),
+    # Preempts.
+    ("3H", "AQJ432.2.AK2.432", "3S"),
+    ("3H", "A32.K32.AJ32.432", "4H"),
+    ("3H", "AQ32.2.K5432.432", "Pass"),
+    ("3H 3S", "32.KQJ5432.432.2", "4S"),
+    ("3H 3S", "2.KQJ5432.432.32", "Pass"),
+    ("3H 3S", "2.KQJ5432.K32.32", "3NT"),
+    ("3C", "AK32.AK32.432.Q2", "3NT"),
+    ("3D", "KQ2.KJ2.432.KJ32", "Pass"),
+])
+def test_after_a_weak_opening(auction, hand, call):
+    assert _bid(hand, _uncontested(auction)) == call
+
+
 def _is_game(bid):
     if bid.suit is None:
         return bid.level >= 3
@@ -386,7 +517,7 @@ def _is_game(bid):
 
 
 def test_forcing_bids_are_not_passed():
-    """After 1C, 1NT, 1H and 1S with silent opponents."""
+    """After every opening, with silent opponents."""
     count = 0
     for game in _random_games(6000):
         state = bidding_state(game)
@@ -398,8 +529,6 @@ def test_forcing_bids_are_not_passed():
             details = choices.best_call or choices.pass_call()
             if opener is None:
                 if details.call != PASS:
-                    if str(details.call) not in ("1C", "1NT", "1H", "1S"):
-                        break
                     opener = ps
             elif ps not in (opener, opener.partner):
                 state.make_call(PASS)

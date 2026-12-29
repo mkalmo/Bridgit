@@ -10,7 +10,7 @@ from bridgit.engine import partner_bids, shows
 from bridgit.model import PASS, SUITS, Bid, Strain
 
 from .fallback import MAJORS, MINORS, SLAM, in_game
-from .partnership import fit, forcing, together
+from .partnership import accepts, fit, forcing, together
 
 NT = Strain.NOTRUMP
 
@@ -131,7 +131,7 @@ def _slams_without_major(ps):
     return [*rules, _slam(ps, NT)]
 
 
-def _slam_invite(ps):
+def slam_invite(ps):
     """4NT, if partner has limited the hand and can have enough for a slam."""
     low, high = _points(ps.partner)
     least, most = max(SLAM_INVITE - low, SLAM[0] - high), SLAM[0] - 1 - low
@@ -142,7 +142,7 @@ def _slam_invite(ps):
 
 def notrump(ps):
     """There is a bid here for every hand."""
-    rules = [*_slams_without_major(ps), *_slam_invite(ps)]
+    rules = [*_slams_without_major(ps), *slam_invite(ps)]
     minimum, extra = _minimum_and_extra(ps)
     cheapest, two, three = _cheapest(ps, NT), Bid(2, NT), Bid(3, NT)
     if cheapest is None:
@@ -154,6 +154,16 @@ def notrump(ps):
         shows(two, extra),
         shows(three if cheapest == two else cheapest, minimum),
     ]
+
+
+def choose_notrump(ps, invite, game, accept):
+    """2NT and 3NT by a hand that has no fit, without a game force. Opener goes on over 2NT
+    with `accept` points. Without `invite` there is no 2NT."""
+    two, three, four = (Bid(level, NT) for level in (2, 3, 4))
+    rules = [partner_bids(four, game_force), *slam_invite(ps), shows(three, game)]
+    if invite is not None:
+        rules += [partner_bids(two, accepts(three, accept)), shows(two, invite)]
+    return rules
 
 
 def _above_game(ps):
@@ -171,5 +181,5 @@ def _above_game(ps):
                 rules.append(shows(Bid(4, major), fit(ps, major)))
             if _cards(ps, major)[0] < 6 and _cards(ps.partner, major)[1] >= 2:
                 rules.append(shows(Bid(4, major), shape(6, 13)))
-        rules += _slam_invite(ps)
+        rules += slam_invite(ps)
     return [*rules, shows(PASS)]
