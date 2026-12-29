@@ -1,11 +1,11 @@
-# System for the Individual Championships: Rannaruut
+# System for the Individual Championships: Rannaruutu
 
-English translation of `ind_systeem.md`. *Rannaruut*, literally "beach diamond", is kept as the
+English translation of `ind_systeem.md`. *Rannaruutu*, literally "beach diamond", is kept as the
 name of the system: a strong 1♣ with a limited, catch-all 1♦, close to Precision.
 
 The source has a few errors, probably from text conversion. They are corrected here and marked
 **[n]**; see [Corrections](#corrections). Rules are translated as written, even where they are
-incomplete; [RANNARUUT_PLAN.md](RANNARUUT_PLAN.md) lists what is missing.
+incomplete; [RANNARUUTU_PLAN.md](RANNARUUT_PLAN.md) lists what is missing.
 Points are high card points only; length does not count. A hand with a five-card major is not
 "balanced" in this system, also with 5-3-3-2 shape, so with 17 points it opens 1♣.
 
@@ -14,7 +14,7 @@ Points are high card points only; length does not count. A hand with a five-card
 **Changed from the source:** 1♣ needs 17+ points when not balanced; the source has 16+, which
 overlaps the limited openings of 11-16.
 
-The system played is **Rannaruut**. Given here are the structure of the opening bids and the
+The system played is **Rannaruutu**. Given here are the structure of the opening bids and the
 principles of the later bidding, and also overcalls and standard conventions. Carding is standard
 (a high card encourages, low-high shows an odd number of cards in the suit).
 
@@ -172,7 +172,7 @@ A new suit is invitational; opener may pass with a minimum and no fit.
 | Bid | Meaning |
 |---|---|
 | Simple overcall | 8-15 points; at the one level a four-card suit is possible at your own risk |
-| Double | Takeout. (10) 12-15 points with support for the unbid suits, or 16+ with a suit of its own, or a strong balanced hand without a stopper. Over a Rannaruut (artificial) 1♦, double just shows an opening hand that does not suit the other bids |
+| Double | Takeout. (10) 12-15 points with support for the unbid suits, or 16+ with a suit of its own, or a strong balanced hand without a stopper. Over a Rannaruutu (artificial) 1♦, double just shows an opening hand that does not suit the other bids |
 | Answers to the double | Natural: 0-8 without a jump, 9-11 with a jump or in no-trump, 12 and more with a double jump in a suit, game, or the opponents' suit |
 | 1NT | 16-18 with a stopper (in 4th seat it may be less) |
 | Jump in a suit | Preemptive |
