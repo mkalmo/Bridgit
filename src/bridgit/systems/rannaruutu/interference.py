@@ -1,6 +1,7 @@
 """Responder's first call after partner opened and the next hand bid something.
 
-A double leaves the system as it was, so it is not handled here.
+A double leaves the system as it was, except that over 1C a redouble shows what a double shows
+over an overcall.
 """
 
 from functools import partial
@@ -18,7 +19,7 @@ from bridgit.model import DOUBLE, PASS, SUITS, Bid, Strain
 from . import lebensohl
 from .compete import answer_double, cheapest, contested, takeout_applies, unbid_suits
 from .fallback import MAJORS, slams
-from .game_force import game_force
+from .game_force import game_force, notrump
 from .partnership import accepts, forcing, to_play
 
 CLUBS, DIAMONDS, HEARTS, SPADES = SUITS
@@ -86,8 +87,8 @@ def _over_1nt(ps):
 
 
 def _over_strong_club(ps):
-    """With 8+ points a five-card suit or a stopper, forcing to game. Otherwise a double with
-    5+ points."""
+    """With 8+ points a five-card suit, no-trump with a stopper, or else their suit, all forcing
+    to game. A double is 5-7 points."""
     good = high_card_points(8, 40)
     three_notrump = Bid(3, NT)
     rules = []
@@ -98,28 +99,54 @@ def _over_strong_club(ps):
             rules += [forcing(bid, game_force, to_game=True), shows(bid, good, shape(n))]
         elif suit.is_major and bid.level == 4 and n >= 6:
             rules += [*to_play(bid), shows(bid, good, shape(n))]
-    notrump = cheapest(ps, NT)
-    if notrump.level <= 3:
-        if notrump.level < 3:
-            rules.append(forcing(notrump, game_force, to_game=True))
-        rules.append(shows(notrump, good, OPPS_STOPPED))
+    lowest = cheapest(ps, NT)
+    if lowest.level <= 3:
+        if lowest.level < 3:
+            rules.append(forcing(lowest, game_force, to_game=True))
+        rules.append(shows(lowest, good, OPPS_STOPPED))
     if ps.contract.bid < three_notrump:
-        rules += [
-            forcing(DOUBLE, _after_values),
-            shows(DOUBLE, high_card_points(5, 40)),
-        ]
+        shown = ps.opps_pair_state.shown_suits
+        cue = cheapest(ps, shown[-1]) if shown else None
+        if cue is not None and cue < three_notrump:
+            rules += [forcing(cue, _stopper_answers, to_game=True, convention="Stopper ask"),
+                      shows(cue, good)]
+        else:
+            # No room for their suit, so there may be no stopper.
+            rules.append(shows(three_notrump, good))
+        rules += values(DOUBLE)
     else:
         rules += [*to_play(DOUBLE), shows(DOUBLE, good)]
     return [*rules, shows(PASS, high_card_points(0, 7))]
 
 
+def values(call):
+    """5-7 points: a double of an overcall over 1C, and a redouble if they doubled 1C."""
+    return [forcing(call, _after_values), shows(call, high_card_points(5, 7))]
+
+
+def _stopper_answers(ps):
+    """Opener bids no-trump with a stopper. Six cards in a major come first."""
+    rules = [partner_bids(game_force)]
+    for major in MAJORS:
+        bid = cheapest(ps, major)
+        if not ps.opps_pair_state.have_shown_suit(major) and bid <= Bid(4, major):
+            if bid.level < 4:
+                rules.append(forcing(bid, game_force, to_game=True))
+            rules.append(shows(bid, shape(6, 13)))
+    two = Bid(2, NT)
+    if ps.is_valid_next_call(two):
+        rules.append(forcing(two, game_force, to_game=True))
+    rules += [shows(rule.call, *rule.constraints, OPPS_STOPPED) for rule in notrump(ps)]
+    return [*rules, *game_force(ps)]
+
+
 def _after_values(ps):
-    """Opener after responder's double of an overcall over 1C. Responder has 5+ points, so 20
-    are enough for game."""
+    """Opener after responder's double or redouble. Responder has 5-7 points, so
+    20 are enough for game."""
     theirs, game = _natural(ps), high_card_points(20, 40)
     three_notrump = Bid(3, NT)
     rules = [partner_bids(contested), *slams(ps)]
-    if theirs is not None:
+    if theirs is not None and ps.is_opponents_contract:
         rules.append(shows(PASS, shape(theirs, 5, 13)))
     suits = [suit for suit in SUITS if not ps.opps_pair_state.have_shown_suit(suit)]
     for n, suit in _by_length(suits, 5):
@@ -133,12 +160,12 @@ def _after_values(ps):
         elif suit.is_major:
             rules.append(shows(Bid(4, suit), game, shape(n)))
         rules.append(shows(bid, shape(n)))
-    notrump = cheapest(ps, NT)
-    if notrump < three_notrump:
+    lowest = cheapest(ps, NT)
+    if lowest < three_notrump:
         rules.append(shows(three_notrump, game, OPPS_STOPPED))
-    rules.append(shows(notrump, OPPS_STOPPED))
+    rules.append(shows(lowest, OPPS_STOPPED))
     rules += [shows(cheapest(ps, suit), shape(4)) for suit in sorted(suits)]
-    return [*rules, shows(notrump)]
+    return [*rules, shows(lowest)]
 
 
 # 1D, 1H, 1S and 2C.

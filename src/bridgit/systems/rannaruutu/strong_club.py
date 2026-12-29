@@ -4,10 +4,11 @@ from functools import partial
 
 from bridgit.constraints import BALANCED, NOT_BALANCED, high_card_points, shape, top_honours
 from bridgit.engine import partner_bids, shows
-from bridgit.model import PASS, SUITS, Bid, Strain
+from bridgit.model import PASS, REDOUBLE, SUITS, Bid, Strain
 
 from .fallback import MAJORS, MINORS
 from .game_force import game_force, major_fits, notrump
+from .interference import values
 from .limited import limited
 from .partnership import accepts, forcing, to_play
 
@@ -48,6 +49,9 @@ def responses(ps):
                     convention="4-4-4-1"),
             shows(bid, POSITIVE, shape(1), *fours),
         ]
+    if ps.rho.doubled:
+        rules += values(REDOUBLE)
+        return [*rules, shows(Bid(1, DIAMONDS), high_card_points(0, 4))]
     return [*rules, shows(Bid(1, DIAMONDS), NEGATIVE)]
 
 

@@ -143,13 +143,16 @@ The engine only records a game force, so the rules must not pass below game.
 - Lebensohl is used over 2D, 2H and 2S. Over 1NT a double is for penalty with four cards, a new
   major at the three level is forcing with 10+, and 8-9 points without a long suit pass.
   Over a doubled weak two the three-level bids are 9-11.
-- After our 1C and an overcall: 8+ with a five-card suit or a stopper is forcing to game; a double
-  is 5+ points without those.
+- After our 1C and an overcall: a double is 5-7 points. With 8+ responder bids a five-card suit,
+  no-trump with a stopper, or else their suit, all forcing to game. Their suit asks for a stopper:
+  opener bids no-trump with one, but shows a six-card major first. If their suit cannot be bid
+  below 3NT, 3NT is bid without a stopper. Over an overcall above 3NT a double is 8+, for penalty.
+- After our 1C and a double: a redouble is 5-7 points, and 1D is then 0-4. The rest is unchanged.
 - After our other openings and an overcall: a double is for takeout up to 3C, with 6+ points at the
   one level and 8+ at the two level. A double of an overcalled 1H promises four spades, so 1S is
   five. New suits are 11+ at the two level, and 13+ and forcing to game at the three level. Their
   suit is 11+ with support for a major, and otherwise 13+ and forcing to game. A double by the
-  opponents changes nothing, and there is no redouble.
+  opponents changes nothing except over 1C, and there is no other redouble.
 - In a game-forcing auction a pass over their bid is forcing, and a double is for penalty.
 - Vulnerability is not looked at.
 - The last answers set up for a call in a rule list replace the earlier ones. A call with two
