@@ -2,11 +2,11 @@
 
 from functools import partial
 
-from bridgit.constraints import BALANCED, NOT_BALANCED, high_card_points, shape, top_honours
+from bridgit.constraints import BALANCED, NOT_BALANCED, high_card_points, shape
 from bridgit.engine import partner_bids, shows
 from bridgit.model import PASS, REDOUBLE, SUITS, Bid, Strain
 
-from .fallback import MAJORS, MINORS
+from .fallback import MAJORS
 from .game_force import game_force, major_fits, notrump
 from .interference import values
 from .limited import limited
@@ -36,24 +36,24 @@ def responses(ps):
     rules += [shows(Bid(2, major), WEAK_TWO, shape(6, 13)) for major in MAJORS]
     # Hands with a five-card major are gone by now.
     balanced = [BALANCED, shape(HEARTS, 2, 4), shape(SPADES, 2, 4)]
-    rules += [
-        shows(Bid(1, NT), high_card_points(8, 11), *balanced),
-        shows(Bid(1, NT), high_card_points(14, 40), *balanced),
-        shows(Bid(2, NT), high_card_points(12, 13), *balanced),
-    ]
+    rules += _notrump_by_strength(*balanced)
     for short in SUITS:
-        bid = Bid(3, short)
-        fours = [shape(suit, 4) for suit in SUITS if suit is not short]
-        rules += [
-            forcing(bid, partial(_after_three_suiter, short), to_game=True,
-                    convention="4-4-4-1"),
-            shows(bid, POSITIVE, shape(1), *fours),
-        ]
+        # 4-4-4-1 is bid as if it were balanced.
+        rules += _notrump_by_strength(
+            shape(short, 1), *(shape(suit, 4) for suit in SUITS if suit is not short))
     if ps.rho.doubled:
         rules += values(REDOUBLE)
         return [*rules, partner_bids(PASS, _after_weak_pass),
                 shows(PASS, high_card_points(0, 4))]
     return [*rules, shows(Bid(1, DIAMONDS), NEGATIVE)]
+
+
+def _notrump_by_strength(*hand):
+    return [
+        shows(Bid(1, NT), high_card_points(8, 11), *hand),
+        shows(Bid(1, NT), high_card_points(14, 40), *hand),
+        shows(Bid(2, NT), high_card_points(12, 13), *hand),
+    ]
 
 
 def _positive_suits():
@@ -127,18 +127,6 @@ def _after_weak_two(major, ps):
         shows(Bid(2, NT), high_card_points(19, 20)),
         shows(PASS),
     ]
-
-
-def _after_three_suiter(short, ps):
-    """Responder has 4-4-4-1. Without a major fit a minor is only for hands with nothing in
-    the short suit."""
-    rules = [partner_bids(game_force)]
-    no_major = [shape(major, 0, 3) for major in MAJORS if major is not short]
-    nothing = [high_card_points(17, 24), top_honours(0, 0, suit=short)]
-    for minor in MINORS:
-        if minor is not short:
-            rules.append(shows(Bid(5, minor), shape(5, 13), *nothing, *no_major))
-    return [*rules, *game_force(ps)]
 
 
 # After the negative 1D.

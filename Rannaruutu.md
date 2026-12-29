@@ -20,6 +20,10 @@ principles of the later bidding, and also overcalls and standard conventions. Ca
 
 Signals: Lavinthal, Italian (a small odd card asks for a lead).
 
+**Removed from the system:** the user's partner does not play the 4-4-4-1 responses to 1♣, splinters
+and autosplinters, fourth suit forcing, Drury, Michaels, Lebensohl and Gerber. Those hands bid
+naturally, as described below.
+
 ## Opening bids
 
 | Bid | Meaning |
@@ -44,10 +48,9 @@ two with a five-card suit).
 |---|---|
 | 1♦ | 0-7 (8) points |
 | 1♥/♠, 2♣/♦ | 8+ points, 5+ cards |
-| 1NT | Balanced, 8-11 points, or 14 and more |
+| 1NT | Balanced or 4-4-4-1, 8-11 points, or 14 and more |
 | 2♥/♠ | 4-7 points, at least six cards |
-| 2NT | Balanced, 12-13 points |
-| 3♣/♦/♥/♠ | 4-4-4-1, short in the suit bid |
+| 2NT | Balanced or 4-4-4-1, 12-13 points |
 
 Every response except 1♦ and 2♥/♠ is forcing to game.
 
@@ -84,9 +87,9 @@ In 1♦-1♥/1♠-1NT-2♣ and 1♦-1♥-1♠-2♣, the 2♣ bid is checkback. A
 | 2♠, 3♣, 3♦ | 15+ points, 6+ cards |
 | 2NT | At least a game invitation, 3+ support |
 | 3♥ | Preemptive |
-| 3♠, 4♣, 4♦ | Splinter |
 
-- After 1♥-2NT: 3♣/♦ is natural and not a minimum; 3♥ is a minimum; 3♠/4♣/4♦ is an autosplinter.
+- After 1♥-2NT: 3♣/♦ is natural and not a minimum; 3♥ is a minimum; 4♥ is a maximum without
+  a minor.
 - 1♥-1♠-1NT-2♣ is checkback. Answers: 2♦ = minimum, no three-card support; 2♥ = minimum with
   three-card support; 2♠ = maximum with three-card support; 2NT = maximum, no three-card support.
 
@@ -99,16 +102,16 @@ In 1♦-1♥/1♠-1NT-2♣ and 1♦-1♥-1♠-2♣, the 2♣ bid is checkback. A
 | 2♠ | Support, not forcing |
 | 2NT | At least a game invitation, 3+ support |
 | 3♣, 3♦, 3♥ | 15+ points, 6+ cards |
-| 4♣, 4♦, 4♥ | Splinter |
 
-After 1♠-2NT: 3♣/♦/♥ is natural and not a minimum; 3♠ is a minimum; 4♣/♦/♥ is an autosplinter.
+After 1♠-2NT: 3♣/♦/♥ is natural and not a minimum; 3♠ is a minimum; 4♠ is a maximum
+without a second suit.
 
 ### General principles
 
 **Note:** skipping a major that could have been bid at the one level denies four cards in it.
 A reverse or a jump rebid by opener promises maximum strength. In the second round a new suit by
 responder is forcing, but a jump rebid of responder's own first suit, or a jump raise of opener's
-first suit, invites game. A bid in the fourth suit is forcing and may not be natural.
+first suit, invites game. There is no fourth suit forcing: with the points for game responder bids it.
 
 ### After 1NT
 
@@ -170,6 +173,8 @@ A new suit is invitational; opener may pass with a minimum and no fit.
 | 1NT | 16-18 with a stopper (in 4th seat it may be less) |
 | Jump in a suit | Preemptive |
 | Jump to 2NT or 4NT | At least 5-5 in the minors, preemptive |
+| Over a major with both suits | Overcall the longer, or the higher of two equal |
+| Raise of a major overcall | Two of the major 6-10 points, three invites, game with 14 and more |
 | Against 1♣ | Double = a club suit, 2♣ = majors, other bids natural |
 | Against 1NT | 2♣ = majors, other bids natural |
 | Against a weak two | Overcalls are constructive, double is takeout |
@@ -183,32 +188,15 @@ takeout double of an opponent's natural bid, bidding the opponents' suit is forc
 jump to the two level is invitational.
 
 **The opponents' suit without a jump** in a competitive auction first of all invites game in
-partner's suit, or asks for a stopper for no-trump. If partner's suit is supported later, it
+partner's suit, or asks for a stopper for no-trump. After partner's overcall it only asks for a stopper. If partner's suit is supported later, it
 showed shortness in the opponents' suit.
-
-**Michaels cue bid**: bidding the opponents' suit over their natural major opening shows 5-5, at
-least one of the suits a major. Answers:
-
-- the other major at the two level: not forcing
-- a jump in the other major: preemptive
-- the opponents' suit: a cue bid, inviting game or slam
-- a new suit: not forcing
-- 2NT: tells partner to bid their minor
-- 3NT: to play
 
 **The opponents' suit with a jump** shows shortness.
 
-**Drury**: after partner's overcall, or a major opening in third seat, 2♣ asks about the quality
-of partner's bid. Answers: 2♦ **[2]** = minimum; repeating the suit = minimum with a 6-card suit;
-another suit or a jump = at least opening strength, natural.
-
-**Lebensohl**: when partner has doubled the opponents' weak two, or partner opened 1NT and an
-opponent overcalled at the two level. 2NT tells partner to bid 3♣. After that:
-
-- pass, or a suit lower than the opponents': to play
-- a suit higher than the opponents': invitational
-- the opponents' suit: four cards in the other major, no stopper in their suit
-- 3NT: four cards in the other major, with a stopper in their suit
+**Over their two-level bid**: when an opponent overcalls partner's 1NT at the two level, two of a suit
+and three of a minor are to play, 2NT invites with a stopper, three of a major is forcing, and their
+suit asks for a stopper. When partner has doubled a weak two, the answers are those to any takeout
+double, but 9-11 points with a minor bid it at the three level without a jump.
 
 **Asking for key cards, RKCB (four aces and the king of trumps)**: 4NT, with answers
 5♣ = 0 or 3, 5♦ **[3]** = 1 or 4, 5♥ = 2 without the queen of trumps, 5♠ **[4]** = 2 with the
@@ -219,8 +207,6 @@ The answer then does not count the key card in the void suit.
 
 If the answer said nothing about the queen of trumps, the next suit asks for it: the next suit =
 no, the one after it = yes. After that comes the ask for kings, answered 0 or 3, 1, 2.
-
-**Asking for aces**: only 4♣ over 1NT is Gerber, answered 0 or 3, 1, 2.
 
 **Cue bids**: first and second-round controls mixed.
 
@@ -252,6 +238,5 @@ interior sequence. On partner's lead of a king give length, on an ace give prefe
 | | Source | Here | Reason |
 |---|---|---|---|
 | 1 | After 1NT-2♠-3♣, responder with diamonds corrects to "3♣" | 3♦ | 3♣ was already bid |
-| 2 | Drury minimum: "2♣" | 2♦ | 2♣ is the question itself |
 | 3 | RKCB 1 or 4: "5♣" | 5♦ | 5♣ is 0 or 3; the answers go up in steps |
 | 4 | RKCB 2 with the queen: "5♣" | 5♠ | The same |

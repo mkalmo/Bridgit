@@ -1,13 +1,13 @@
-"""Asking for key cards with 4NT, and for aces with 4C over 1NT.
+"""Asking for key cards with 4NT.
 
-Both start two points below what a slam needs on points alone: with a fit those slams are good
+It starts two points below what a slam needs on points alone: with a fit those slams are good
 unless two key cards are missing. With that many points three can not be missing, so the asker
 always knows which of the two numbers an answer means.
 """
 
 from functools import partial
 
-from bridgit.constraints import KeyCards, aces, high_card_points, pair_aces, pair_key_cards, shape
+from bridgit.constraints import KeyCards, pair_key_cards
 from bridgit.engine import PositionCalls, partner_bids, properties, shows
 from bridgit.model import DOUBLE, PASS, REDOUBLE, SUITS, Bid, Strain
 
@@ -20,9 +20,6 @@ NT = Strain.NOTRUMP
 SLAM = (33, 40)
 ASK = (31, 40)
 GRAND_SLAM = (37, 40)
-
-# Responder's points for Gerber, opposite 15 or more.
-GERBER = high_card_points(16, 40)
 
 
 def key_card_suit(ps):
@@ -130,37 +127,3 @@ def _stop(ps, *bids):
     if ps.contract.bid == bids[0]:
         return [shows(PASS)]
     return [shows(next(bid for bid in bids if ps.is_valid_next_call(bid)))]
-
-
-# Gerber: only 4C over 1NT, by a hand with a six-card suit.
-
-
-def gerber():
-    ask = Bid(4, CLUBS)
-    return [
-        forcing(ask, _ace_answers, convention="Gerber"),
-        *(shows(ask, GERBER, shape(suit, 6, 13)) for suit in SUITS),
-    ]
-
-
-def _ace_answers(ps):
-    answers = [Bid(4, suit) for suit in (DIAMONDS, HEARTS, SPADES)]
-    return [
-        *(partner_bids(bid, _after_aces) for bid in answers),
-        shows(answers[0], aces(0, 3)),
-        shows(answers[1], aces(1, 4)),
-        shows(answers[2], aces(2)),
-    ]
-
-
-def _after_aces(ps):
-    """Opener has two cards or more in the suit."""
-    rules = to_play(*(Bid(level, strain) for level in (4, 5, 6) for strain in (*SUITS, NT)))
-    # The longest suit, and of two the higher.
-    lengths = [(length, suit) for length in range(13, 5, -1) for suit in reversed(SUITS)]
-    rules += [shows(Bid(6, suit), pair_aces(3, 4), shape(suit, length))
-              for length, suit in lengths]
-    for length, suit in lengths:
-        stops = (Bid(4, suit), Bid(5, suit)) if suit.is_major else (Bid(4, NT),)
-        rules += [shows(rule.call, shape(suit, length)) for rule in _stop(ps, *stops)]
-    return rules

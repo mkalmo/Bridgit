@@ -20,7 +20,6 @@ from bridgit.model import PASS, SUITS, Bid, Strain
 
 from .fallback import slams
 from .partnership import accepts, forcing, to_play
-from .slam import gerber
 
 CLUBS, DIAMONDS, HEARTS, SPADES = SUITS
 NT = Strain.NOTRUMP
@@ -80,7 +79,6 @@ def responses(ps):
             shows(jump, high_card_points(5, 9), shape(6, 13), top_honours(2), _LittleOutside()),
         ]
     rules += [
-        *gerber(),
         # With two five-card majors the spades come first.
         shows(Bid(2, DIAMONDS), shape(HEARTS, 5, 13), longer(HEARTS, SPADES)),
         shows(Bid(2, HEARTS), shape(SPADES, 5, 13)),

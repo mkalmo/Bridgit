@@ -16,7 +16,6 @@ from bridgit.constraints import (
 from bridgit.engine import partner_bids, shows
 from bridgit.model import DOUBLE, PASS, SUITS, Bid, Strain
 
-from . import lebensohl
 from .compete import answer_double, cheapest, contested, takeout_applies, unbid_suits
 from .fallback import MAJORS, slams
 from .game_force import game_force, notrump
@@ -55,8 +54,6 @@ def _by_length(suits, shortest):
 
 def _over_1nt(ps):
     bid, theirs = ps.contract.bid, _natural(ps)
-    if bid.level == 2 and theirs not in (None, CLUBS):
-        return lebensohl.after_1nt(theirs, ps)
     game = high_card_points(10, 40)
     three_notrump = Bid(3, NT)
     suits = [suit for suit in SUITS if not ps.opps_pair_state.have_shown_suit(suit)]
@@ -80,7 +77,24 @@ def _over_1nt(ps):
             shows(Bid(2, suit), high_card_points(0, 9), shape(n))
             for n, suit in _by_length(suits, 5)
         ]
+    if bid.level == 2 and theirs not in (None, CLUBS):
+        return [*rules, *_natural_over_two(theirs, suits, game), shows(PASS)]
     return [*rules, shows(DOUBLE, high_card_points(8, 40)), shows(PASS)]
+
+
+def _natural_over_two(theirs, suits, game):
+    """Over 2D, 2H or 2S: a six-card minor to play, 2NT to invite, and their suit to ask for a
+    stopper."""
+    cue, two_notrump = Bid(3, theirs), Bid(2, NT)
+    rules = [
+        forcing(cue, game_force, to_game=True, convention="Stopper ask"),
+        shows(cue, game),
+        partner_bids(two_notrump, accepts(Bid(3, NT), 16)),
+        shows(two_notrump, high_card_points(8, 9), OPPS_STOPPED),
+    ]
+    for n, suit in _by_length([suit for suit in suits if not suit.is_major], 6):
+        rules += [*to_play(Bid(3, suit)), shows(Bid(3, suit), high_card_points(0, 9), shape(n))]
+    return rules
 
 
 # 1C.

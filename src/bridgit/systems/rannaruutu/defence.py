@@ -159,15 +159,6 @@ def _notrump(ps, bid, theirs):
 
 def _two_suiters(bid, opening, theirs):
     rules = []
-    if bid == opening and bid.level == 1 and bid.suit in theirs and bid.suit.is_major:
-        michaels = Bid(2, bid.suit)
-        other = SPADES if bid.suit is HEARTS else HEARTS
-        rules.append(forcing(michaels, partial(advances.after_michaels, bid.suit, other),
-                             convention="Michaels"))
-        rules += [
-            shows(michaels, high_card_points(8, 40), shape(other, 5, 13), shape(minor, 5, 13))
-            for minor in MINORS
-        ]
     if not any(minor in theirs for minor in MINORS) and bid == opening:
         two, four = Bid(2, NT), Bid(4, NT)
         if bid.level == 1:

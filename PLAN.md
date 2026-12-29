@@ -1,74 +1,33 @@
-# Plan: add Rannaruutu
+# Plan: remove conventions from Rannaruutu
 
-Rannaruutu becomes a second system next to 2/1, which must not change. The bidding is defined in
-[Rannaruutu.md](Rannaruutu.md). The rules are Python, in `src/bridgit/systems/rannaruutu/`.
+Rannaruutu is a second system next to 2/1, which must not change. The bidding is defined in
+[Rannaruutu.md](Rannaruutu.md). The rules are Python, in `src/bridgit/systems/rannaruutu/`, and
+cover the whole auction. The user's partner does not accept new conventions, so the ones below go.
+Do not put another convention in their place.
 
-**How to use this file:** do one step per session. Tick tasks as they are finished, update the
-status table, and add decisions and open questions as they come up. Commit this file with the code.
+**Status:** done. Nothing else is planned.
 
-## Progress
+**How to use this file:** tick tasks as they are finished, and add decisions and open questions as
+they come up. Commit this file with the code.
 
-| Step | Status |
-|---|---|
-| 1. Openings and fallback | Done |
-| 2. After 1NT, 1♥ and 1♠ | Done |
-| 3. After 1♣ | Done |
-| 4. After the other openings | Done |
-| 5. Competitive bidding | Done |
-| 6. Slam conventions | Done |
+## Tasks
 
-**Next:** nothing is planned.
+For each one, remove the rules and their tests, give the hands that used it the natural bid below,
+and update `Rannaruutu.md` and the decisions. All tests must pass, including those of 2/1.
+The user agreed to the replacement bids.
 
-## Steps
-
-Each step leaves a system that can bid a whole auction. A step is done when its tasks are ticked
-and all tests pass, including those of 2/1.
-
-### 1. Openings and fallback
-
-- [x] Package `systems/rannaruutu/` with `SYSTEM`, and its name in `systems/__init__.py`
-- [x] Opening bids from 1♣ to the three level
-- [x] Lighter openings in third seat
-- [x] A simple natural fallback for everything not written yet, counting high card points only
-- [x] Tests: hands for every opening, and random deals where every hand with 11+ points opens
-
-### 2. After 1NT, 1♥ and 1♠
-
-- [x] 1NT: Stayman, transfers, 2♠ for the minors, 2NT, three-level bids
-- [x] 1♥ and 1♠: raises, 2NT, splinters, new suits, 1NT, strong jumps
-- [x] Opener's rebids after them, and checkback after 1♥-1♠-1NT
-- [x] Tests: hands for each table
-
-### 3. After 1♣
-
-The engine only records a game force, so the rules must not pass below game.
-
-- [x] Responses
-- [x] Rebids after 1♦, with Stayman
-- [x] Bidding on to game after the game-forcing responses, with Stayman after 1NT
-- [x] Tests: hands for each table, and random deals that never stop below game after a game force
-
-### 4. After the other openings
-
-- [x] 1♦, with checkback
-- [x] 2♣, with the 2♦ relay
-- [x] Weak twos, with the 2NT ask
-- [x] 2NT and the three-level preempts
-- [x] Tests: hands for each table, and random deals where nobody passes a forcing bid
-
-### 5. Competitive bidding
-
-- [x] Overcalls and takeout doubles, with their answers
-- [x] Defence to the artificial 1♣ and 1♦, to 1NT, weak twos and preempts
-- [x] Michaels, Drury, Lebensohl
-- [x] Our own openings after the opponents come in
-- [x] Tests
-
-### 6. Slam conventions
-
-- [x] RKCB with this system's answers, and Gerber over 1NT
-- [x] The queen ask, DOPI and ROPI. The user does not want the king ask, Exclusion or Josephine
-- [x] Cue bids after 1M-2NT, and in a game force once a major is agreed
+- [x] 4-4-4-1 responses, 1♣-3♣/♦/♥/♠ (`strong_club.py`). Instead: no-trump by points
+- [x] Splinters over 1♥/1♠, and autosplinters after 1M-2NT (`major_responses.py`; `cue_bids.py` goes
+      on after an autosplinter). Instead: 2NT, and opener's other answers to it
+- [x] Fourth suit forcing after 1♥-1♠-2♣/♦ (`major_rebids.py`). Instead: game
+- [x] The artificial two of the other major after 1♦-1M-2♣/♦ (`one_diamond.py`). Instead: 2NT to
+      invite, or game. Checkback 2♣ stays
+- [x] Drury, after a third-seat opening and after an overcall (`drury.py`, used by
+      `major_responses.py` and `advances.py`). Instead: 2M, or 3M to invite after an overcall
+- [x] Michaels (`defence.py`, `advances.py`). Instead: overcall the higher suit
+- [x] Lebensohl, after our 1NT and after a doubled weak two (`lebensohl.py`, used by
+      `interference.py` and `advances.py`). Instead: suits and 2NT are natural
+- [x] Gerber over 1NT (`slam.py`, used by `notrump.py`). Instead: the quantitative 4NT or a transfer
 
 ## Decisions
 
@@ -87,14 +46,13 @@ The engine only records a game force, so the rules must not pass below game.
   16-17. The good six-card suit at the three level has 5-9 points.
 - After 1♥ and 1♠: opener's minimum is 11-13 and maximum 14-16; responder invites with 11-12 and
   bids game with 13+. New suits at the two level need 11+, and 1♠ over 1♥ needs 6+.
-- 1M-2M is 6-10 and 1M-2NT 11+. 1M-3M is 3-6 points with four cards, not balanced. A splinter is
-  11-15 points with four cards.
-- After 1M-2NT the autosplinter needs a maximum and six trumps. 4M is a maximum with nothing to show.
+- 1M-2M is 6-10 and 1M-2NT 11+. 1M-3M is 3-6 points with four cards, not balanced.
+- After 1M-2NT opener shows a second suit only below three of the major. 4M is a maximum without one.
 - 1♥-1♠-1NT is 11-15 balanced, and 2NT is 16. Checkback needs 11+ points and five spades.
-- In 1♥-1♠-2♣/♦ the fourth suit is forcing to game, with five spades. Responder has no other
-  forcing new suit in the second round yet: with game values it bids game.
+- After 1♥-1♠-2♣/♦ and 1♦-1M-2♣/♦ responder has no forcing new suit: with game values it bids game,
+  usually 3NT, so a 5-3 fit in responder's major can be lost.
 - After 1♣: 1♦ is 0-7 points. With 8+ the longest suit is bid, the higher of two, but a balanced
-  hand with a five-card minor bids no-trump.
+  hand with a five-card minor bids no-trump. So does 4-4-4-1, so no-trump can have a singleton.
 - After 1♣-1♦: 1NT, 2NT and 3NT are also bid with 5-4-2-2 and a five-card minor; 26+ bids 4NT.
   Majors promise five cards. A 4-4-4-1 hand bids a four-card minor, clubs if it can.
 - After 1♣-1♦ a suit without a jump is 17-21 points, and a jump is 22+ and forcing to game.
@@ -113,9 +71,6 @@ The engine only records a game force, so the rules must not pass below game.
 - After 1♦-1M: a raise has four cards. 1NT is 10-14 balanced; 2♣ has four diamonds too.
 - Checkback after 1♦ is 11-16 points and five cards. Opener's maximum is 13+, enough for game, and
   over a minimum responder bids game with 13+.
-  After 1♦-1M-2♣/♦, two of the other major says the same, and is artificial.
-  After 1♦-1♠-2♣/♦-2♥ opener does not raise hearts, so a 4-4 heart fit can be lost. This is left
-  as it is unless it turns out to matter.
 - After 2♣: 2♥/♠ is 6-10 with five cards. 3♥/♠ is 13+ with five or 11+ with six, and forcing to
   game. 2NT is 11-12 balanced without a four-card major. 3♣ is 8-10 with three clubs. Every other
   hand with 11+ bids 2♦.
@@ -136,14 +91,14 @@ The engine only records a game force, so the rules must not pass below game.
   five-card major, or 16+. With 10-11 it needs a singleton in their suit, or a doubleton in the
   pass-out seat. Four-level bids are doubled with 14+, not forcing.
 - Over 1NT a double is 16+. Over an artificial 1C it is 8-15 with five clubs. 2C for the majors is
-  at least 5-4 and 8-15. Michaels is 8+ and is only used directly over the opening.
-- Drury needs three cards. After an overcall it is 11+ points and the good answers are 12+. After a
-  third-seat opening it is 9-10, because a passed hand has no more, and the good answers are 14+
-  instead of just an opening hand. The good answers are forcing to game. If they bid clubs, 2C is
-  their suit with the same meaning.
-- Lebensohl is used over 2D, 2H and 2S. Over 1NT a double is for penalty with four cards, a new
-  major at the three level is forcing with 10+, and 8-9 points without a long suit pass.
-  Over a doubled weak two the three-level bids are 9-11.
+  at least 5-4 and 8-15.
+- After a major overcall three of the major is 11-13 with three cards, accepted with 12+, and game is
+  14+. There is no weak raise to three; their suit is 15+ and asks for a stopper. After a third-seat
+  opening a passed hand with support raises to two.
+- If our 1NT is overcalled with 2D, 2H or 2S: a double is for penalty with four cards, a new major at
+  the three level is forcing with 10+, three of a minor is 0-9 with six cards, 2NT is 8-9 with a
+  stopper, and their suit is 10+ without one. The other hands with 0-9 points pass.
+- Over a doubled weak two, 9-11 points bid a minor without a jump, because a jump would go past 3NT.
 - After our 1C and an overcall: a double is 5-7 points. With 8+ responder bids a five-card suit,
   no-trump with a stopper, or else their suit, all forcing to game. Their suit asks for a stopper:
   opener bids no-trump with one, but shows a six-card major first. If their suit cannot be bid
@@ -166,21 +121,19 @@ The engine only records a game force, so the rules must not pass below game.
 - RKCB asks from 31 points together with a fit. Six needs four key cards and the queen, or all five.
   If the queen can be missing the next suit that is not trumps asks for it. With hearts there is no
   room for that over 5D, and six is bid. Seven needs all five, the queen and 37 points.
-- An answer with five key cards is the same as with two, and Gerber's with four aces as with one.
-- Gerber is 16+ points and a six-card suit. It stops in game with two aces missing, in 4NT if the suit
-  is a minor. Without such a suit 1NT-4NT and 1NT-6NT are on points.
+- An answer with five key cards is the same as with two.
 - Slams in no-trump and the minors, after Stayman or a transfer, and where 4NT would not be RKCB,
   are still bid on points alone (33+).
 - Cue bids (`cue_bids.py`) show the ace, king, a singleton or a void, the cheapest first, so a
   skipped suit has no control. They are used below game after 1M-2NT and opener's answer, and in a
-  game force after 1C when partner has just agreed a major. An autosplinter shows a control, a
-  natural suit does not.
+  game force after 1C when partner has just agreed a major. A natural suit does
+  not show a control.
 - The first cue bid needs 31 points opposite partner's maximum: 18+ after 1M-2NT-3M and 15+ after
   opener's other answers. After 1C it also needs three points extra. Partner then always shows a
   control below game, without extra points.
 - In these auctions 4NT needs a control in every side suit, by either hand, and 31 points. A hand
   that can not control a suit partner skipped bids game. A suit there was no room to show is not
-  held to be open. There are no cue bids above game, or after splinters.
+  held to be open. There are no cue bids above game.
 - DOPI and ROPI: double or redouble = 0 or 3, pass = 1 or 4, and the next two steps are 2 without
   and with the queen. There is no queen ask after them. Without a slam the asker doubles their bid
   or leaves partner's double in. Over 5NT and higher DOPI is not used.
@@ -190,4 +143,4 @@ The engine only records a game force, so the rules must not pass below game.
 
 ## Open questions
 
-None. Ask the user when `Rannaruutu.md` does not cover a hand, and write the answer above.
+Ask the user when `Rannaruutu.md` does not cover a hand, and write the answer above.

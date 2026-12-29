@@ -250,16 +250,12 @@ def _after_diamond_jump(major, ps):
 
 
 def _after_minor_rebid(major, minor, ps):
-    """Opener bid 2C or 2D. The other major is artificial: 11-16 points and five cards in
-    responder's own."""
-    artificial = Bid(2, SPADES if major is HEARTS else HEARTS)
+    """Opener bid 2C or 2D."""
     two, raise_ = Bid(2, major), Bid(3, minor)
     rules = [
         *slams(ps),
-        forcing(artificial, partial(_after_artificial_major, major)),
         partner_bids(raise_, accepts(Bid(3, NT), 14)),
         *_own_suit(major),
-        shows(artificial, INVITE_OR_BETTER, shape(major, 5)),
         shows(raise_, SUIT_INVITE, NOT_BALANCED, shape(4, 13)),
         *choose_notrump(ps, INVITE, GAME, ACCEPT),
     ]
@@ -276,20 +272,6 @@ def _diamond_preference():
     """Opener's 2C showed diamonds too."""
     bid = Bid(2, DIAMONDS)
     return [*to_play(bid), shows(bid, WEAK, shape(3, 13), longer(DIAMONDS, CLUBS))]
-
-
-def _after_artificial_major(major, ps):
-    support = shape(major, 3)
-    cheapest = next(bid for level in (2, 3) if ps.is_valid_next_call(bid := Bid(level, major)))
-    return [
-        *to_play(Bid(4, major), Bid(3, NT)),
-        partner_bids(cheapest, accepts(Bid(4, major), 13)),
-        partner_bids(Bid(2, NT), accepts(Bid(3, NT), 13)),
-        shows(Bid(4, major), ACCEPTS, support),
-        shows(cheapest, REFUSES, support),
-        shows(Bid(3, NT), ACCEPTS),
-        shows(Bid(2, NT), REFUSES),
-    ]
 
 
 # No-trump responses.

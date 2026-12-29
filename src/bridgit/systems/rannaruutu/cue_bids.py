@@ -37,15 +37,14 @@ def interest(ps, least=0):
     return high_card_points(max(ASK[0] - most, least), 40)
 
 
-def slam_tries(ps, major, points, known=()):
-    """The first cue bid, with `points`, or the key card ask at once. `known` are the suits where
-    partner has already shown a control."""
-    known = frozenset(known)
-    if not _room(ps, major, known):
+def slam_tries(ps, major, points):
+    """The first cue bid, with `points`, or the key card ask at once."""
+    none = frozenset()
+    if not _room(ps, major, none):
         return major_slam(ps, major)
     return [
-        *_ask(ps, major, set(_side_suits(major)) - known),
-        *_cue_bids(ps, major, known, frozenset(), points),
+        *_ask(ps, major, _side_suits(major)),
+        *_cue_bids(ps, major, none, none, points),
     ]
 
 

@@ -2,7 +2,7 @@
 
 from functools import partial
 
-from bridgit.constraints import BALANCED, IS_NON_JUMP, high_card_points, shape
+from bridgit.constraints import BALANCED, high_card_points, shape
 from bridgit.engine import partner_bids, shows
 from bridgit.model import PASS, SUITS, Bid, Strain
 
@@ -233,14 +233,11 @@ def _checkback_answers(ps):
 
 def _after_second_suit(minor, ps):
     """1H-1S-2C or 1H-1S-2D, 11-16 points."""
-    fourth = Bid(2, DIAMONDS) if minor is CLUBS else Bid(3, CLUBS)
     two_hearts, raise_ = Bid(2, HEARTS), Bid(3, minor)
     return [
         *slams(ps),
         *to_play(two_hearts),
-        forcing(fourth, _fourth_suit_answers, to_game=True, convention="Fourth suit"),
         partner_bids(raise_, accepts(Bid(3, NT), 14)),
-        shows(fourth, GAME, shape(SPADES, 5)),
         *_own_spades(),
         shows(Bid(3, NT), GAME),
         shows(raise_, SUIT_INVITE, shape(4, 13)),
@@ -248,21 +245,6 @@ def _after_second_suit(minor, ps):
         shows(two_hearts, WEAK, shape(2)),
         shows(PASS),
     ]
-
-
-def _fourth_suit_answers(ps):
-    """Responder has five spades and the points for game."""
-    rules = []
-    for level in (2, 3):
-        spades, notrump = Bid(level, SPADES), Bid(level, NT)
-        rules += [
-            forcing(spades, lambda ps: [*slams(ps), shows(Bid(4, SPADES))]),
-            shows(spades, IS_NON_JUMP, shape(3)),
-        ]
-        if level == 2:
-            rules.append(forcing(notrump, lambda ps: [*slams(ps), shows(Bid(3, NT))]))
-        rules.append(shows(notrump, IS_NON_JUMP, shape(SPADES, 0, 2)))
-    return rules
 
 
 # A new suit at the two level: 11+ points, forcing for one round.

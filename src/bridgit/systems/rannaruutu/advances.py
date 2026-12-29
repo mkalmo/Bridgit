@@ -14,7 +14,6 @@ from bridgit.constraints import (
 from bridgit.engine import partner_bids, shows
 from bridgit.model import PASS, SUITS, Bid, Strain
 
-from . import drury, lebensohl
 from .compete import cheapest, contested
 from .fallback import MAJORS, MINORS, slams
 from .game_force import game_force
@@ -55,26 +54,23 @@ def after_overcall(suit, ps):
         return _after_high_overcall(suit, ps)
     two, three, four = (Bid(level, suit) for level in (2, 3, 4))
     support, cue = shape(suit, 3, 13), _cue_bid(ps)
-    invite_or_better = high_card_points(11, 40)
-    rules = [partner_bids(contested), *slams(ps), *to_play(three, four)]
+    rules = [partner_bids(contested), *slams(ps), *to_play(four)]
     if suit.is_major:
-        rules.append(
-            shows(four, high_card_points(3, 9), shape(5, 13), NOT_BALANCED)
-        )
-        if not ps.opps_pair_state.have_shown_suit(CLUBS):
-            rules += drury.ask(suit, invite_or_better, good=12)
-        elif cue is not None:
-            rules += [
-                forcing(cue, partial(_after_support, suit), trump=suit),
-                shows(cue, invite_or_better, support),
-            ]
-    rules += [
-        shows(three, high_card_points(3, 6), shape(4, 13), NOT_BALANCED),
-        shows(two, high_card_points(6, 10), support),
-    ]
+        rules += [
+            partner_bids(three, accepts(four, 12)),
+            shows(four, high_card_points(3, 9), shape(5, 13), NOT_BALANCED),
+            shows(four, high_card_points(14, 40), support),
+            shows(three, high_card_points(11, 13), support),
+        ]
+    else:
+        rules += [
+            *to_play(three),
+            shows(three, high_card_points(3, 6), shape(4, 13), NOT_BALANCED),
+        ]
+    rules.append(shows(two, high_card_points(6, 10), support))
     rules += _new_suits(ps, suit)
     rules += _notrump(8, 12, 15)
-    if cue is not None and not (suit.is_major and cue == Bid(2, CLUBS)):
+    if cue is not None:
         rules += [
             forcing(cue, game_force, to_game=True, convention="Stopper ask"),
             shows(cue, high_card_points(15, 40)),
@@ -84,28 +80,10 @@ def after_overcall(suit, ps):
     return [*rules, shows(PASS)]
 
 
-def _after_support(major, ps):
-    """Their suit showed 11+ points and three cards in the overcaller's major."""
-    three, four = Bid(3, major), Bid(4, major)
-    simple = cheapest(ps, major)
-    after = partner_bids(simple, lambda ps: [
-        *slams(ps),
-        partner_bids(three, accepts(four, 10)),
-        shows(four, high_card_points(14, 40)),
-        shows(three, high_card_points(12, 13)),
-        shows(PASS),
-    ])
-    return [*slams(ps), *to_play(four), after,
-            shows(simple, high_card_points(0, 11)), shows(four)]
-
-
 def _new_suits(ps, overcalled):
     """Not forcing: 8+ points at the one level and 10+ at the two level."""
     rules = []
     for n, suit in _by_length([s for s in _unshown(ps) if s is not overcalled], 5):
-        # Two clubs is Drury over a major.
-        if overcalled.is_major and suit is CLUBS:
-            continue
         rules += [
             shows(Bid(1, suit), high_card_points(8, 40), shape(n)),
             shows(Bid(2, suit), high_card_points(10, 40), shape(n)),
@@ -210,72 +188,6 @@ def _three_card_support(major, ps):
 # Two suits.
 
 
-def after_michaels(theirs, major, ps):
-    """Partner has 8+ points, five cards in the other major and five in a minor."""
-    cue, minor_ask, three_notrump = Bid(3, theirs), Bid(2, NT), Bid(3, NT)
-    simple, four = cheapest(ps, major), Bid(4, major)
-    jump = Bid(simple.level + 1, major)
-    support = shape(major, 3, 13)
-    rules = [
-        *slams(ps),
-        partner_bids(simple, _after_michaels_answer),
-        *to_play(jump, four, three_notrump, Bid(3, CLUBS), Bid(3, DIAMONDS)),
-        forcing(cue, partial(_after_michaels_cue, major), trump=major),
-        forcing(minor_ask, _bid_minor),
-        shows(cue, high_card_points(11, 40), support),
-        shows(jump, high_card_points(3, 8), shape(4, 13), NOT_BALANCED),
-        shows(simple, high_card_points(0, 10), support),
-        shows(three_notrump, high_card_points(15, 40), OPPS_STOPPED),
-    ]
-    rules += [
-        shows(Bid(3, minor), high_card_points(0, 14), shape(6, 13)) for minor in (CLUBS, DIAMONDS)
-    ]
-    return [
-        *rules,
-        shows(minor_ask, shape(CLUBS, 3, 13), shape(DIAMONDS, 3, 13)),
-        shows(simple, shape(2, 13)),
-        shows(minor_ask),
-    ]
-
-
-def _after_michaels_answer(ps):
-    """Partner has at most ten points."""
-    major = ps.partner.bid.suit
-    rules = [shows(Bid(4, major), high_card_points(18, 40))]
-    if ps.partner.bid.level == 2:
-        rules.append(shows(Bid(3, major), high_card_points(15, 17)))
-    return [*rules, shows(PASS)]
-
-
-def _after_michaels_cue(major, ps):
-    three, four = Bid(3, major), Bid(4, major)
-    rules = [*slams(ps), *to_play(four)]
-    if ps.is_valid_next_call(three):
-        rules += [
-            partner_bids(three, accepts(four, 14)),
-            shows(three, high_card_points(8, 11)),
-        ]
-    return [*rules, shows(four)]
-
-
-def _bid_minor(ps):
-    three_notrump = Bid(3, NT)
-    rules = []
-    for minor in MINORS:
-        bid = Bid(3, minor)
-        rules += [
-            partner_bids(bid, lambda ps, minor=minor: [
-                *slams(ps),
-                *to_play(three_notrump, Bid(5, minor)),
-                shows(three_notrump, high_card_points(15, 40), OPPS_STOPPED),
-                shows(Bid(5, minor), high_card_points(14, 40), shape(4, 13)),
-                shows(PASS),
-            ]),
-            shows(bid, shape(5, 13)),
-        ]
-    return rules
-
-
 def after_4nt(ps):
     """Both minors."""
     clubs, diamonds = Bid(5, CLUBS), Bid(5, DIAMONDS)
@@ -348,11 +260,9 @@ def after_high_double(ps):
 def after_double(ps):
     """A takeout double up to the three level. Every hand has a call: 0-8 points without a
     jump, 9-11 with one or in no-trump, and 12+ game or their suit."""
-    bid, opening = ps.contract.bid, ps.opening_bid
+    bid = ps.contract.bid
     suits, cue = _unshown(ps), _cue_bid(ps)
     majors = [major for major in MAJORS if major in suits]
-    if opening == bid and bid.level == 2 and bid.suit is not CLUBS and bid.suit not in suits:
-        return lebensohl.after_double(bid.suit, doubler_rebid, ps)
     three_notrump = Bid(3, NT)
     rules = [partner_bids(doubler_rebid), *to_play(three_notrump)]
     if bid.suit not in suits:
@@ -381,6 +291,9 @@ def after_double(ps):
 
 def _invitations(ps, suits, majors):
     jumps = {suit: Bid(cheapest(ps, suit).level + 1, suit) for suit in suits}
+    if ps.opening_bid.level == 2:
+        # Over a weak two a jump in a minor would go past 3NT.
+        jumps |= {suit: cheapest(ps, suit) for suit in MINORS if suit in suits}
     notrump = cheapest(ps, NT)
     rules = [shows(jumps[suit], INVITE, shape(n)) for n, suit in _by_length(majors, 4)]
     rules.append(shows(notrump, INVITE, OPPS_STOPPED))
