@@ -51,7 +51,8 @@ def responses(ps):
         ]
     if ps.rho.doubled:
         rules += values(REDOUBLE)
-        return [*rules, shows(Bid(1, DIAMONDS), high_card_points(0, 4))]
+        return [*rules, partner_bids(PASS, _after_weak_pass),
+                shows(PASS, high_card_points(0, 4))]
     return [*rules, shows(Bid(1, DIAMONDS), NEGATIVE)]
 
 
@@ -143,7 +144,13 @@ def _after_three_suiter(short, ps):
 # After the negative 1D.
 
 
-def _after_negative(ps):
+def _after_weak_pass(ps):
+    """1C, doubled and passed back to opener: the double showed clubs and responder has 0-4
+    points. As after 1D, but clubs are not bid: a hand with nothing else plays 1C doubled."""
+    return [*_after_negative(ps, [suit for suit in SUITS if suit is not CLUBS]), shows(PASS)]
+
+
+def _after_negative(ps, suits=SUITS):
     """No-trump first, also with 5-4-2-2 and a long minor. Then the longest suit. A 4-4-4-1
     hand bids a four-card minor."""
     semi_balanced = [shape(HEARTS, 2, 4), shape(SPADES, 2, 4),
@@ -158,14 +165,15 @@ def _after_negative(ps):
         shows(Bid(3, NT), high_card_points(23, 25), *semi_balanced),
         shows(Bid(4, NT), high_card_points(26, 40), *semi_balanced),
     ]
-    simple = {suit: Bid(1 if suit.is_major else 2, suit) for suit in reversed(SUITS)}
+    simple = {suit: Bid(1 if suit.is_major else 2, suit) for suit in reversed(suits)}
     for suit, bid in simple.items():
         rules += [
             partner_bids(bid, _after_major if suit.is_major else partial(_after_minor, suit)),
             forcing(Bid(bid.level + 1, suit), game_force, to_game=True),
         ]
     longest = [(length, suit) for length in range(13, 4, -1) for suit in simple]
-    for length, suit in [*longest, (4, CLUBS), (4, DIAMONDS)]:
+    longest += [(4, suit) for suit in (CLUBS, DIAMONDS) if suit in suits]
+    for length, suit in longest:
         bid = simple[suit]
         rules += [
             shows(Bid(bid.level + 1, suit), STRONG, shape(length)),

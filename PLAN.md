@@ -147,7 +147,9 @@ The engine only records a game force, so the rules must not pass below game.
   no-trump with a stopper, or else their suit, all forcing to game. Their suit asks for a stopper:
   opener bids no-trump with one, but shows a six-card major first. If their suit cannot be bid
   below 3NT, 3NT is bid without a stopper. Over an overcall above 3NT a double is 8+, for penalty.
-- After our 1C and a double: a redouble is 5-7 points, and 1D is then 0-4. The rest is unchanged.
+- After our 1C and a double: a redouble is 5-7 points and a pass 0-4. The rest is unchanged, but
+  1D is not used. If the pass comes back to opener, opener bids as after 1D, except that clubs are
+  not bid: a hand with nothing else plays 1C doubled.
 - After our other openings and an overcall: a double is for takeout up to 3C, with 6+ points at the
   one level and 8+ at the two level. A double of an overcalled 1H promises four spades, so 1S is
   five. New suits are 11+ at the two level, and 13+ and forcing to game at the three level. Their

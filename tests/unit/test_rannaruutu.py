@@ -378,7 +378,7 @@ def test_after_one_club(auction, hand, call):
 
 def test_after_one_club_doubled():
     assert _bid("KQ432.K2.432.432", "1C X") == "1S"
-    assert _bid("432.432.432.5432", "1C X") == "1D"
+    assert _bid("432.432.432.5432", "1C X") == "Pass"
 
 
 @pytest.mark.parametrize("auction, hand, call", [
@@ -711,7 +711,12 @@ def test_lebensohl(auction, hand, call):
     # Over a double a redouble is 5-7 points.
     ("1C X", "432.K32.Q432.J32", "XX"),
     ("1C X", "432.KQ2.Q432.432", "XX"),
-    ("1C X", "432.Q32.Q432.432", "1D"),
+    ("1C X", "432.Q32.Q432.432", "Pass"),
+    ("1C X", "Q65432.32.K32.32", "2S"),
+    ("1C X Pass Pass", "AKQ32.AK2.K32.32", "1S"),
+    ("1C X Pass Pass", "AKQ2.AK2.K32.432", "1NT"),
+    ("1C X Pass Pass", "AK2.AK32.2.KJ432", "Pass"),
+    ("1C X Pass Pass", "AKQ32.AK2.AK2.32", "2S"),
     ("1C X", "K32.KQ2.5432.432", "1NT"),
     ("1C X", "432.KQ432.K32.32", "1H"),
     ("1C X XX Pass", "AKQ32.AK2.K32.32", "1S"),
