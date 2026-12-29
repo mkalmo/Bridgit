@@ -88,8 +88,10 @@ In 1♦-1♥/1♠-1NT-2♣ and 1♦-1♥-1♠-2♣, the 2♣ bid is checkback. A
 | 2NT | At least a game invitation, 3+ support |
 | 3♥ | Preemptive |
 
-- After 1♥-2NT: 3♣/♦ is natural and not a minimum; 3♥ is a minimum; 4♥ is a maximum without
-  a minor.
+- After 1♥-2NT the fit is agreed, and both show their first control (a cue bid): ace, king,
+  singleton or void, the cheapest first. A skipped suit has no control. Below 3♥ this promises no
+  extra strength and helps to decide on game as well as slam. 3♥ by either says "nothing more" and
+  can be passed. 3♠ and higher is not a minimum. 4♥ is a maximum without a control.
 - 1♥-1♠-1NT-2♣ is checkback. Answers: 2♦ = minimum, no three-card support; 2♥ = minimum with
   three-card support; 2♠ = maximum with three-card support; 2NT = maximum, no three-card support.
 
@@ -103,8 +105,8 @@ In 1♦-1♥/1♠-1NT-2♣ and 1♦-1♥-1♠-2♣, the 2♣ bid is checkback. A
 | 2NT | At least a game invitation, 3+ support |
 | 3♣, 3♦, 3♥ | 15+ points, 6+ cards |
 
-After 1♠-2NT: 3♣/♦/♥ is natural and not a minimum; 3♠ is a minimum; 4♠ is a maximum
-without a second suit.
+After 1♠-2NT the same: 3♣/♦/♥ shows the first control with any strength, 3♠ says "nothing more",
+and 4♠ is a maximum without a control. The source has natural suits here; the user changed it.
 
 ### General principles
 

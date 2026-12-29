@@ -25,7 +25,7 @@ Each layer depends only on the ones above it.
 | `engine/` | `rules.py` (`shows`, `properties`), `choices.py` (`PositionCalls`, `partner_bids`), `position.py` (a seat), `pair.py`, `bidding_state.py` |
 | `systems/__init__.py` | Registry: system name -> module with `SYSTEM` |
 | `systems/two_over_one/` | The 2/1 rules; `opening.py` is a good first example, `compete.py` is the fallback |
-| `systems/rannaruutu/` | The Rannaruutu rules; `partnership.py` has shared helpers, `game_force.py` and `limited.py` go on after 1♣, `slam.py` asks for key cards, `cue_bids.py` shows controls, `defence.py` and `advances.py` bid when they opened, `interference.py` when they overcall us, `compete.py` and `fallback.py` whatever has no rules of its own |
+| `systems/rannaruutu/` | The Rannaruutu rules; `partnership.py` has shared helpers, `game_force.py` and `limited.py` go on after 1♣, `slam.py` asks for key cards, `cue_bids.py` shows controls, `major_raise.py` goes on after 1M-2NT, `defence.py` and `advances.py` bid when they opened, `interference.py` when they overcall us, `compete.py` and `fallback.py` whatever has no rules of its own |
 | `notes.py` | What a call means, in words for a player |
 | `api.py`, `__main__.py` | `suggest_bid`, `bid_deal`, `bidding_turn` and `full_auction` (for the app, see `api.md`); the commands `bid` and `batch` |
 

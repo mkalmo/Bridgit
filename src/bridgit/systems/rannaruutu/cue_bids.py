@@ -15,7 +15,7 @@ from .partnership import forcing
 from .slam import ASK, major_slam
 
 
-class _Control(HandConstraint):
+class Control(HandConstraint):
     """First or second-round control of a suit."""
 
     def __init__(self, suit):
@@ -40,22 +40,22 @@ def interest(ps, least=0):
 def slam_tries(ps, major, points):
     """The first cue bid, with `points`, or the key card ask at once."""
     none = frozenset()
-    if not _room(ps, major, none):
+    if not room(ps, major, none):
         return major_slam(ps, major)
     return [
-        *_ask(ps, major, _side_suits(major)),
-        *_cue_bids(ps, major, none, none, points),
+        *ask(ps, major, side_suits(major)),
+        *cue_bids(ps, major, none, none, points),
     ]
 
 
-def _side_suits(major):
+def side_suits(major):
     return [suit for suit in SUITS if suit is not major]
 
 
-def _room(ps, major, known):
+def room(ps, major, known):
     """The cue bids below game, cheapest first."""
     bids = []
-    for suit in _side_suits(major):
+    for suit in side_suits(major):
         bid = next((bid for level in (2, 3, 4)
                     if ps.is_valid_next_call(bid := Bid(level, suit))), None)
         if suit not in known and bid is not None and bid < Bid(4, major):
@@ -63,9 +63,9 @@ def _room(ps, major, known):
     return sorted(bids)
 
 
-def _ask(ps, major, needed):
+def ask(ps, major, needed):
     """RKCB with a control in the `needed` suits."""
-    controls = [_Control(suit) for suit in SUITS if suit in needed]
+    controls = [Control(suit) for suit in SUITS if suit in needed]
     return [
         shows(feature.call, *feature.constraints, *controls)
         if hasattr(feature, "constraints") else feature
@@ -73,13 +73,18 @@ def _ask(ps, major, needed):
     ]
 
 
-def _cue_bids(ps, major, known, denied, *points):
-    """`denied` are the suits where partner has no control."""
+def cue_bids(ps, major, known, denied, *points, above=None, reply=()):
+    """`denied` are the suits where partner has no control. Only bids over `above` are used, but
+    the others count as skipped. `reply` is what partner needs to show a control in return."""
     rules, skipped = [], set()
-    for bid in _room(ps, major, known):
+    for bid in room(ps, major, known):
+        if above is not None and bid < above:
+            skipped.add(bid.suit)
+            continue
         now_known = known | denied | {bid.suit}
-        answer = partial(_after_cue_bid, major, now_known, frozenset(skipped) - now_known)
-        controls = [_Control(suit) for suit in SUITS if suit in denied | {bid.suit}]
+        answer = partial(_after_cue_bid, major, now_known, frozenset(skipped) - now_known,
+                         reply)
+        controls = [Control(suit) for suit in SUITS if suit in denied | {bid.suit}]
         rules += [
             forcing(bid, answer, to_game=True, convention="Cue bid"),
             shows(bid, *points, *controls),
@@ -88,17 +93,17 @@ def _cue_bids(ps, major, known, denied, *points):
     return rules
 
 
-def _after_cue_bid(major, known, denied, ps):
+def _after_cue_bid(major, known, denied, reply, ps):
     game = Bid(4, major)
     # Game denies only the controls that there was room to show.
-    missing = denied | {bid.suit for bid in _room(ps, major, known)}
+    missing = denied | {bid.suit for bid in room(ps, major, known)}
     return [
-        *_ask(ps, major, set(_side_suits(major)) - known),
-        *_cue_bids(ps, major, known, denied),
-        partner_bids(game, partial(_after_sign_off, major, missing)),
+        *ask(ps, major, set(side_suits(major)) - known),
+        *cue_bids(ps, major, known, denied, *reply),
+        partner_bids(game, partial(after_sign_off, major, missing)),
         shows(game),
     ]
 
 
-def _after_sign_off(major, missing, ps):
-    return [*_ask(ps, major, missing), shows(PASS)]
+def after_sign_off(major, missing, ps):
+    return [*ask(ps, major, missing), shows(PASS)]

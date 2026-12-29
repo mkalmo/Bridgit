@@ -47,7 +47,11 @@ The user agreed to the replacement bids.
 - After 1♥ and 1♠: opener's minimum is 11-13 and maximum 14-16; responder invites with 11-12 and
   bids game with 13+. New suits at the two level need 11+, and 1♠ over 1♥ needs 6+.
 - 1M-2M is 6-10 and 1M-2NT 11+. 1M-3M is 3-6 points with four cards, not balanced.
-- After 1M-2NT opener shows a second suit only below three of the major. 4M is a maximum without one.
+- After 1M-2NT the fit is agreed and both show controls, the cheapest first (`major_raise.py`).
+  Below 3M this promises no extra strength, so a minimum does it too. 3M is "nothing more" and can
+  be passed. A minimum does not go on to the four level. Decided by the user.
+- Responder bids game there with 13+, or with 11-12 if every side suit has a control. Otherwise it
+  stops in 3M, and opener bids game over that with 14+.
 - 1♥-1♠-1NT is 11-15 balanced, and 2NT is 16. Checkback needs 11+ points and five spades.
 - After 1♥-1♠-2♣/♦ and 1♦-1M-2♣/♦ responder has no forcing new suit: with game values it bids game,
   usually 3NT, so a 5-3 fit in responder's major can be lost.
@@ -128,9 +132,9 @@ The user agreed to the replacement bids.
   skipped suit has no control. They are used below game after 1M-2NT and opener's answer, and in a
   game force after 1C when partner has just agreed a major. A natural suit does
   not show a control.
-- The first cue bid needs 31 points opposite partner's maximum: 18+ after 1M-2NT-3M and 15+ after
-  opener's other answers. After 1C it also needs three points extra. Partner then always shows a
-  control below game, without extra points.
+- After 1M-2NT a cue bid above 3M is a slam try. In other auctions the first cue bid needs 31
+  points opposite partner's maximum, and after 1C also three points extra. Partner then always shows
+  a control below game, without extra points.
 - In these auctions 4NT needs a control in every side suit, by either hand, and 31 points. A hand
   that can not control a suit partner skipped bids game. A suit there was no room to show is not
   held to be open. There are no cue bids above game.

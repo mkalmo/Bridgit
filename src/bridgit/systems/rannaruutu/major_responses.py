@@ -9,17 +9,12 @@ from bridgit.constraints import NOT_BALANCED, high_card_points, shape
 from bridgit.engine import partner_bids, shows
 from bridgit.model import PASS, SUITS, Bid, Strain
 
-from . import major_rebids
-from .cue_bids import interest, slam_tries
+from . import major_raise, major_rebids
 from .fallback import slams
 from .partnership import accepts, forcing, to_play
 
 CLUBS, DIAMONDS, HEARTS, SPADES = SUITS
 NT = Strain.NOTRUMP
-
-# Opener.
-MINIMUM = high_card_points(10, 13)
-MAXIMUM = high_card_points(14, 16)
 
 # Responder.
 WEAK = high_card_points(0, 5)
@@ -66,7 +61,7 @@ def _raises(major):
     return [
         partner_bids(two, partial(_after_raise, major)),
         *to_play(three),
-        forcing(two_notrump, partial(_after_2nt, major), trump=major),
+        forcing(two_notrump, partial(major_raise.opener, major), trump=major),
         shows(two_notrump, INVITE_OR_BETTER, shape(major, 3, 13)),
         shows(three, high_card_points(3, 6), shape(4, 13), NOT_BALANCED),
         shows(two, SIMPLE, shape(3, 13)),
@@ -113,35 +108,6 @@ def _after_raise(major, ps):
         shows(three, high_card_points(15, 16)),
         shows(PASS),
     ]
-
-
-def _after_2nt(major, ps):
-    three, four = Bid(3, major), Bid(4, major)
-    rules = [
-        partner_bids(three, partial(_after_minimum, major)),
-        shows(three, MINIMUM),
-    ]
-    # Over 1H, spades can not be shown below 3H, and are left out.
-    for suit in _others(major):
-        if suit < major:
-            bid = Bid(3, suit)
-            rules += [
-                forcing(bid, partial(_after_maximum, major), to_game=True),
-                shows(bid, MAXIMUM, shape(4, 8)),
-            ]
-    return [*rules, shows(four, MAXIMUM)]
-
-
-def _after_minimum(major, ps):
-    return [
-        *slam_tries(ps, major, interest(ps)),
-        shows(Bid(4, major), high_card_points(13, 40)),
-        shows(PASS),
-    ]
-
-
-def _after_maximum(major, ps):
-    return [*slam_tries(ps, major, interest(ps)), shows(Bid(4, major))]
 
 
 def _after_strong_jump(major, suit, ps):
