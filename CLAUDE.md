@@ -25,6 +25,7 @@ Each layer depends only on the ones above it.
 | `engine/` | `rules.py` (`shows`, `properties`), `choices.py` (`PositionCalls`, `partner_bids`), `position.py` (a seat), `pair.py`, `bidding_state.py` |
 | `systems/__init__.py` | Registry: system name -> module with `SYSTEM` |
 | `systems/two_over_one/` | The 2/1 rules; `opening.py` is a good first example, `compete.py` is the fallback |
+| `systems/rannaruutu/` | The Rannaruutu rules; `fallback.py` bids whatever has no rules yet |
 | `api.py`, `__main__.py` | `suggest_bid`, `bid_deal`; the commands `bid` and `batch` |
 
 ## How rules work

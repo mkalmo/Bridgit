@@ -7,6 +7,7 @@ DEFAULT = "2-over-1"
 # Name -> the module that has it as SYSTEM.
 _MODULES = {
     DEFAULT: "two_over_one",
+    "Rannaruutu": "rannaruutu",
 }
 
 NAMES = tuple(_MODULES)
