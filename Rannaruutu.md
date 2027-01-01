@@ -172,6 +172,8 @@ A new suit is invitational; opener may pass with a minimum and no fit.
 | Simple overcall | 8-15 points; at the one level a four-card suit is possible at your own risk |
 | Double | Takeout. (10) 12-15 points with support for the unbid suits, or 16+ with a suit of its own, or a strong balanced hand without a stopper. Over a Rannaruutu (artificial) 1♦, double just shows an opening hand that does not suit the other bids |
 | Answers to the double | Natural: 0-8 without a jump, 9-11 with a jump or in no-trump, 12 and more with a double jump in a suit, game, or the opponents' suit |
+| Answers if the next opponent bids | A weak hand passes. 6-10 points bid a five-card suit, or a four-card major at the two level. 11 and more bid game or the opponents' suit |
+| The doubler, if partner passes their bid | Doubles again with 18+, for takeout up to 3♠, or bids a five-card suit with 17-21 |
 | 1NT | 16-18 with a stopper (in 4th seat it may be less) |
 | Jump in a suit | Preemptive |
 | Jump to 2NT or 4NT | At least 5-5 in the minors, preemptive |
@@ -185,7 +187,8 @@ A new suit is invitational; opener may pass with a minimum and no fit.
 ## Standard conventions
 
 **Double** is for penalty over a 1NT opening and in game-forcing auctions. Otherwise it is
-takeout as long as there can be at least two unbid suits, and this applies up to 3♣. After a
+takeout as long as there can be at least two unbid suits, and this applies up to 3♣ (up to 3♠ for a
+side that has not bid yet). After a
 takeout double of an opponent's natural bid, bidding the opponents' suit is forcing to game, and a
 jump to the two level is invitational.
 

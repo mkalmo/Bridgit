@@ -143,6 +143,15 @@ The user agreed to the replacement bids.
   or leaves partner's double in. Over 5NT and higher DOPI is not used.
   When an answer goes past five of the trump suit the pair must bid six, even with two key cards
   missing. This is rare and left as it is.
+- A hand that has shown nothing does not pass partner's unlimited bid below game. It can pass if the
+  next opponent bids, because partner has another turn. A hand that has shown its range can also
+  pass: partner knows the range and must force with a strong hand. So new suits after an overcall
+  are still not forcing. Decided by the user.
+- If the next opponent bids over our takeout double, 6-10 points bid a five-card suit up to the three
+  level or a four-card major at the two level, 7-10 bid 1NT, and 11+ bid game or their suit. 1NT is
+  doubled for penalty with 11+. If that hand passes, the doubler doubles again with 18+ and at
+  most four cards in their suit, or bids a five-card suit with 17-21. Opposite a second double
+  7 points are enough for game.
 - Decisions about the system itself, such as 17+ points for 1♣, are in `Rannaruutu.md`.
 
 ## Open questions

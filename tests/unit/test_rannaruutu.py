@@ -739,6 +739,48 @@ def test_opponents_come_in(auction, hand, call):
     assert _bid(hand, auction) == call
 
 
+@pytest.mark.parametrize("auction, hand, call", [
+    # Partner doubled and the next opponent bid. A weak hand passes.
+    ("2D X 3D", "QJ875.AT976.2.82", "3S"),
+    ("2D X 3D", "J8754.T976.2.K82", "Pass"),
+    ("2D X 3D", "KQ875.A97.32.K82", "4S"),
+    ("2D X 3D", "K32.Q32.AQ2.J432", "3NT"),
+    ("1H X 2H", "KJ75.976.32.A982", "2S"),
+    ("1H X 2H", "K75.9763.32.A982", "Pass"),
+    ("1H X 2H", "AQ75.976.32.AJ82", "3H"),
+    ("2D X 3D 3S Pass", "K962.QJ5.AKQ.A95", "4S"),
+    ("2D X 3D 3S Pass", "K962.QJ5.A3.A954", "Pass"),
+    # Partner passed over their bid. Only extra strength acts again.
+    ("2D X 3D Pass Pass", "K962.QJ5.AKQ.A95", "X"),
+    ("2D X 3D Pass Pass", "AKQ962.A5.32.AK5", "3S"),
+    ("2D X 3D Pass Pass", "KQ62.QJ52.2.A953", "Pass"),
+    ("1H X 2H Pass Pass", "KQ62.Q5.AQ3.A954", "Pass"),
+    ("2D X 3D Pass Pass X Pass", "J875.9763.32.982", "3S"),
+    ("2D X 3D Pass Pass X Pass", "KJ75.Q976.32.Q82", "4S"),
+])
+def test_after_their_bid_over_our_double(auction, hand, call):
+    assert _bid(hand, auction) == call
+
+
+def test_unlimited_bids_are_not_passed():
+    """Below game a hand that has shown nothing does not pass partner's unlimited bid, unless
+    the next opponent acted and partner has another turn. A hand that has shown its range can
+    pass: partner knows it, and forces with a strong hand."""
+    for game in _random_games(4000):
+        state = bidding_state(game)
+        while not state.contract.auction_complete:
+            ps = state.next_to_act
+            details = state.choices().best_call
+            partner = ps.partner
+            unlimited = (partner.public_summary.high_card_points or (0, 40))[1] >= 37
+            if (
+                details.call == PASS and ps.rho.passed and partner.bid is not None and unlimited
+                and all(earlier.call == PASS for earlier in ps.calls)
+            ):
+                assert _is_game(partner.bid), game.deal.to_pbn(game.dealer)
+            state.make_choice(details)
+
+
 def test_contested_auctions():
     """All four hands bid. What a call shows is true, every hand has a call, and after a game
     force the pair does not play below game."""

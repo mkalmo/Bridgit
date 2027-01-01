@@ -10,9 +10,10 @@ from bridgit.constraints import (
     longer_or_equal_to,
     longer_than,
     shape,
+    top_honours,
 )
-from bridgit.engine import partner_bids, shows
-from bridgit.model import PASS, SUITS, Bid, Strain
+from bridgit.engine import Role, partner_bids, shows
+from bridgit.model import DOUBLE, PASS, SUITS, Bid, Strain
 
 from .compete import cheapest, contested
 from .fallback import MAJORS, MINORS, slams
@@ -304,12 +305,15 @@ def _invitations(ps, suits, majors):
 def doubler_rebid(ps):
     """The doubler has 12-15 points and support, or 16+."""
     suit = ps.partner.bid.suit
-    invited = (ps.partner.public_summary.high_card_points or (0, 40))[0] >= 9
-    game = 14 if invited else 21
+    low = (ps.partner.public_summary.high_card_points or (0, 40))[0]
+    invited = low >= 9
+    # A bid over an opponent's bid was free, and shows 6 points.
+    game = 14 if invited else 18 if low >= 6 else 21
     three_notrump = Bid(3, NT)
     rules = [partner_bids(contested), *slams(ps), *to_play(three_notrump)]
     if suit is not None:
-        simple, support = cheapest(ps, suit), shape(suit, 4, 13)
+        shown = ps.partner.public_summary.suits[suit].get_shape()[0]
+        simple, support = cheapest(ps, suit), shape(suit, 3 if shown >= 5 else 4, 13)
         if suit.is_major:
             four = Bid(4, suit)
             rules += [*to_play(four), shows(four, high_card_points(game, 40), support)]
@@ -334,3 +338,93 @@ def doubler_rebid(ps):
     if suit is not None and suit.is_major and invited:
         rules.append(shows(Bid(4, suit), high_card_points(15, 40), shape(suit, 3, 13)))
     return [*rules, shows(PASS)]
+
+
+# Doubles, when the next opponent bids.
+
+
+def doubled_for_takeout(ps):
+    """This hand's first call other than a pass was a takeout double, and it has not acted
+    since."""
+    actions = [details for details in ps.calls if details.call != PASS]
+    return (
+        ps.role is Role.OVERCALLER
+        and len(actions) == 1
+        and ps.last_call == DOUBLE
+        and actions[0].properties is not None
+        and actions[0].properties.forcing_1_round
+    )
+
+
+def over_their_bid(ps):
+    """Partner doubled and the next opponent bid. Partner has another turn, so a weak hand
+    passes: a bid shows 6-10 points, and 11 are enough for game."""
+    bid = ps.contract.bid
+    if bid.level > 3:
+        return contested(ps)
+    suits, cue = _unshown(ps), _cue_bid(ps)
+    majors = [major for major in MAJORS if major in suits]
+    free, strong = high_card_points(6, 10), high_card_points(11, 40)
+    three_notrump = Bid(3, NT)
+    rules = [partner_bids(doubler_rebid), *slams(ps), *to_play(three_notrump)]
+    for major in majors:
+        four = Bid(4, major)
+        # Without room for their suit, four cards must do.
+        rules += [*to_play(four), shows(four, strong, shape(5 if cue else 4, 13))]
+    if bid.suit is None:
+        rules += [*to_play(DOUBLE), shows(DOUBLE, strong)]
+    if cue is not None:
+        rules += [forcing(cue, game_force, to_game=True)]
+        rules += [shows(cue, strong, shape(major, 4)) for major in majors]
+    rules.append(shows(three_notrump, strong, OPPS_STOPPED))
+    if cue is not None:
+        rules.append(shows(cue, strong))
+    for n, suit in _by_length(suits, 4):
+        simple = cheapest(ps, suit)
+        if simple.level <= (3 if n >= 5 else 2) and (n >= 5 or suit.is_major):
+            rules.append(shows(simple, free, shape(n)))
+    rules.append(shows(Bid(1, NT), high_card_points(7, 10), OPPS_STOPPED))
+    return [*rules, shows(PASS)]
+
+
+def strong_doubler(ps):
+    """Partner passed over their bid and can have nothing. Partner does not know of extra
+    strength, so a strong hand must act again."""
+    bid = ps.contract.bid
+    if bid.level > 3 or bid.suit is None and bid.level > 1:
+        return contested(ps)
+    if bid.suit is None:
+        return [
+            partner_bids(DOUBLE, after_penalty_double),
+            shows(DOUBLE, high_card_points(18, 40)),
+            shows(PASS),
+        ]
+    rules = [partner_bids(contested)]
+    for n, suit in _by_length(_unshown(ps), 5):
+        simple = cheapest(ps, suit)
+        if simple.level <= 3:
+            rules.append(shows(simple, high_card_points(17, 21), shape(n)))
+    return [
+        *rules,
+        forcing(DOUBLE, _after_second_double, convention="Takeout"),
+        shows(DOUBLE, high_card_points(18, 40), shape(bid.suit, 0, 4)),
+        shows(PASS),
+    ]
+
+
+def _after_second_double(ps):
+    """Partner has 18+ points. Every hand has a call."""
+    theirs, suits = ps.contract.bid.suit, _unshown(ps)
+    game, three_notrump = high_card_points(7, 40), Bid(3, NT)
+    rules = [
+        partner_bids(doubler_rebid),
+        *to_play(three_notrump),
+        shows(PASS, shape(theirs, 5, 13)),
+        shows(PASS, shape(theirs, 4), top_honours(2, suit=theirs)),
+    ]
+    for n, major in _by_length([major for major in MAJORS if major in suits], 4):
+        four = Bid(4, major)
+        rules += [*to_play(four), shows(four, game, shape(n))]
+    rules.append(shows(three_notrump, game, OPPS_STOPPED))
+    rules += [shows(cheapest(ps, suit), shape(n)) for n, suit in _by_length(suits, 1)]
+    return [*rules, shows(cheapest(ps, NT))]
