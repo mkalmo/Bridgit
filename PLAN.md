@@ -110,6 +110,11 @@ The user agreed to the replacement bids.
 - After our 1C and a double: a redouble is 5-7 points and a pass 0-4. The rest is unchanged, but
   1D is not used. If the pass comes back to opener, opener bids as after 1D, except that clubs are
   not bid: a hand with nothing else plays 1C doubled.
+- After our 1C and their bid, if responder passes, opener with 17-20 bids a six-card suit up to the
+  three level, and with 17-21 a five-card major up to the two level. With 21+ and six cards opener
+  jumps, up to the three level. Responder may pass the jump, but bids four of the major with four
+  cards, or with two and 3+ points, and 3NT with 4+ and a stopper. A double is for the other hands.
+  The user decided on the jump, and on no takeout double with a good suit to bid.
 - After our other openings and an overcall: a double is for takeout up to 3C, with 6+ points at the
   one level and 8+ at the two level. A double of an overcalled 1H promises four spades, so 1S is
   five. New suits are 11+ at the two level, and 13+ and forcing to game at the three level. Their

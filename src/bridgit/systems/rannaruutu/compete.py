@@ -4,6 +4,8 @@ It is natural: raises and no-trump by the points of the two hands together, take
 to 3C, and penalty doubles above that and in game-forcing auctions.
 """
 
+from functools import partial
+
 from bridgit.constraints import OPPS_STOPPED, high_card_points, shape, top_honours
 from bridgit.engine import partner_bids, shows
 from bridgit.model import DOUBLE, PASS, SUITS, Bid, Strain
@@ -59,8 +61,45 @@ def contested(ps):
     if not in_game(ps):
         rules += below_game(ps)
         if ps.is_opponents_contract:
-            rules += _doubles(ps)
+            rules += _strong_club_suits(ps) + _doubles(ps)
     return [*rules, shows(PASS)]
+
+
+def _strong_club_suits(ps):
+    """Opener has shown no suit with 1C and partner has passed: a good suit is bid at once, with
+    a jump from 21 points and six cards. A double is for hands without one, and for 22+ that
+    can not jump."""
+    if [details.call for details in ps.calls] != [Bid(1, CLUBS)] or not ps.partner.passed:
+        return []
+    rules = []
+    for length in range(13, 4, -1):
+        for suit in reversed(unbid_suits(ps)):
+            bid = cheapest(ps, suit)
+            strongest = 21
+            if length >= 6 and bid.level <= 2:
+                jump = Bid(bid.level + 1, suit)
+                rules += [
+                    partner_bids(jump, partial(_after_strong_jump, suit)),
+                    shows(jump, high_card_points(21, 40), shape(length)),
+                ]
+                strongest = 20
+            # Five cards are enough in a major at the two level.
+            if bid.level <= (3 if length >= 6 else 2 if suit.is_major else 0):
+                rules.append(shows(bid, high_card_points(17, strongest), shape(length)))
+    return rules
+
+
+def _after_strong_jump(suit, ps):
+    """Opener has 21+ points and six cards, and this hand passed over their bid: it goes on to
+    game if it has something to add."""
+    rules = []
+    if suit.is_major:
+        four = Bid(4, suit)
+        rules += [
+            shows(four, shape(suit, 4, 13)),
+            shows(four, high_card_points(3, 40), shape(suit, 2, 3)),
+        ]
+    return [*rules, shows(Bid(3, NT), high_card_points(4, 40), OPPS_STOPPED), shows(PASS)]
 
 
 def _doubles(ps):
