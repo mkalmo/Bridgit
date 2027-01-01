@@ -112,6 +112,7 @@ def _doubles(ps):
             points = together(ps, INVITE_OR_BETTER, own=10)
         return [
             forcing(DOUBLE, answer_double, convention="Takeout"),
+            *_opener_doubles_after_negative(ps),
             shows(DOUBLE, points, shape(bid.suit, 0, 2)),
         ]
     rules = to_play(DOUBLE)
@@ -120,6 +121,16 @@ def _doubles(ps):
     if bid.level >= 4 or bid.suit is None:
         rules.append(shows(DOUBLE, together(ps, PENALTY, own=10)))
     return rules
+
+
+def _opener_doubles_after_negative(ps):
+    """After 1C-1D and their bid: four cards in an unbid major are enough, whatever the length
+    in their suit."""
+    if ([details.call for details in ps.calls] != [Bid(1, CLUBS)]
+            or ps.partner.bid != Bid(1, DIAMONDS)):
+        return []
+    return [shows(DOUBLE, high_card_points(17, 40), shape(major, 4, 13))
+            for major in MAJORS if major in unbid_suits(ps)]
 
 
 def _forced_to_game(ps):

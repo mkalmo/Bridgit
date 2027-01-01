@@ -103,11 +103,13 @@ def _new_suits_and_notrump(ps):
     if ps.partner.bid.suit is None or ps.role is Role.OVERCALLER:
         return own_suits
     if ps.role is Role.OPENER:
+        # The first suit after 1C is five cards.
+        shortest = 5 if [d.call for d in ps.calls] == [Bid(1, Suit.CLUBS)] else 4
         return [
-            *_new_suits(1, 4, 0),
+            *_new_suits(1, shortest, 0),
             shows(one_notrump, together(ps, ONE_NOTRUMP), BALANCED, OPPS_STOPPED),
             *own_suits,
-            *_new_suits(2, 4, 0),
+            *_new_suits(2, shortest, 0),
         ]
     return [
         *_new_suits(1, 4 if ps.role is Role.RESPONDER else 5, 6),

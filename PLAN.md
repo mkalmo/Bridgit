@@ -107,6 +107,14 @@ The user agreed to the replacement bids.
   no-trump with a stopper, or else their suit, all forcing to game. Their suit asks for a stopper:
   opener bids no-trump with one, but shows a six-card major first. If their suit cannot be bid
   below 3NT, 3NT is bid without a stopper. Over an overcall above 3NT a double is 8+, for penalty.
+- After that 5-7 point double (or redouble) a suit by opener is at least five cards, and at the one
+  level it is forcing for one round. Decided by the user. Without five cards opener bids no-trump,
+  even with no stopper. Over one of a major responder with three cards bids game with 7 points and
+  three with 5-6, which opener accepts with 19. Otherwise it bids a five-card suit or 1NT.
+- After 1C-1D and an overcall opener's suit is also at least five cards, but not forcing. Decided by
+  the user. Without one opener bids no-trump with a stopper, or doubles for takeout up to 3C with
+  four cards in an unbid major, whatever the length in their suit (decided by the user). Other hands
+  double with 22+ and at most two cards in their suit, or pass.
 - After our 1C and a double: a redouble is 5-7 points and a pass 0-4. The rest is unchanged, but
   1D is not used. If the pass comes back to opener, opener bids as after 1D, except that clubs are
   not bid: a hand with nothing else plays 1C doubled.

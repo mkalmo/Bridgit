@@ -57,6 +57,11 @@ Every response except 1♦ and 2♥/♠ is forcing to game.
 After the negative response (1♣-1♦) a jump in a suit is forcing, and other suit bids are not.
 1NT is 18-19 points, 2NT is 20-22 and 3NT is 23-25, with a (semi-)balanced hand.
 
+If they overcall 1♣ and responder doubles with 5-7 points, a suit by opener is at least five cards,
+and at the one level it is forcing for one round. After 1♣-1♦ and an overcall a suit by opener is
+also at least five cards, but not forcing. A double there is for takeout: 17+ points and four cards
+in an unbid major.
+
 Stayman over 1♣ applies in these auctions: 1♣-1NT-2♣; 1♣-1♦-1NT-2♣; 1♣-1♦-2NT-3♣.
 
 ### After 1♦

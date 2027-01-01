@@ -156,7 +156,7 @@ def _stopper_answers(ps):
 
 def _after_values(ps):
     """Opener after responder's double or redouble. Responder has 5-7 points, so
-    20 are enough for game."""
+    20 are enough for game. A suit is at least five cards, and forcing at the one level."""
     theirs, game = _natural(ps), high_card_points(20, 40)
     three_notrump = Bid(3, NT)
     rules = [partner_bids(contested), *slams(ps)]
@@ -173,13 +173,30 @@ def _after_values(ps):
             ]
         elif suit.is_major:
             rules.append(shows(Bid(4, suit), game, shape(n)))
+        if bid.level == 1:
+            rules.append(forcing(bid, partial(_over_one_of_a_suit, suit)))
         rules.append(shows(bid, shape(n)))
     lowest = cheapest(ps, NT)
     if lowest < three_notrump:
         rules.append(shows(three_notrump, game, OPPS_STOPPED))
-    rules.append(shows(lowest, OPPS_STOPPED))
-    rules += [shows(cheapest(ps, suit), shape(4)) for suit in sorted(suits)]
     return [*rules, shows(lowest)]
+
+
+def _over_one_of_a_suit(suit, ps):
+    """Responder has 5-7 points and opener 17-19 with five cards, so a maximum with a fit for a
+    major is enough for game."""
+    rules = [partner_bids(contested)]
+    if suit.is_major:
+        three, four = Bid(3, suit), Bid(4, suit)
+        rules += [
+            partner_bids(three, accepts(four, 19)),
+            shows(four, high_card_points(7, 40), shape(suit, 3, 13)),
+            shows(three, shape(suit, 3, 13)),
+        ]
+    rules += [shows(cheapest(ps, new), shape(n)) for n, new in _by_length(unbid_suits(ps), 5)]
+    if not suit.is_major:
+        rules.append(shows(Bid(2, suit), shape(suit, 4, 13)))
+    return [*rules, shows(Bid(1, NT))]
 
 
 # 1D, 1H, 1S and 2C.
