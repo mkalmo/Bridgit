@@ -18,3 +18,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tools", "tests"]
+# Run them with -m slow, also when one is named.
+addopts = "--strict-markers -m 'not slow'"
+markers = ["slow: bids thousands of deals to look for rare errors; only for special cases"]

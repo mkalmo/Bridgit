@@ -6,7 +6,7 @@ from pathlib import Path
 import reference_data
 from trace_python import first_difference
 
-SAMPLE = reference_data.read(Path(__file__).parent / "data" / "sample.jsonl.gz")
+SAMPLE = reference_data.read(Path(__file__).parents[1] / "data" / "sample.jsonl.gz")
 
 
 CORRECTED = {

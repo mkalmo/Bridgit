@@ -10,7 +10,7 @@ from csharp_rules import csharp_rules
 from bridgit.api import suggest_call
 from bridgit.model import Game, load_games
 
-TESTS = Path(__file__).parent / "files"
+TESTS = Path(__file__).parents[1] / "data" / "pbn"
 ACTIVE = sorted(TESTS.glob("TwoOverOneGameForce/*.pbn"))
 NEW = sorted(TESTS.glob("LCStandard/New/*.pbn"))
 NEW_FAILURES = Path(__file__).parent / "data" / "new_failures.txt"
@@ -49,6 +49,7 @@ def test_all_active_checks_ran():
     assert sum(len(checks(path)) for path in ACTIVE) == 628
 
 
+@pytest.mark.slow
 def test_new_set_fails_only_the_known_checks():
     assert sum(len(checks(path)) for path in NEW) > 4000
     wanted = NEW_FAILURES.read_text("utf-8").splitlines()

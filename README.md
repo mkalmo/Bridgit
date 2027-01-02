@@ -37,7 +37,13 @@ other names are in `src/bridgit/systems/__init__.py`.
 
 ## Tests
 
-The PBN files in `tests/pbn/files/` hold deals with the wanted auctions. To add tests, add
+`tests/rannaruutu/` and `tests/two_over_one/` test one system each, and `tests/common/` the rest.
+Tests marked `slow` bid thousands of deals to look for rare errors. They are left out unless asked for:
+
+    .venv/bin/pytest tests/rannaruutu
+    .venv/bin/pytest -m slow tests/rannaruutu
+
+The PBN files in `tests/data/pbn/` hold deals with the wanted auctions. To add tests, add
 games to a file in `TwoOverOneGameForce/`, or a new file there; `test_all_active_checks_ran`
 has the total number of checks.
 

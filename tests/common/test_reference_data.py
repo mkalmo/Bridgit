@@ -7,7 +7,7 @@ import pytest
 import deals
 import reference_data
 
-SAMPLE = Path(__file__).parent / "data" / "sample.jsonl.gz"
+SAMPLE = Path(__file__).parents[1] / "data" / "sample.jsonl.gz"
 
 
 @pytest.fixture(scope="module")

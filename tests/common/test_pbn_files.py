@@ -7,7 +7,7 @@ import pytest
 import reference_data
 from bridgit.model import FormatError, format_game, load_games, parse_game
 
-TESTS = Path(__file__).parent / "files"
+TESTS = Path(__file__).parents[1] / "data" / "pbn"
 FILES = sorted(TESTS.glob("*/*.pbn")) + sorted(TESTS.glob("LCStandard/*/*.pbn"))
 GAMES = reference_data.read(Path(__file__).parent / "data" / "games.jsonl.gz")
 

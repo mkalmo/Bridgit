@@ -6,7 +6,7 @@ import reference_data
 from bridgit.inference import evaluate
 from bridgit.model import ContractState, Direction, Game, parse_call
 
-SAMPLE = reference_data.read(Path(__file__).parent / "data" / "sample.jsonl.gz")
+SAMPLE = reference_data.read(Path(__file__).parents[1] / "data" / "sample.jsonl.gz")
 
 
 def test_hands():

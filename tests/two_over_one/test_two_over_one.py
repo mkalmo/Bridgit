@@ -50,6 +50,7 @@ def _is_game(bid):
     return bid.level >= needed
 
 
+@pytest.mark.slow
 def test_never_stops_below_game():
     """With silent opponents, and responder not a passed hand."""
     rng = random.Random(1)
@@ -186,6 +187,7 @@ def test_openers_third_bid_after_one_level(auction, hand, call):
     assert _after(auction, hand, "opener") == call
 
 
+@pytest.mark.slow
 def test_opener_never_passes_a_new_suit():
     rng = random.Random(2)
     count = 0

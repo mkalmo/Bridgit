@@ -14,7 +14,7 @@ otherwise. Tests and tools for 2/1 must name it: `"2-over-1"`.
 
 - Do not read the whole repo. Use the map below and open only what the task needs.
 - Search before reading, and read parts of the long files (`rebids.py`, `responses.py`, `notrump.py`).
-- Do not print `data/`, `tests/**/data/` or the PBN files in `tests/pbn/files/`.
+- Do not print `data/` or `tests/**/data/`, which also has the PBN files.
 - Do not read deleted files from git history.
 
 ## Map of `src/bridgit/`
@@ -62,6 +62,21 @@ mark what breaks with **Breaking**.
 
 ## Tests
 
-    .venv/bin/pytest -q                                   # everything, about 30 s
-    .venv/bin/pytest -q tests/unit/test_two_over_one.py   # one file
+Run only what the change can break. The systems do not import each other.
+
+| Changed | Run |
+|---|---|
+| `systems/rannaruutu/` | `.venv/bin/pytest -q tests/rannaruutu` (2 s) |
+| `systems/two_over_one/` | `.venv/bin/pytest -q tests/two_over_one` (3 s) |
+| Anything else in `src/` or `tools/` | `.venv/bin/pytest -q` (7 s) |
+| Documents only | nothing |
+
+Tests marked `slow` bid thousands of deals and are left out of all these. Run those of a system after a
+large change to its rules, or when the user asks, but not for small changes or before every commit.
+They need `-m slow`, also when named:
+
+    .venv/bin/pytest -q -m slow tests/rannaruutu -k contested
+
+To bid one deal:
+
     .venv/bin/python -m bridgit bid --deal "N:... ... ... ..." --system 2-over-1

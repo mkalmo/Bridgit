@@ -97,6 +97,7 @@ def _random_games(count):
         yield game
 
 
+@pytest.mark.slow
 def test_every_hand_with_11_points_opens():
     for game in _random_games(3000):
         state = bidding_state(game)
@@ -525,6 +526,7 @@ def _is_game(bid):
     return bid.level >= (4 if bid.suit.is_major else 5)
 
 
+@pytest.mark.slow
 def test_forcing_bids_are_not_passed():
     """After every opening, with silent opponents."""
     count = 0
@@ -561,6 +563,7 @@ def test_forcing_bids_are_not_passed():
     assert count > 500
 
 
+@pytest.mark.slow
 def test_whole_auctions():
     strong = 0
     for game in _random_games(1500):
@@ -797,6 +800,7 @@ def test_after_their_bid_over_our_double(auction, hand, call):
     assert _bid(hand, auction) == call
 
 
+@pytest.mark.slow
 def test_unlimited_bids_are_not_passed():
     """Below game a hand that has shown nothing does not pass partner's unlimited bid, unless
     the next opponent acted and partner has another turn. A hand that has shown its range can
@@ -816,6 +820,7 @@ def test_unlimited_bids_are_not_passed():
             state.make_choice(details)
 
 
+@pytest.mark.slow
 def test_contested_auctions():
     """All four hands bid. What a call shows is true, every hand has a call, and after a game
     force the pair does not play below game."""
