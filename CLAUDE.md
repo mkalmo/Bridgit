@@ -7,6 +7,9 @@ A rule-based bridge bidder in pure Python (3.12+, no runtime dependencies).
 `spec/rannaruutu-decisions.md` has the decisions on what the definition leaves open: read it before
 changing Rannaruutu, and add new decisions to it.
 
+**Default system:** Rannaruutu (`DEFAULT` in `systems/__init__.py`), also for new work unless told
+otherwise. Tests and tools for 2/1 must name it: `"2-over-1"`.
+
 ## Saving context
 
 - Do not read the whole repo. Use the map below and open only what the task needs.

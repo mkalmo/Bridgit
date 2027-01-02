@@ -28,7 +28,7 @@ bidding_turn(
 | `deal` | yes | PBN: the dealer, then four hands clockwise, suits as spades.hearts.diamonds.clubs. `-` is an unknown hand |
 | `vulnerable` | no | `None` (default), `NS`, `EW` or `All`, as a string |
 | `auction` | no | A list of the calls so far, starting with the dealer. Empty by default |
-| `system` | no | `2-over-1` (default) or `Rannaruutu`, played by both sides |
+| `system` | no | `Rannaruutu` (default) or `2-over-1`, played by both sides |
 
 Calls are written `Pass`, `X`, `XX` and `1C` to `7NT`.
 
@@ -145,4 +145,6 @@ Both functions raise an exception:
 
 Changes to this interface, newest first. Changes to the bidding rules are not listed.
 
+- 2027-01-02: **Breaking**: the default `system` is `Rannaruutu`, not `2-over-1`. Calls that name the system
+  are not affected.
 - 2026-12-29: first version, with `bidding_turn` and `full_auction`.

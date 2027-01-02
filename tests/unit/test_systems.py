@@ -9,7 +9,7 @@ from bridgit import systems
 from bridgit.api import bid_deal, bidding_state, suggest_bid
 from bridgit.engine import PositionCalls
 from bridgit.model import Game
-from bridgit.systems import NAMES, load_system, two_over_one
+from bridgit.systems import NAMES, load_system, rannaruutu, two_over_one
 
 DEAL = "N:872.KQJ95.AK.952 - - -"
 WEAK_TWO = "N:KQJ985.72.954.62 - - -"
@@ -46,10 +46,14 @@ def test_every_name_loads(name):
 
 
 @pytest.mark.parametrize("ns, ew", [
-    (None, None), ("", ""), ("2-over-1", "2-over-1"), ("2-over-1", None), (None, "2-over-1"),
+    (None, None), ("", ""), ("Rannaruutu", "Rannaruutu"), ("Rannaruutu", None), (None, "Rannaruutu"),
 ])
-def test_the_default_is_two_over_one(ns, ew):
-    assert _system(_game(ns, ew)) is two_over_one.SYSTEM
+def test_the_default_is_rannaruutu(ns, ew):
+    assert _system(_game(ns, ew)) is rannaruutu.SYSTEM
+
+
+def test_two_over_one_by_name():
+    assert _system(_game("2-over-1", "2-over-1")) is two_over_one.SYSTEM
 
 
 def test_the_tags_choose_the_system(silent):

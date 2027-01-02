@@ -18,7 +18,7 @@ def batch(monkeypatch, capsys, *lines):
 
 
 def test_bid_prints_what_csharp_prints(capsys):
-    assert main(["bid", "--deal", DEAL]) == 0
+    assert main(["bid", "--deal", DEAL, "--system", "2-over-1"]) == 0
     assert capsys.readouterr().out == BID_OUTPUT.read_text("utf-8")
 
 
@@ -38,7 +38,8 @@ def test_bid_rejects_unknown_vulnerability():
 
 
 def test_batch(monkeypatch, capsys):
-    status, results = batch(monkeypatch, capsys, json.dumps({"id": 7, "deal": DEAL}), "")
+    line = json.dumps({"id": 7, "deal": DEAL, "system": "2-over-1"})
+    status, results = batch(monkeypatch, capsys, line, "")
 
     assert status == 0
     [result] = results

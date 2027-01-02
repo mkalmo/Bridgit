@@ -7,7 +7,7 @@ from bridgit.systems import DEFAULT, load_system
 
 
 def _system_of(game):
-    """The system that the game's BidSystem tags name. A side without one plays 2/1."""
+    """The system that the game's BidSystem tags name. A side without one plays DEFAULT."""
     ns, ew = (name or DEFAULT for name in (game.bid_system_ns, game.bid_system_ew))
     system = load_system(ns)
     if load_system(ew) is not system:

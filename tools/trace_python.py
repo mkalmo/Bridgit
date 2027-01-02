@@ -4,6 +4,7 @@ has corrected are replaced by those of C#, see csharp_rules.py."""
 
 from bridgit.api import bidding_state
 from bridgit.model import Direction, Game, parse_call
+from bridgit.systems import two_over_one
 
 from csharp_rules import csharp_rules
 
@@ -12,7 +13,7 @@ from csharp_rules import csharp_rules
 def trace(record, steps):
     """The first `steps` steps for a reference record's deal and auction."""
     game = Game.from_deal(record["deal"], record["vulnerable"])
-    state = bidding_state(game, log_rules=True)
+    state = bidding_state(game, log_rules=True, system=two_over_one.SYSTEM)
     given = record["auction"].split() if "auction" in record else None
     result = []
     for i in range(steps):

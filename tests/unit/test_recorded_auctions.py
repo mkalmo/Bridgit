@@ -9,8 +9,11 @@ import pytest
 
 from bridgit.api import bidding_state, suggest_bid
 from bridgit.model import PASS, Direction, Game, Suit, parse_call
+from bridgit.systems import two_over_one
 from bridgit.systems.two_over_one import rebids
 from csharp_rules import csharp_rules
+
+SYSTEM = "2-over-1"
 
 
 def _read(name):
@@ -42,7 +45,7 @@ def _step(state, forced):
 
 
 def _check_same(record):
-    state = bidding_state(Game.from_deal(record["deal"], "None"))
+    state = bidding_state(Game.from_deal(record["deal"], "None"), system=two_over_one.SYSTEM)
     start = [parse_call(call) for call in record["start"].split()]
     steps = []
     while not state.contract.auction_complete:
@@ -89,7 +92,7 @@ def test_what_responder_sets_up_over_an_overcall(auction, call, forcing, trump, 
     """Auctions rarely show these."""
     game = Game()
     game.auction.parse(auction)
-    details = bidding_state(game).choices()[parse_call(call)]
+    details = bidding_state(game, system=two_over_one.SYSTEM).choices()[parse_call(call)]
     properties = details.properties
     assert details.partner_bids() is answers
     shown = properties and (properties.forcing_1_round, properties.trump_suit)
@@ -107,7 +110,8 @@ def test_what_responder_sets_up_over_an_overcall(auction, call, forcing, trump, 
 def test_general_bidding_over_some_overcalls(auction, general):
     game = Game()
     game.auction.parse(auction)
-    answers = bidding_state(game).choices()[parse_call("Pass")].partner_bids()
+    choices = bidding_state(game, system=two_over_one.SYSTEM).choices()
+    answers = choices[parse_call("Pass")].partner_bids()
     assert (answers is not rebids.responder_passed_in_competition) == general
 
 
@@ -120,7 +124,7 @@ def test_general_bidding_over_some_overcalls(auction, general):
     ("Q4.KQ73.AQJ.J952", "2H"),
 ])
 def test_new_suit_after_an_overcall(hand, call):
-    assert suggest_bid(f"N:- - {hand} -", "None", "1S 2C") == call
+    assert suggest_bid(f"N:- - {hand} -", "None", "1S 2C", SYSTEM) == call
 
 
 @pytest.mark.parametrize("south, calls", [
@@ -130,7 +134,7 @@ def test_new_suit_after_an_overcall(hand, call):
 ])
 def test_strong_hand_after_stayman_and_2d(south, calls):
     game = Game.from_deal(f"N:KQ4.A53.KQ72.K85 - {south} -", "None")
-    state = bidding_state(game)
+    state = bidding_state(game, system=two_over_one.SYSTEM)
     steps = []
     while not state.contract.auction_complete:
         steps.append(_step(state, None)["call"])

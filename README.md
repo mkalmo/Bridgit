@@ -21,7 +21,7 @@ call, annotations and descriptions. A bad line gives `{"id": ..., "error": ...}`
 the other deals are still bid and the exit status is 1.
 
 All four players use the same system. `bid --system` and `"system"` in the batch input name it,
-and in a PBN file the tags `BidSystemNS` and `BidSystemEW`. The default is `2-over-1`; the
+and in a PBN file the tags `BidSystemNS` and `BidSystemEW`. The default is `Rannaruutu`; the
 other names are in `src/bridgit/systems/__init__.py`.
 
 ## Development

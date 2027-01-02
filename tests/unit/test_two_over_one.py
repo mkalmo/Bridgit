@@ -8,7 +8,9 @@ import pytest
 
 from bridgit.api import bidding_state, suggest_bid
 from bridgit.model import PASS, Direction, Game, Pair, Strain
+from bridgit.systems import two_over_one
 
+SYSTEM = "2-over-1"
 TWO_OVER_ONE = {"1D 2C", "1H 2C", "1H 2D", "1S 2C", "1S 2D", "1S 2H"}
 
 
@@ -28,7 +30,7 @@ TWO_OVER_ONE = {"1D 2C", "1H 2C", "1H 2D", "1S 2C", "1S 2D", "1S 2H"}
 ])
 def test_responders_second_bid(auction, hand, call):
     calls = " Pass ".join(auction.split()) + " Pass"
-    assert suggest_bid(f"N:- - {hand} -", "None", calls) == call
+    assert suggest_bid(f"N:- - {hand} -", "None", calls, SYSTEM) == call
 
 
 @pytest.mark.parametrize("auction, hand, call", [
@@ -40,7 +42,7 @@ def test_responders_second_bid(auction, hand, call):
 ])
 def test_openers_third_bid(auction, hand, call):
     calls = " Pass ".join(auction.split()) + " Pass"
-    assert suggest_bid(f"N:{hand} - - -", "None", calls) == call
+    assert suggest_bid(f"N:{hand} - - -", "None", calls, SYSTEM) == call
 
 
 def _is_game(bid):
@@ -56,7 +58,7 @@ def test_never_stops_below_game():
     for _ in range(4000):
         game = Game()
         game.deal_random_hands(rng)
-        state = bidding_state(game)
+        state = bidding_state(game, system=two_over_one.SYSTEM)
         ours = []
         while not state.contract.auction_complete:
             if state.next_to_act.direction.pair is Pair.EW:
@@ -96,7 +98,7 @@ def test_never_stops_below_game():
     ("1H", "K543.KJ976.K.AK9", "2S"),
 ])
 def test_opener_after_semi_forcing_notrump(opening, hand, call):
-    assert suggest_bid(f"N:{hand} - - -", "None", f"{opening} Pass 1NT Pass") == call
+    assert suggest_bid(f"N:{hand} - - -", "None", f"{opening} Pass 1NT Pass", SYSTEM) == call
 
 
 @pytest.mark.parametrize("hand, call", [
@@ -106,7 +108,7 @@ def test_opener_after_semi_forcing_notrump(opening, hand, call):
     ("T.QT98.KQT87.A82", "2NT"),
 ])
 def test_responder_after_semi_forcing_notrump(hand, call):
-    assert suggest_bid(f"N:- - {hand} -", "None", "1S Pass 1NT Pass 2C Pass") == call
+    assert suggest_bid(f"N:- - {hand} -", "None", "1S Pass 1NT Pass 2C Pass", SYSTEM) == call
 
 
 @pytest.mark.parametrize("auction, hand, call", [
@@ -121,13 +123,13 @@ def test_responder_after_semi_forcing_notrump(hand, call):
 ])
 def test_opener_answers_an_invitation(auction, hand, call):
     calls = " Pass ".join(auction.split()) + " Pass"
-    assert suggest_bid(f"N:{hand} - - -", "None", calls) == call
+    assert suggest_bid(f"N:{hand} - - -", "None", calls, SYSTEM) == call
 
 
 def _after(auction, hand, seat):
     calls = " Pass ".join(auction.split()) + " Pass"
     hands = {"opener": f"{hand} - - -", "responder": f"- - {hand} -"}[seat]
-    return suggest_bid(f"N:{hands}", "None", calls)
+    return suggest_bid(f"N:{hands}", "None", calls, SYSTEM)
 
 
 # The first four are from LC Opener Rebid.pbn.
@@ -190,7 +192,7 @@ def test_opener_never_passes_a_new_suit():
     for _ in range(3000):
         game = Game()
         game.deal_random_hands(rng)
-        state = bidding_state(game)
+        state = bidding_state(game, system=two_over_one.SYSTEM)
         ours = []
         while len(ours) < 3 and not state.contract.auction_complete:
             if state.next_to_act.direction.pair is Pair.EW:

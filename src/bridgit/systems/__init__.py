@@ -2,12 +2,12 @@
 
 from importlib import import_module
 
-DEFAULT = "2-over-1"
+DEFAULT = "Rannaruutu"
 
 # Name -> the module that has it as SYSTEM.
 _MODULES = {
-    DEFAULT: "two_over_one",
-    "Rannaruutu": "rannaruutu",
+    "2-over-1": "two_over_one",
+    DEFAULT: "rannaruutu",
 }
 
 NAMES = tuple(_MODULES)
