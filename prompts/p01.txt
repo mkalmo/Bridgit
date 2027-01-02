@@ -1,0 +1,34 @@
+I want to assess opening leads. The first step is to generate data.
+
+Write tools/lead_data.py. For each deal it should:
+
+- generate a random deal (random_deals in tools/deals.py)
+- run the auction on it, with Rannaruutu for both sides
+- skip the deal if it is passed out
+- record the whole auction, the final contract (with any double), the declarer
+  and the opening leader (the player to declarer's left)
+- run dds3 (in tools/dds3) for the opening lead and record, for each of the
+  leader's 13 cards, how many tricks the defence takes after that lead.
+  dds3 groups equal cards: expand them, so that all 13 are there.
+
+The correct leads are the cards with the most tricks. They are not recorded
+separately.
+
+Write the result to data/leads-<system>-<seed>.jsonl, one deal per line:
+
+{"id": "random-1-0", "deal": "N:...", "vulnerable": "None",
+ "system": "Rannaruutu", "auction": ["1NT", "Pass", "3NT", "Pass", "Pass", "Pass"],
+ "contract": "3NT", "declarer": "N", "leader": "E",
+ "tricks": {"SK": 5, "SQ": 5, "H4": 4, ...}}
+
+Options: --count (default 10000), --seed (default 1), --system (default
+Rannaruutu). The same options must give the same file.
+
+Keep deals where every lead is equally good: they are filtered out later.
+
+Check that every line has 13 cards, all from the leader's hand, and that for
+some deals the most tricks agrees with the double-dummy table of dds3
+(13 minus declarer's tricks).
+
+Not part of this step: assessing leads, or dealing the hidden hands again to
+judge a lead over many layouts.
