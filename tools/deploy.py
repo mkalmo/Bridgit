@@ -2,7 +2,7 @@
 
     python tools/deploy.py ../other/dds
 
-The app's bidding/ folder is replaced by the runtime code, api.md, LICENSE and VERSION,
+The app's bidding/ folder is replaced by the runtime code, spec/api.md, LICENSE and VERSION,
 which names the commit. Nothing is committed in the app. The script stops if this
 repository or the app's bidding/ has uncommitted changes, or if a test fails.
 """
@@ -27,7 +27,7 @@ def build(target, version):
         shutil.rmtree(target)
     for path in sorted(SOURCE.rglob("*.py")):
         _copy(path, target / path.relative_to(SOURCE))
-    _copy(ROOT / "api.md", target / "api.md")
+    _copy(ROOT / "spec" / "api.md", target / "api.md")
     shutil.copyfile(ROOT / "LICENSE", target / "LICENSE")
     (target / "VERSION").write_text(f"{version}\n", encoding="utf-8")
 

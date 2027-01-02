@@ -2,7 +2,7 @@
 
 Bridgit is a bot for bidding bridge hands. It has a basic 2/1 system, a subset of
 [LC Standard](https://www.larryco.com/bridge-articles/lc-standard-overview); see the
-[convention card](ConventionCard.md). It needs Python 3.12 or later.
+[convention card](spec/two-over-one.md). It needs Python 3.12 or later.
 
 This is a Python port of the C# library by [Ralph Lipe](https://github.com/RalphLipe), developed
 in collaboration with Trickster Cards.

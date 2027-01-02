@@ -1,4 +1,4 @@
-"""Rannaruutu, as defined in Rannaruutu.md."""
+"""Rannaruutu, as defined in spec/rannaruutu.md."""
 
 import random
 

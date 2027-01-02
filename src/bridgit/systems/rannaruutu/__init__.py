@@ -1,4 +1,4 @@
-"""Rannaruutu, a strong club system. Rannaruutu.md defines it."""
+"""Rannaruutu, a strong club system. spec/rannaruutu.md defines it."""
 
 from bridgit.engine import PositionCalls, Role
 from bridgit.model import PASS

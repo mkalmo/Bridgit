@@ -1,36 +1,19 @@
-# Plan: remove conventions from Rannaruutu
+# Rannaruutu: decisions
 
 Rannaruutu is a second system next to 2/1, which must not change. The bidding is defined in
-[Rannaruutu.md](Rannaruutu.md). The rules are Python, in `src/bridgit/systems/rannaruutu/`, and
-cover the whole auction. The user's partner does not accept new conventions, so the ones below go.
-Do not put another convention in their place.
+[rannaruutu.md](rannaruutu.md). The rules are Python, in `src/bridgit/systems/rannaruutu/`, and
+cover the whole auction. This file has the details that the definition leaves open.
 
-**Status:** done. Nothing else is planned.
+The user's partner does not accept new conventions. The removed ones are listed in `rannaruutu.md`;
+do not put another convention in their place.
 
-**How to use this file:** tick tasks as they are finished, and add decisions and open questions as
-they come up. Commit this file with the code.
-
-## Tasks
-
-For each one, remove the rules and their tests, give the hands that used it the natural bid below,
-and update `Rannaruutu.md` and the decisions. All tests must pass, including those of 2/1.
-The user agreed to the replacement bids.
-
-- [x] 4-4-4-1 responses, 1♣-3♣/♦/♥/♠ (`strong_club.py`). Instead: no-trump by points
-- [x] Splinters over 1♥/1♠, and autosplinters after 1M-2NT (`major_responses.py`; `cue_bids.py` goes
-      on after an autosplinter). Instead: 2NT, and opener's other answers to it
-- [x] Fourth suit forcing after 1♥-1♠-2♣/♦ (`major_rebids.py`). Instead: game
-- [x] The artificial two of the other major after 1♦-1M-2♣/♦ (`one_diamond.py`). Instead: 2NT to
-      invite, or game. Checkback 2♣ stays
-- [x] Drury, after a third-seat opening and after an overcall (`drury.py`, used by
-      `major_responses.py` and `advances.py`). Instead: 2M, or 3M to invite after an overcall
-- [x] Michaels (`defence.py`, `advances.py`). Instead: overcall the higher suit
-- [x] Lebensohl, after our 1NT and after a doubled weak two (`lebensohl.py`, used by
-      `interference.py` and `advances.py`). Instead: suits and 2NT are natural
-- [x] Gerber over 1NT (`slam.py`, used by `notrump.py`). Instead: the quantitative 4NT or a transfer
+Add decisions and open questions as they come up, and commit this file with the code. All tests
+must pass, including those of 2/1.
 
 ## Decisions
 
+- Hands that used a removed convention bid naturally. After 1♦-1M-2♣/♦ responder invites with 2NT.
+  A passed hand that had Drury bids 2M, or 3M to invite after an overcall.
 - There is no 3NT opening: it is rare, and the system is simpler without it.
 - Third seat: one-level suits open from 10 points, and a weak two can have five cards, but not both
   a point and a card weaker on the same hand.
@@ -165,8 +148,8 @@ The user agreed to the replacement bids.
   doubled for penalty with 11+. If that hand passes, the doubler doubles again with 18+ and at
   most four cards in their suit, or bids a five-card suit with 17-21. Opposite a second double
   7 points are enough for game.
-- Decisions about the system itself, such as 17+ points for 1♣, are in `Rannaruutu.md`.
+- Decisions about the system itself, such as 17+ points for 1♣, are in `rannaruutu.md`.
 
 ## Open questions
 
-Ask the user when `Rannaruutu.md` does not cover a hand, and write the answer above.
+Ask the user when `rannaruutu.md` does not cover a hand, and write the answer above.
